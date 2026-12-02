@@ -1,0 +1,29 @@
+# Dependências e builds
+node_modules/
+.expo/
+dist/
+web-build/
+target/
+
+# Expo e projetos nativos gerados
+ios/
+android/
+expo-env.d.ts
+.metro-health-check*
+npm-debug.*
+*.orig.*
+
+# Chaves e certificados
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Ambiente e dados locais
+.env
+uploads/
+.claude/
+
+# Sistema
+.DS_Store

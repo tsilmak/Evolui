@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: evolui
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:evolui}
+    username: ${DB_USER:evolui}
+    password: ${DB_PASSWORD:evolui}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_batch_fetch_size: 50
+        jdbc:
+          time_zone: UTC
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+server:
+  compression:
+    enabled: true
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER:true}
+  swagger-ui:
+    enabled: ${SWAGGER:true}
+    tags-sorter: alpha
+    operations-sorter: method
+    persist-authorization: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:ZGV2LW9ubHktc2VjcmV0LXRyb2NhLWVzdGEtY2hhdmUtZW0tcHJvZHVjYW8tMzJi}
+    access-ttl: 15m
+    refresh-ttl: 30d
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:8081}
+  exercise-images:
+    base-url: https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises
+  uploads:
+    dir: ${UPLOADS_DIR:uploads}
+  demo:
+    enabled: ${DEMO_DATA:true}
+    username: demo
+    email: demo@evolui.pt
+    password: demo1234
+    display-name: Utilizador Demo
