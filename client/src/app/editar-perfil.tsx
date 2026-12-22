@@ -11,6 +11,7 @@ import { Text } from '@/components/ui/text';
 import { errorMessage } from '@/lib/api';
 import { chooseAction, showError } from '@/lib/confirm';
 import { PAGE_WIDTH } from '@/lib/layout';
+import { goBackOr } from '@/lib/navigation';
 import { pickFromLibrary, takePhoto } from '@/lib/pick-image';
 import type { PickedImage } from '@/lib/upload';
 import { useAuthStore, type User } from '@/store/auth';
@@ -70,8 +71,7 @@ function EditProfileForm({ user }: { user: User }) {
     setSaving(true);
     try {
       await saveProfile(trimmed, avatar, privateAccount);
-      if (router.canGoBack()) router.back();
-      else router.replace('/perfil');
+      goBackOr('/perfil');
     } catch (error) {
       showError('Não foi possível guardar', errorMessage(error));
       setSaving(false);

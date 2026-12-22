@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { FlatList, Platform, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import { useKeyboardPadding } from '@/hooks/use-keyboard-height';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
 import { plural } from '@/lib/format';
 import { centered, PAGE_WIDTH } from '@/lib/layout';
+import { goBackOr } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { addExercises } from '@/store/activeWorkout/actions';
 import { ensureExercises, useExercisesStore, type CatalogExercise } from '@/store/exercises';
@@ -40,9 +41,13 @@ export default function AddExerciseScreen() {
   const addLabel = `Adicionar ${plural(selected.length, 'exercício', 'exercícios')}`;
 
   const handleAdd = () => {
-    if (destino === 'rotina') addDraftExercises(selected);
-    else addExercises(selected);
-    router.back();
+    if (destino === 'rotina') {
+      addDraftExercises(selected);
+      goBackOr('/editar-treino');
+    } else {
+      addExercises(selected);
+      goBackOr('/treino-ativo');
+    }
   };
 
   return (

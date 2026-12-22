@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, TextInput } from 'react-native';
 
@@ -10,7 +10,7 @@ import { DraftExercise } from '@/components/workout/draft/draft-exercise';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
 import { errorMessage } from '@/lib/api';
 import { showError } from '@/lib/confirm';
-import { openExercisePicker } from '@/lib/navigation';
+import { goBackOr, openExercisePicker } from '@/lib/navigation';
 import {
   moveDraftExercise,
   saveDraft,
@@ -30,7 +30,7 @@ export default function EditRoutineScreen() {
     setSaving(true);
     try {
       await saveDraft();
-      router.back();
+      goBackOr('/treino');
     } catch (error) {
       showError('Não foi possível guardar', errorMessage(error));
       setSaving(false);

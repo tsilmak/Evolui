@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,6 +7,7 @@ import { ScreenStatus } from '@/components/common/screen-status';
 import { PostCard } from '@/components/feed/post-card';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
 import { centered, PAGE_WIDTH } from '@/lib/layout';
+import { closeScreen } from '@/lib/navigation';
 import { usePost } from '@/store/posts';
 
 export default function PostScreen() {
@@ -18,7 +19,7 @@ export default function PostScreen() {
 
   useEffect(() => {
     if (post) shown.current = true;
-    else if (shown.current && router.canGoBack()) router.back();
+    else if (shown.current) closeScreen();
   }, [post]);
 
   if (!post) return <ScreenStatus error={error} />;

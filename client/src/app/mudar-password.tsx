@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { TextField } from '@/components/common/text-field';
@@ -6,6 +5,7 @@ import { FormScreen } from '@/components/layout/form-screen';
 import { Text } from '@/components/ui/text';
 import { errorMessage } from '@/lib/api';
 import { PAGE_WIDTH } from '@/lib/layout';
+import { goBackOr } from '@/lib/navigation';
 import { changePassword } from '@/store/auth';
 
 const MIN_LENGTH = 8;
@@ -28,8 +28,7 @@ export default function ChangePasswordScreen() {
     setError(null);
     try {
       await changePassword(current, next);
-      if (router.canGoBack()) router.back();
-      else router.replace('/perfil');
+      goBackOr('/perfil');
     } catch (e) {
       setError(errorMessage(e));
       setSaving(false);

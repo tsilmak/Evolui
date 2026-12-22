@@ -13,7 +13,7 @@ import { WebHeader } from '@/components/layout/web-header';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { minimizeWorkout } from '@/lib/navigation';
+import { closeScreen, minimizeWorkout } from '@/lib/navigation';
 import { restoreSession, useAuthStore } from '@/store/auth';
 import { restoreColorScheme } from '@/store/theme';
 import '@/store/activeWorkout/effects';
@@ -122,7 +122,7 @@ export default function RootLayout() {
                     <Stack.Toolbar.Button
                       icon="xmark"
                       accessibilityLabel="Fechar"
-                      onPress={router.back}
+                      onPress={closeScreen}
                     />
                   </Stack.Toolbar>
                 )}
@@ -162,7 +162,7 @@ function MinimizeButton() {
 }
 
 function CloseButton() {
-  return <HeaderIconButton icon="close" label="Fechar" onPress={router.back} />;
+  return <HeaderIconButton icon="close" label="Fechar" onPress={closeScreen} />;
 }
 
 function FinishButton() {
