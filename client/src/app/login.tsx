@@ -1,8 +1,9 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import type { TextInput } from 'react-native';
 
-import { AuthScreen } from '@/components/auth/auth-screen';
-import { TextField } from '@/components/old/text-field';
+import { FormField } from '@/components/common/form-field';
+import { AuthScreen } from '@/components/layout/auth-screen';
+import { Separator } from '@/components/ui/card';
 import { errorMessage } from '@/lib/api';
 import { signIn } from '@/store/auth';
 
@@ -34,13 +35,12 @@ export default function LoginScreen() {
   return (
     <AuthScreen
       title="Entrar"
-      subtitle="Bem-vindo de volta! Entra na tua conta para continuar."
-      submitLabel="Entrar"
+      subtitle="Bem-vindo de volta!"
       submitting={submitting}
       error={error}
       onSubmit={handleSubmit}
       footer={{ text: 'Ainda não tens conta?', linkLabel: 'Criar conta', href: '/registo' }}>
-      <TextField
+      <FormField
         label="Email ou username"
         value={login}
         onChangeText={setLogin}
@@ -52,7 +52,8 @@ export default function LoginScreen() {
         submitBehavior="submit"
         onSubmitEditing={() => passwordRef.current?.focus()}
       />
-      <TextField
+      <Separator inset={18} />
+      <FormField
         ref={passwordRef}
         label="Password"
         value={password}

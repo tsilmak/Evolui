@@ -1,14 +1,15 @@
-import { isRunningInExpoGo } from 'expo';
 import { Image } from 'expo-image';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { cssInterop } from 'nativewind';
 import { useEffect } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { DialogHost } from '@/components/layout/dialog-host';
+import { Opening } from '@/components/layout/opening';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useColors } from '@/hooks/use-colors';
 import { restoreSession, useAuthStore } from '@/store/auth';
 import { restoreColorScheme } from '@/store/theme';
 import '@/store/activeWorkout/effects';
@@ -18,7 +19,7 @@ import '../../global.css';
 cssInterop(Image, { className: 'style' });
 
 const SCREENS = [
-  { name: '(tabs)', animation: 'default' },
+  { name: '(tabs)', animation: 'fade' },
   { name: 'adicionar-exercicio', animation: 'slide_from_bottom' },
   { name: 'apagar-conta', animation: 'slide_from_bottom' },
   { name: 'comentarios/[id]', animation: 'slide_from_bottom' },
@@ -38,25 +39,17 @@ const SCREENS = [
   { name: 'utilizador/[id]', animation: 'default' },
 ] as const;
 
-const LightTheme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: '#f2f1f0',
-    card: '#f2f1f0',
-    border: '#dbdad6',
-    text: '#1b1a18',
-  },
-};
-
 SplashScreen.preventAutoHideAsync();
-if (!isRunningInExpoGo()) SplashScreen.setOptions({ fade: true });
-const appRestored = Promise.allSettled([restoreColorScheme(), restoreSession()]);
-const hideSplash = () => appRestored.finally(SplashScreen.hide);
+restoreSession();
+const themeRestored = restoreColorScheme();
+const hideSplash = () => themeRestored.finally(SplashScreen.hide);
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const { background } = useColors();
   const status = useAuthStore((s) => s.status);
+
+  const theme = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
 
   useEffect(() => {
     if (Platform.OS === 'web') {
@@ -65,26 +58,27 @@ export default function RootLayout() {
   }, [colorScheme]);
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }} onLayout={hideSplash}>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : LightTheme}>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Protected guard={status !== 'signedOut'}>
-            {SCREENS.map(({ name, animation }) => (
-              <Stack.Screen key={name} name={name} options={{ animation }} />
-            ))}
-            <Stack.Screen
-              name="treino-ativo"
-              dangerouslySingular
-              options={{ animation: 'slide_from_bottom', gestureEnabled: false }}
-            />
-          </Stack.Protected>
-          <Stack.Protected guard={status === 'signedOut'}>
-            <Stack.Screen name="login" />
-            <Stack.Screen name="registo" />
-          </Stack.Protected>
-        </Stack>
-        <DialogHost />
-        {status === 'loading' && <View className="absolute inset-0 bg-background" />}
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: background }} onLayout={hideSplash}>
+      <ThemeProvider value={{ ...theme, colors: { ...theme.colors, background } }}>
+        <Opening>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Protected guard={status !== 'signedOut'}>
+              {SCREENS.map(({ name, animation }) => (
+                <Stack.Screen key={name} name={name} options={{ animation }} />
+              ))}
+              <Stack.Screen
+                name="treino-ativo"
+                dangerouslySingular
+                options={{ animation: 'slide_from_bottom', gestureEnabled: false }}
+              />
+            </Stack.Protected>
+            <Stack.Protected guard={status === 'signedOut'}>
+              <Stack.Screen name="login" options={{ animation: 'fade' }} />
+              <Stack.Screen name="registo" options={{ animation: 'fade' }} />
+            </Stack.Protected>
+          </Stack>
+          <DialogHost />
+        </Opening>
       </ThemeProvider>
     </GestureHandlerRootView>
   );

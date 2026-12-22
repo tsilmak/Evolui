@@ -1,8 +1,9 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import type { TextInput } from 'react-native';
 
-import { AuthScreen } from '@/components/auth/auth-screen';
-import { TextField } from '@/components/old/text-field';
+import { FormField } from '@/components/common/form-field';
+import { AuthScreen } from '@/components/layout/auth-screen';
+import { Separator } from '@/components/ui/card';
 import { errorMessage } from '@/lib/api';
 import { signUp, type SignUpInput } from '@/store/auth';
 
@@ -50,13 +51,11 @@ export default function RegisterScreen() {
   return (
     <AuthScreen
       title="Criar conta"
-      subtitle="Regista-te para guardares os teus treinos e seguires os teus amigos."
-      submitLabel="Criar conta"
       submitting={submitting}
       error={error}
       onSubmit={handleSubmit}
       footer={{ text: 'Já tens conta?', linkLabel: 'Entrar', href: '/login' }}>
-      <TextField
+      <FormField
         label="Nome"
         value={form.displayName}
         onChangeText={setField('displayName')}
@@ -68,7 +67,8 @@ export default function RegisterScreen() {
         submitBehavior="submit"
         onSubmitEditing={() => usernameRef.current?.focus()}
       />
-      <TextField
+      <Separator inset={18} />
+      <FormField
         ref={usernameRef}
         label="Username"
         value={form.username}
@@ -83,7 +83,8 @@ export default function RegisterScreen() {
         submitBehavior="submit"
         onSubmitEditing={() => emailRef.current?.focus()}
       />
-      <TextField
+      <Separator inset={18} />
+      <FormField
         ref={emailRef}
         label="Email"
         value={form.email}
@@ -99,7 +100,8 @@ export default function RegisterScreen() {
         submitBehavior="submit"
         onSubmitEditing={() => passwordRef.current?.focus()}
       />
-      <TextField
+      <Separator inset={18} />
+      <FormField
         ref={passwordRef}
         label="Password"
         value={form.password}
