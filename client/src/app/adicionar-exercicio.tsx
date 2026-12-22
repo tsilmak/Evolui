@@ -48,7 +48,7 @@ export default function AddExerciseScreen() {
   const handleAdd = () => {
     if (destino === 'rotina') {
       addDraftExercises(selected);
-      goBackOr('/editar-treino');
+      goBackOr('/editar-rotina');
     } else {
       addExercises(selected);
       goBackOr('/treino-ativo');

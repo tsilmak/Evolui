@@ -32,12 +32,12 @@ export default function RoutinesScreen() {
         <View className="gap-3">
           <View className="flex-row items-center justify-between">
             <Text className="font-medium text-muted-foreground">
-              Os Meus Treinos ({routines.length})
+              As Minhas Rotinas ({routines.length})
             </Text>
 
             <Button variant="ghost" onPress={() => openRoutineEditor()}>
               <Ionicons name="add" size={16} className="text-foreground" />
-              <Text>Criar Treino</Text>
+              <Text>Criar Rotina</Text>
             </Button>
           </View>
 
@@ -46,7 +46,7 @@ export default function RoutinesScreen() {
           {status === 'error' && (
             <Message
               className="py-6"
-              text="Não foi possível carregar os treinos."
+              text="Não foi possível carregar as rotinas."
               onRetry={retryLoad}
             />
           )}

@@ -39,20 +39,20 @@ export default function EditRoutineScreen() {
 
   return (
     <ExerciseReorder exercises={exercises} onMove={moveDraftExercise} top={headerHeight}>
-      <Stack.Screen options={{ title: id ? 'Editar treino' : 'Novo treino' }} />
+      <Stack.Screen options={{ title: id ? 'Editar rotina' : 'Nova rotina' }} />
 
       <FormScreen
         className="gap-8"
         button={{
-          label: saving ? 'A guardar…' : 'Guardar treino',
+          label: saving ? 'A guardar…' : 'Guardar rotina',
           disabled: !canSave,
           onPress: handleSave,
         }}>
         <TextInput
           value={name}
           onChangeText={setDraftName}
-          placeholder="Nome do treino"
-          accessibilityLabel="Nome do treino"
+          placeholder="Nome da rotina"
+          accessibilityLabel="Nome da rotina"
           autoFocus={!id}
           maxLength={40}
           returnKeyType="done"

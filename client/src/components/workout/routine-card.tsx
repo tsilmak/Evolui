@@ -37,17 +37,17 @@ export function RoutineCard({ routine }: { routine: Routine }) {
         </CardTitle>
         <View className="-my-2">
           <OptionsMenu
-            label={`Opções do treino ${routine.name}`}
+            label={`Opções da rotina ${routine.name}`}
             actions={[
               {
                 id: 'edit',
-                title: 'Editar treino',
+                title: 'Editar rotina',
                 image: editIcon,
                 onPress: () => openRoutineEditor(routine),
               },
               {
                 id: 'duplicate',
-                title: 'Duplicar treino',
+                title: 'Duplicar rotina',
                 image: duplicateIcon,
                 onPress: () =>
                   duplicateRoutine(routine.id).catch((error) =>
@@ -56,12 +56,12 @@ export function RoutineCard({ routine }: { routine: Routine }) {
               },
               {
                 id: 'delete',
-                title: 'Eliminar treino',
+                title: 'Eliminar rotina',
                 image: deleteIcon,
                 attributes: { destructive: true },
                 onPress: () =>
                   confirmAction(
-                    'Eliminar treino',
+                    'Eliminar rotina',
                     `Queres eliminar "${routine.name}"?`,
                     'Eliminar',
                     () =>

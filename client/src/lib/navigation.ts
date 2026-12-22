@@ -46,7 +46,7 @@ export const openHistory = () => router.push('/historico');
 
 export const openRoutineEditor = (routine?: Routine) => {
   startDraft(routine);
-  router.push('/editar-treino');
+  router.push('/editar-rotina');
 };
 
 export const startRoutine = (routine: Routine) => {

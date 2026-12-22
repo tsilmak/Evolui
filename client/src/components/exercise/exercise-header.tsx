@@ -57,12 +57,7 @@ export function ExerciseHeader({
             image: deleteIcon,
             attributes: { destructive: true },
             onPress: () =>
-              confirmAction(
-                'Remover exercício',
-                `Queres remover "${name}" do treino?`,
-                'Remover',
-                onRemove
-              ),
+              confirmAction('Remover exercício', `Queres remover "${name}"?`, 'Remover', onRemove),
           },
         ]}>
         <Ionicons

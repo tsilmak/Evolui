@@ -25,7 +25,7 @@ cssInterop(Image, { className: 'style' });
 const MODALS = [
   { name: 'adicionar-exercicio', title: 'Adicionar exercício' },
   { name: 'exercicio/[id]', title: '' },
-  { name: 'editar-treino', title: '' },
+  { name: 'editar-rotina', title: '' },
   { name: 'concluir-treino', title: 'Concluir treino' },
   { name: 'publicacao/[id]', title: 'Publicação' },
   { name: 'comentarios/[id]', title: 'Comentários' },
