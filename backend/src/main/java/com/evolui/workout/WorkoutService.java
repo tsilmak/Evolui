@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.domain.PageRequest;
@@ -16,6 +17,7 @@ import com.evolui.exercise.ExerciseImages;
 import com.evolui.exercise.ExerciseService;
 import com.evolui.post.PostQueries;
 import com.evolui.post.PostService;
+import com.evolui.routine.Routine;
 import com.evolui.routine.RoutineRepository;
 
 @Service
@@ -45,13 +47,13 @@ public class WorkoutService {
 		if (request.finishedAt().isBefore(request.startedAt())) {
 			throw new BadRequestException("O treino não pode terminar antes de começar");
 		}
-		if (request.routineId() != null) {
-			saveRestTimes(userId, request);
-		}
+
+		var routine = Optional.ofNullable(request.routineId()).flatMap(id -> routines.findByIdAndUserId(id, userId));
+		routine.ifPresent(r -> saveRestTimes(r, request));
 
 		var catalog = exercises.findAll(request.exercises().stream().map(WorkoutRequest.ExerciseItem::exerciseId).toList());
-		var session = new WorkoutSession(userId, request.routineId(), request.name().trim(), request.startedAt(),
-			request.finishedAt());
+		var session = new WorkoutSession(userId, routine.map(Routine::getId).orElse(null), request.name().trim(),
+			request.startedAt(), request.finishedAt());
 
 		for (var item : request.exercises()) {
 			var position = session.getExercises().size();
@@ -108,9 +110,7 @@ public class WorkoutService {
 		return lastSets;
 	}
 
-	private void saveRestTimes(UUID userId, WorkoutRequest request) {
-		var routine = routines.findByIdAndUserId(request.routineId(), userId)
-			.orElseThrow(() -> new BadRequestException("Rotina inválida"));
+	private static void saveRestTimes(Routine routine, WorkoutRequest request) {
 		for (var exercise : routine.getExercises()) {
 			for (var item : request.exercises()) {
 				if (item.exerciseId().equals(exercise.getExercise().getId())) {

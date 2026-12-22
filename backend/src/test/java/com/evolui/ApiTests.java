@@ -285,6 +285,23 @@ class ApiTests {
 	}
 
 	@Test
+	void workoutIsSavedEvenIfItsRoutineWasDeleted() throws Exception {
+		var token = token(register());
+
+		mvc.perform(json(post("/workouts"), token, """
+			{
+			  "routineId": "%s",
+			  "name": "Pernas",
+			  "startedAt": "2026-01-02T10:00:00Z",
+			  "finishedAt": "2026-01-02T11:00:00Z",
+			  "exercises": [{ "exerciseId": "agachamento", "restSeconds": 90, "sets": [{ "kg": 60, "reps": 8 }] }]
+			}
+			""".formatted(UUID.randomUUID())))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.routineId").isEmpty());
+	}
+
+	@Test
 	void workoutExerciseNeedsAtLeastOneSet() throws Exception {
 		var token = token(register());
 		mvc.perform(json(post("/workouts"), token, """
