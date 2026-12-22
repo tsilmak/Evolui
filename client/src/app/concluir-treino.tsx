@@ -27,6 +27,7 @@ export default function FinishWorkoutScreen() {
   const privateAccount = useAuthStore((s) => s.user?.privateAccount ?? false);
   const unfinishedSets = totalSets - sets;
   const [title, setTitle] = useState(workoutName ?? '');
+  const [caption, setCaption] = useState('');
   const [photos, setPhotos] = useState<PickedImage[]>([]);
   const [sharedWithGym, setSharedWithGym] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -53,7 +54,7 @@ export default function FinishWorkoutScreen() {
   const handlePublish = async () => {
     setSaving(true);
     try {
-      await publishWorkout({ title: title.trim(), photos, sharedWithGym, finishedAt });
+      await publishWorkout({ title: title.trim(), caption, photos, sharedWithGym, finishedAt });
       router.dismissTo('/home');
     } catch (error) {
       showError('Não foi possível publicar', errorMessage(error));
@@ -90,6 +91,20 @@ export default function FinishWorkoutScreen() {
           maxLength={100}
           returnKeyType="done"
           className="p-0 text-[28px] font-bold text-foreground placeholder:text-muted-foreground/40 web:outline-none"
+        />
+      </View>
+
+      <View className="gap-2">
+        <Text className="font-medium text-muted-foreground">Descrição</Text>
+        <TextInput
+          value={caption}
+          onChangeText={setCaption}
+          placeholder="Conta mais sobre o treino (opcional)"
+          accessibilityLabel="Descrição do treino"
+          multiline
+          rows={2}
+          maxLength={2000}
+          className="p-0 text-[16px] text-foreground placeholder:text-muted-foreground/50 web:outline-none"
         />
       </View>
 
@@ -165,7 +180,7 @@ export default function FinishWorkoutScreen() {
           <Text className="text-base">Guardar sem publicar</Text>
         </Button>
         <Text className="text-center text-sm text-muted-foreground">
-          Fica só no teu histórico, sem fotos.
+          Fica só no teu histórico, sem fotos nem descrição.
         </Text>
       </View>
     </FormScreen>
