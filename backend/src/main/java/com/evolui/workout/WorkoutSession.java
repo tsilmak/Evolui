@@ -61,6 +61,10 @@ public class WorkoutSession {
 		return id;
 	}
 
+	public UUID getUserId() {
+		return userId;
+	}
+
 	public UUID getRoutineId() {
 		return routineId;
 	}

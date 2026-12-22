@@ -83,10 +83,10 @@ public class WorkoutService {
 
 	@Transactional(readOnly = true)
 	public WorkoutResponse get(UUID userId, UUID id) {
-		if (!workouts.existsByIdAndUserId(id, userId) && !postQueries.isWorkoutVisible(userId, id)) {
-			throw new NotFoundException("Treino não encontrado");
-		}
-		return WorkoutResponse.from(workouts.findById(id).orElseThrow(), images);
+		return workouts.findById(id)
+			.filter(session -> session.getUserId().equals(userId) || postQueries.isWorkoutVisible(userId, id))
+			.map(session -> WorkoutResponse.from(session, images))
+			.orElseThrow(() -> new NotFoundException("Treino não encontrado"));
 	}
 
 	@Transactional

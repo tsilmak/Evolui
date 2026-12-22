@@ -16,6 +16,4 @@ public interface WorkoutRepository extends JpaRepository<WorkoutSession, UUID> {
 
 	Optional<WorkoutSession> findFirstByUserIdAndStartedAt(UUID userId, Instant startedAt);
 
-	boolean existsByIdAndUserId(UUID id, UUID userId);
-
 }
