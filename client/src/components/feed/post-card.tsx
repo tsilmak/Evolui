@@ -1,90 +1,89 @@
-import * as Haptics from 'expo-haptics';
-import type { ComponentProps } from 'react';
-import { View } from 'react-native';
+import { Image } from 'expo-image';
+import { Pressable, View } from 'react-native';
 
-import Ionicons from '@/components/common/ionicons';
-import { CommentPrompt } from '@/components/feed/comment-prompt';
-import { ImageCarousel } from '@/components/feed/image-carousel';
+import { PostActions } from '@/components/feed/post-actions';
 import { PostHeader } from '@/components/feed/post-header';
-import { WorkoutExercises, WorkoutExercisesSlide } from '@/components/feed/workout-exercises';
-import { WorkoutStats } from '@/components/feed/workout-stats';
-import { Button } from '@/components/old/button';
-import { Card } from '@/components/old/card';
-import { Text } from '@/components/ui/text';
-import { openComments } from '@/lib/navigation';
+import { Card, Skeleton } from '@/components/ui/card';
+import { Heading, Text } from '@/components/ui/text';
+import { formatSummary } from '@/lib/format';
+import { openPost } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
-import { toggleLike, type Post } from '@/store/posts';
+import type { Post } from '@/store/posts';
+
+const VISIBLE_PHOTOS = 2;
 
 export function PostCard({ post }: { post: Post }) {
-  const { id, liked, title, caption, workout } = post;
-  const hasImages = post.images.length > 0;
-
-  const handleLike = () => {
-    if (!liked) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    toggleLike(id).catch(console.warn);
-  };
+  const { id, title, images, workout } = post;
 
   return (
-    <Card className="md:border-border gap-0 p-0 md:overflow-hidden md:rounded-2xl md:border">
-      <PostHeader post={post} />
+    <Card>
+      <PostHeader post={post} showMenu />
 
-      <View className="gap-1 px-4 pb-3">
-        <Text className="text-xl font-bold">{title}</Text>
-        {caption && <Text className="text-muted-foreground">{caption}</Text>}
-      </View>
-
-      {workout && <WorkoutStats workout={workout} className="px-4 pb-3" />}
-
-      <ImageCarousel
-        images={post.images}
-        trailingSlide={workout && hasImages && <WorkoutExercisesSlide workout={workout} />}
-      />
-
-      {workout && !hasImages && <WorkoutExercises workout={workout} className="px-4 py-3" />}
-
-      <View className="border-border gap-2 border-t px-4 pb-3 pt-2">
-        <View className="-ml-2 flex-row gap-1.5">
-          <ActionButton
-            name={liked ? 'heart' : 'heart-outline'}
-            label={liked ? 'Retirar gosto' : 'Gosto'}
-            colorClassName={liked ? 'text-like' : 'text-muted-foreground'}
-            count={post.likeCount}
-            onPress={handleLike}
-          />
-          <ActionButton
-            name="chatbubble-outline"
-            label="Comentários"
-            colorClassName="text-muted-foreground"
-            count={post.commentCount}
-            onPress={() => openComments(id)}
-          />
+      <Pressable
+        className="active:opacity-80"
+        accessibilityRole="link"
+        accessibilityLabel={`Ver publicação: ${title}`}
+        onPress={() => openPost(id)}>
+        {images.length > 0 && <Photos images={images} />}
+        <View className={cn('gap-0.5 px-4', images.length > 0 && 'pt-3')}>
+          <Heading className="text-xl">{title}</Heading>
+          {workout && <Text className="text-base text-muted">{formatSummary(workout)}</Text>}
         </View>
-        <CommentPrompt postId={id} count={post.commentCount} />
-      </View>
+      </Pressable>
+
+      <PostActions post={post} />
     </Card>
   );
 }
 
-type ActionButtonProps = {
-  name: ComponentProps<typeof Ionicons>['name'];
-  label: string;
-  colorClassName: string;
-  count: number;
-  onPress: () => void;
-};
+function Photos({ images }: Pick<Post, 'images'>) {
+  const hiddenCount = images.length - VISIBLE_PHOTOS;
 
-function ActionButton({ name, label, colorClassName, count, onPress }: ActionButtonProps) {
   return (
-    <View className="flex-row items-center">
-      <Button
-        variant="ghost"
-        size="icon"
-        className="rounded-full"
-        accessibilityLabel={label}
-        onPress={onPress}>
-        <Ionicons name={name} size={24} className={colorClassName} />
-      </Button>
-      <Text className={cn('text-sm font-medium', colorClassName)}>{count}</Text>
+    <View
+      className={cn(
+        'max-h-[560px] w-full flex-row gap-0.5',
+        images.length > 1 ? 'aspect-[1.48]' : 'aspect-[1.4]'
+      )}>
+      {images.slice(0, VISIBLE_PHOTOS).map(({ uri }) => (
+        <Image
+          key={uri}
+          source={uri}
+          className="h-full flex-1 bg-track"
+          contentFit="cover"
+          contentPosition={{ top: '40%', left: '50%' }}
+          transition={150}
+          accessible={false}
+        />
+      ))}
+      {hiddenCount > 0 && (
+        <View className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1">
+          <Text className="text-base font-semibold text-white">+{hiddenCount}</Text>
+        </View>
+      )}
     </View>
+  );
+}
+
+export function PostSkeleton() {
+  return (
+    <Card aria-label="A carregar a publicação" aria-busy>
+      <View className="h-[60px] flex-row items-center gap-2.5 px-3.5">
+        <Skeleton className="size-10 rounded-full" />
+        <View className="gap-[7px]">
+          <Skeleton className="h-[13px] w-[120px]" />
+          <Skeleton className="h-[11px] w-[60px]" />
+        </View>
+      </View>
+      <Skeleton className="aspect-[1.4] h-auto max-h-[560px] w-full rounded-none" />
+      <View className="gap-[9px] px-4 pt-[15px]">
+        <Skeleton className="h-[19px] w-[180px]" />
+        <Skeleton className="w-[220px]" />
+      </View>
+      <View className="flex-row gap-5 px-4 pb-[18px] pt-4">
+        <Skeleton className="h-[18px] w-[46px]" />
+        <Skeleton className="h-[18px] w-[46px]" />
+      </View>
+    </Card>
   );
 }

@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { create } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -7,16 +6,11 @@ import { mediaUrl } from '@/lib/api';
 import { uploadImage, type PickedImage } from '@/lib/upload';
 import { authRequest, fetchPage, refreshUser, useAuthStore, type User } from '@/store/auth';
 import type { WeekSummary } from '@/store/history';
-import {
-  answerFollowRequest,
-  fetchFollowRequests,
-  rememberFollows,
-  type UserProfile,
-} from '@/store/users';
+import { rememberFollows, type UserProfile } from '@/store/users';
 
 export const HOME_FEEDS = ['Amigos', 'Ginásio'] as const;
 
-type HomeFeed = (typeof HOME_FEEDS)[number];
+export type HomeFeed = (typeof HOME_FEEDS)[number];
 
 const FEED_PARAM: Record<HomeFeed, string> = { Amigos: 'amigos', Ginásio: 'ginasio' };
 const PAGE_SIZE = 10;
@@ -30,7 +24,7 @@ export type PostAuthor = {
   avatarUrl: string | null;
 };
 
-export type WorkoutSummary = {
+type WorkoutSummary = {
   id: string;
   name: string;
   durationSeconds: number;
@@ -56,9 +50,9 @@ export type Post = {
 
 export type PostComment = { id: string; author: PostAuthor; text: string; createdAt: string };
 
-export type UserStats = { workouts: number; followers: number; following: number };
+type UserStats = { workouts: number; followers: number; following: number };
 
-export type Profile = { user: UserProfile; stats: UserStats; postIds: string[]; hasMore: boolean };
+type Profile = { user: UserProfile; stats: UserStats; postIds: string[]; hasMore: boolean };
 
 type Status = 'loading' | 'ready' | 'error';
 
@@ -70,6 +64,8 @@ type PostsState = {
   feedHasMore: boolean;
   profiles: Record<string, Profile>;
   weeks: WeekSummary[] | null;
+  comments: Record<string, PostComment[]>;
+  followRequests: UserProfile[] | null;
 };
 
 const initialState: PostsState = {
@@ -80,6 +76,8 @@ const initialState: PostsState = {
   feedHasMore: false,
   profiles: {},
   weeks: null,
+  comments: {},
+  followRequests: null,
 };
 
 const usePostsStore = create<PostsState>(() => initialState);
@@ -113,38 +111,40 @@ const usePosts = (ids: string[]) =>
     useShallow((s) => ids.map((id) => s.posts[id]).filter((post) => post !== undefined))
   );
 
-export function useProfile(userId: string | undefined) {
+export function useComments(postId: string) {
+  const comments = usePostsStore((s) => s.comments[postId]);
+  const { error, reload } = useRequest(postId, loadComments);
+
+  return { comments, error, reload };
+}
+
+export function useProfile(userId: string | undefined, load = loadProfile) {
   const profile = usePostsStore((s) => (userId ? s.profiles[userId] : undefined));
   const posts = usePosts(profile?.postIds ?? []);
-  const { error, reload } = useRequest(userId, loadProfile);
+  const { error, reload } = useRequest(userId, load);
   const loadMore = () => (userId ? loadMoreProfilePosts(userId) : Promise.resolve());
 
   return { profile, posts, error, reload, loadMore };
 }
 
 export function useMyProfile() {
-  const user = useAuthStore((s) => s.user);
-  const profile = useProfile(user?.id);
+  const userId = useAuthStore((s) => s.user?.id);
+  const profile = useProfile(userId, loadMyProfile);
   const weeks = usePostsStore((s) => s.weeks);
-  const requests = useRequest(user?.privateAccount ? user.id : undefined, fetchFollowRequests);
 
-  useEffect(() => {
-    refreshUser().catch(console.warn);
-    loadWeeks().catch(console.warn);
-  }, []);
+  return { ...profile, weeks };
+}
 
-  const reload = () =>
-    Promise.allSettled([refreshUser(), loadWeeks(), profile.reload(), requests.reload()]);
+export function useFollowRequests() {
+  const user = useAuthStore((s) => s.user);
+  const requests = usePostsStore((s) => s.followRequests);
+  const { error, reload } = useRequest(
+    user?.privateAccount ? user.id : undefined,
+    loadFollowRequests
+  );
 
-  const answerRequest = async (requesterId: string, accept: boolean) => {
-    await answerFollowRequest(requesterId, accept);
-    requests.setData((current) => current?.filter((r) => r.id !== requesterId) ?? null);
-    profile.reload();
-  };
-
-  const followRequests = user?.privateAccount ? (requests.data ?? []) : [];
-
-  return { ...profile, weeks, followRequests, answerRequest, reload };
+  if (!user?.privateAccount) return { requests: [], loading: false, error: null, reload };
+  return { requests: requests ?? [], loading: !requests && !error, error, reload };
 }
 
 export const authorOf = ({ author, following }: Post) => ({
@@ -194,6 +194,11 @@ const loadProfile = async (userId: string) => {
   setState(({ profiles }) => ({
     profiles: { ...profiles, [userId]: { user, stats, postIds, hasMore } },
   }));
+};
+
+const loadMyProfile = async (userId: string) => {
+  refreshUser().catch(console.warn);
+  await Promise.all([loadProfile(userId), loadWeeks()]);
 };
 
 const loadMoreProfilePosts = async (userId: string) => {
@@ -248,10 +253,27 @@ export const setFollowing = async (userId: string, follow: boolean) => {
   const user = await authRequest<UserProfile>(`/users/${userId}/follow`, { method });
   rememberFollows([user]);
 
-  const { profiles } = getState();
+  const { feedIds, profiles } = getState();
   const myId = useAuthStore.getState().user?.id;
+  if (feedIds.length === 0) loadFeed();
   if (profiles[userId]) loadProfile(userId).catch(console.warn);
   if (myId && profiles[myId]) loadProfile(myId).catch(console.warn);
+};
+
+const loadFollowRequests = async () => {
+  const followRequests = await authRequest<UserProfile[]>('/users/me/follow-requests');
+  setState({ followRequests });
+};
+
+export const answerFollowRequest = async (requesterId: string, accept: boolean) => {
+  await authRequest(`/users/me/follow-requests/${requesterId}`, {
+    method: accept ? 'POST' : 'DELETE',
+  });
+  setState(({ followRequests }) => ({
+    followRequests: followRequests?.filter((requester) => requester.id !== requesterId) ?? null,
+  }));
+  const myId = useAuthStore.getState().user?.id;
+  if (myId) loadProfile(myId).catch(console.warn);
 };
 
 export const deletePost = async (postId: string) => {
@@ -261,21 +283,23 @@ export const deletePost = async (postId: string) => {
   setState({ posts });
 };
 
-export const fetchComments = (postId: string) =>
-  authRequest<PostComment[]>(`/posts/${postId}/comments`);
+const loadComments = async (postId: string) =>
+  setComments(postId, await authRequest<PostComment[]>(`/posts/${postId}/comments`));
 
 export const addComment = async (postId: string, text: string) => {
   const comment = await authRequest<PostComment>(`/posts/${postId}/comments`, {
     method: 'POST',
     body: { text },
   });
-  changeCommentCount(postId, 1);
-  return comment;
+  setComments(postId, [...(getState().comments[postId] ?? []), comment]);
 };
 
 export const deleteComment = async (postId: string, commentId: string) => {
   await authRequest(`/posts/${postId}/comments/${commentId}`, { method: 'DELETE' });
-  changeCommentCount(postId, -1);
+  setComments(
+    postId,
+    getState().comments[postId].filter((comment) => comment.id !== commentId)
+  );
 };
 
 export type AvatarChoice = PickedImage | string | null;
@@ -338,8 +362,7 @@ function setLiked(postId: string, liked: boolean) {
   );
 }
 
-function changeCommentCount(postId: string, delta: number) {
-  updatePosts((post) =>
-    post.id === postId ? { ...post, commentCount: post.commentCount + delta } : post
-  );
+function setComments(postId: string, comments: PostComment[]) {
+  setState((state) => ({ comments: { ...state.comments, [postId]: comments } }));
+  updatePosts((post) => (post.id === postId ? { ...post, commentCount: comments.length } : post));
 }

@@ -1,90 +1,46 @@
 import { Pressable, View } from 'react-native';
 
-import Ionicons from '@/components/common/ionicons';
-import { OptionsMenu } from '@/components/old/options-menu';
+import { PostMenu } from '@/components/feed/post-menu';
 import { FollowButton } from '@/components/profile/follow-button';
-import { UserAvatar } from '@/components/old/user-avatar';
+import { Avatar } from '@/components/ui/avatar';
+import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { errorMessage } from '@/lib/api';
-import { confirmAction, showError } from '@/lib/confirm';
 import { formatTimeAgo } from '@/lib/format';
-import { deleteIcon, unfollowIcon } from '@/lib/icons';
 import { openProfile } from '@/lib/navigation';
-import { useAuthStore } from '@/store/auth';
-import { authorOf, deletePost, setFollowing, type Post } from '@/store/posts';
+import { authorOf, type Post } from '@/store/posts';
 import { useFollow } from '@/store/users';
 
-export function PostHeader({ post }: { post: Post }) {
-  const { id, createdAt } = post;
+type PostHeaderProps = { post: Post; showMenu?: boolean };
+
+export function PostHeader({ post, showMenu = false }: PostHeaderProps) {
   const author = authorOf(post);
-  const isOwn = useAuthStore((s) => s.user?.id === author.id);
   const { following } = useFollow(author);
 
-  const showAuthor = () => openProfile(author.id);
-
-  const deleteAction = {
-    id: 'delete',
-    title: 'Eliminar publicação',
-    image: deleteIcon,
-    attributes: { destructive: true },
-    onPress: () =>
-      confirmAction(
-        'Eliminar publicação',
-        'O treino continua guardado no teu histórico.',
-        'Eliminar',
-        () => showErrorIfFails(deletePost(id), 'Não foi possível eliminar')
-      ),
-  };
-
-  const unfollowAction = {
-    id: 'unfollow',
-    title: 'Deixar de seguir',
-    image: unfollowIcon,
-    onPress: () => showErrorIfFails(setFollowing(author.id, false), 'Não foi possível atualizar'),
-  };
-
   return (
-    <View className="flex-row items-center gap-3 px-4 py-3.5">
-      <Pressable accessible={false} onPress={showAuthor}>
-        <UserAvatar name={author.displayName} url={author.avatarUrl} className="size-14" />
-      </Pressable>
-
-      <View className="flex-1 flex-row items-center gap-3">
-        <Pressable
-          className="shrink"
-          accessibilityRole="link"
-          accessibilityLabel={`Ver perfil de ${author.displayName}`}
-          onPress={showAuthor}>
-          <Text className="text-lg font-semibold" numberOfLines={1}>
+    <View className="h-16 flex-row items-center pl-3.5 pr-1.5">
+      <Pressable
+        className="flex-1 flex-row items-center gap-2.5 active:opacity-60"
+        accessibilityRole="link"
+        accessibilityLabel={`Ver perfil de ${author.displayName}`}
+        onPress={() => openProfile(author.id)}>
+        <Avatar name={author.displayName} url={author.avatarUrl} size={40} />
+        <View className="flex-1">
+          <Text className="text-md font-semibold" numberOfLines={1}>
             {author.displayName}
           </Text>
-          <View className="flex-row items-center gap-1.5">
-            <Text className="text-muted-foreground">{formatTimeAgo(createdAt)}</Text>
-            {post.sharedWithGym && (
-              <Ionicons
-                name="globe-outline"
-                size={14}
-                className="text-muted-foreground"
-                accessibilityLabel="Partilhado com o ginásio"
-              />
-            )}
+          <View className="flex-row items-center gap-1">
+            <Text className="text-sm text-muted">{formatTimeAgo(post.createdAt)}</Text>
+            {post.sharedWithGym && <Icon name="globe" size={13} strokeWidth={2} color="muted" />}
           </View>
-        </Pressable>
+        </View>
+      </Pressable>
 
-        {!following && (
-          <FollowButton user={author} size="sm" variant="secondary" className="px-4" />
-        )}
-      </View>
-
-      {(isOwn || following) && (
-        <OptionsMenu label="Mais opções" actions={[isOwn ? deleteAction : unfollowAction]}>
-          <Ionicons name="ellipsis-horizontal" size={24} className="text-foreground" />
-        </OptionsMenu>
+      {!following && (
+        <View className="mx-2">
+          <FollowButton user={author} variant="tinted" />
+        </View>
       )}
+      {showMenu && <PostMenu post={post} />}
     </View>
   );
-}
-
-function showErrorIfFails(action: Promise<unknown>, title: string) {
-  return action.catch((error) => showError(title, errorMessage(error)));
 }

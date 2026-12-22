@@ -7,12 +7,8 @@ import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import Ionicons from '@/components/common/ionicons';
 import { DialogHost } from '@/components/layout/dialog-host';
-import { WebHeader } from '@/components/old/web-header';
-import { Button } from '@/components/old/button';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { closeScreen } from '@/lib/navigation';
 import { restoreSession, useAuthStore } from '@/store/auth';
 import { restoreColorScheme } from '@/store/theme';
 import '@/store/activeWorkout/effects';
@@ -25,24 +21,22 @@ const SCREENS = [
   { name: '(tabs)', animation: 'default' },
   { name: 'adicionar-exercicio', animation: 'slide_from_bottom' },
   { name: 'apagar-conta', animation: 'slide_from_bottom' },
+  { name: 'comentarios/[id]', animation: 'slide_from_bottom' },
   { name: 'concluir-treino', animation: 'slide_from_bottom' },
   { name: 'definicoes', animation: 'default' },
   { name: 'editar-perfil', animation: 'slide_from_bottom' },
   { name: 'editar-rotina', animation: 'slide_from_bottom' },
   { name: 'exercicio/[id]', animation: 'default' },
   { name: 'historico', animation: 'default' },
+  { name: 'ligacoes/[id]', animation: 'default' },
   { name: 'mudar-password', animation: 'slide_from_bottom' },
+  { name: 'pedidos', animation: 'default' },
+  { name: 'procurar', animation: 'default' },
+  { name: 'publicacao/[id]', animation: 'default' },
   { name: 'reordenar', animation: 'slide_from_bottom' },
   { name: 'sessao/[id]', animation: 'default' },
+  { name: 'utilizador/[id]', animation: 'default' },
 ] as const;
-
-const MODALS = [
-  { name: 'publicacao/[id]', title: 'Publicação' },
-  { name: 'comentarios/[id]', title: 'Comentários' },
-  { name: 'utilizador/[id]', title: '' },
-  { name: 'procurar', title: 'Procurar' },
-  { name: 'ligacoes/[id]', title: '' },
-];
 
 const LightTheme = {
   ...DefaultTheme,
@@ -54,9 +48,6 @@ const LightTheme = {
     text: '#1b1a18',
   },
 };
-
-const isIOS = Platform.OS === 'ios';
-const webHeader = Platform.OS === 'web' ? { header: WebHeader } : {};
 
 SplashScreen.preventAutoHideAsync();
 if (!isRunningInExpoGo()) SplashScreen.setOptions({ fade: true });
@@ -86,28 +77,6 @@ export default function RootLayout() {
               dangerouslySingular
               options={{ animation: 'slide_from_bottom', gestureEnabled: false }}
             />
-            {MODALS.map(({ name, title }) => (
-              <Stack.Screen
-                key={name}
-                name={name}
-                options={{
-                  headerShown: true,
-                  title,
-                  presentation: 'modal',
-                  ...webHeader,
-                  ...(!isIOS && { headerLeft: CloseButton }),
-                }}>
-                {isIOS && (
-                  <Stack.Toolbar placement="left">
-                    <Stack.Toolbar.Button
-                      icon="xmark"
-                      accessibilityLabel="Fechar"
-                      onPress={closeScreen}
-                    />
-                  </Stack.Toolbar>
-                )}
-              </Stack.Screen>
-            ))}
           </Stack.Protected>
           <Stack.Protected guard={status === 'signedOut'}>
             <Stack.Screen name="login" />
@@ -118,13 +87,5 @@ export default function RootLayout() {
         {status === 'loading' && <View className="absolute inset-0 bg-background" />}
       </ThemeProvider>
     </GestureHandlerRootView>
-  );
-}
-
-function CloseButton() {
-  return (
-    <Button variant="ghost" size="icon" accessibilityLabel="Fechar" onPress={closeScreen}>
-      <Ionicons name="close" size={22} className="text-foreground" />
-    </Button>
   );
 }

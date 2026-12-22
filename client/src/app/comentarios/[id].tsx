@@ -1,35 +1,29 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View, type ScrollView } from 'react-native';
 
-import Ionicons from '@/components/common/ionicons';
-import { Message, ScreenStatus } from '@/components/old/screen-status';
-import { UserAvatar } from '@/components/old/user-avatar';
-import { Button } from '@/components/old/button';
-import { Text } from '@/components/ui/text';
-import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
-import { useRequest } from '@/hooks/use-request';
-import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
+import { EmptyState } from '@/components/common/empty-state';
+import { DeleteOnHover, SwipeToDelete } from '@/components/common/swipe-to-delete';
+import { Comment } from '@/components/feed/comment';
+import { CloseButton } from '@/components/layout/header';
+import { ScrollScreen } from '@/components/layout/scroll-screen';
+import { Skeleton } from '@/components/ui/card';
+import { IconButton } from '@/components/ui/icon-button';
+import { Input } from '@/components/ui/input';
+import { Surface } from '@/components/ui/surface';
 import { errorMessage } from '@/lib/api';
 import { confirmAction, showError } from '@/lib/confirm';
-import { formatTimeAgo } from '@/lib/format';
-import { centered, PAGE_WIDTH } from '@/lib/layout';
-import { openProfile } from '@/lib/navigation';
+import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth';
-import { addComment, deleteComment, fetchComments, usePost, type PostComment } from '@/store/posts';
+import { addComment, deleteComment, useComments, usePost } from '@/store/posts';
 
 const MAX_LENGTH = 1000;
 
 export default function CommentsScreen() {
-  const { id, escrever } = useLocalSearchParams<{ id: string; escrever?: string }>();
-  const headerHeight = useStableHeaderHeight();
-  const keyboardHeight = useKeyboardHeight();
-  const { bottom } = useSafeAreaInsets();
+  const { id } = useLocalSearchParams<{ id: string }>();
   const userId = useAuthStore((s) => s.user?.id);
   const { post } = usePost(id);
-  const isPostAuthor = !!post && post.author.id === userId;
-  const { data: comments, setData: setComments, error, reload } = useRequest(id, fetchComments);
+  const { comments, error, reload } = useComments(id);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -37,19 +31,15 @@ export default function CommentsScreen() {
 
   const canSend = !!comments && text.trim().length > 0 && !sending;
 
-  const sendComment = async () => {
-    if (!canSend) return;
+  const send = () => {
     setSending(true);
-    try {
-      const comment = await addComment(id, text.trim());
-      justSent.current = true;
-      setComments((current) => [...(current ?? []), comment]);
-      setText('');
-    } catch (e) {
-      showError('Não foi possível comentar', errorMessage(e));
-    } finally {
-      setSending(false);
-    }
+    addComment(id, text.trim())
+      .then(() => {
+        justSent.current = true;
+        setText('');
+      })
+      .catch((e) => showError('Não foi possível comentar', errorMessage(e)))
+      .finally(() => setSending(false));
   };
 
   const showNewComment = () => {
@@ -57,49 +47,23 @@ export default function CommentsScreen() {
     justSent.current = false;
   };
 
-  const removeComment = (commentId: string) =>
-    deleteComment(id, commentId)
-      .then(() => setComments((current) => current?.filter((c) => c.id !== commentId) ?? null))
-      .catch((e) => showError('Não foi possível eliminar', errorMessage(e)));
+  const confirmDelete = (commentId: string) =>
+    confirmAction('Eliminar comentário', 'Queres eliminar este comentário?', 'Eliminar', () =>
+      deleteComment(id, commentId).catch((e) =>
+        showError('Não foi possível eliminar', errorMessage(e))
+      )
+    );
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingBottom: keyboardHeight }}>
-      {comments ? (
-        <ScrollView
-          ref={scrollRef}
-          onContentSizeChange={showNewComment}
-          contentContainerClassName="md:pt-4"
-          contentContainerStyle={[
-            centered(PAGE_WIDTH.feed),
-            { flexGrow: 1, paddingTop: headerHeight + 8, paddingBottom: 8 },
-          ]}
-          scrollIndicatorInsets={{ top: headerHeight }}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag">
-          {comments.length === 0 && (
-            <Message
-              className="flex-1 justify-center"
-              text="Ainda não há comentários. Sê o primeiro a comentar."
-            />
-          )}
-          {comments.map((comment) => (
-            <CommentRow
-              key={comment.id}
-              comment={comment}
-              canDelete={isPostAuthor || comment.author.id === userId}
-              onDelete={() => removeComment(comment.id)}
-            />
-          ))}
-        </ScrollView>
-      ) : (
-        <ScreenStatus error={error} onRetry={reload} />
-      )}
-
-      <View
-        className="border-border border-t bg-background"
-        style={{ paddingBottom: keyboardHeight ? 8 : bottom + 8 }}>
-        <View className="flex-row items-end gap-2 px-4 pt-2" style={centered(PAGE_WIDTH.feed)}>
-          <TextInput
+    <ScrollScreen
+      ref={scrollRef}
+      title="Comentários"
+      left={<CloseButton />}
+      className="gap-0 px-0 pt-[11px]"
+      onContentSizeChange={showNewComment}
+      footer={
+        <Surface className="flex-row items-end rounded-[26px] p-1">
+          <Input
             value={text}
             onChangeText={setText}
             placeholder="Adiciona um comentário…"
@@ -107,64 +71,74 @@ export default function CommentsScreen() {
             multiline
             rows={1}
             maxLength={MAX_LENGTH}
-            autoFocus={escrever === '1'}
-            className="border-input placeholder:text-muted-foreground/50 dark:bg-input/30 max-h-32 min-h-11 flex-1 rounded-3xl border bg-background px-4 py-2.5 text-md text-foreground"
+            className="max-h-32 min-h-11 flex-1 rounded-[22px] px-4 py-[11px]"
           />
-          <Button
-            size="icon"
-            className="size-11 rounded-full"
-            accessibilityLabel="Enviar comentário"
+          <IconButton
+            icon="send"
+            size={21}
+            strokeWidth={2.8}
+            color={canSend ? 'white' : 'muted'}
+            variant="fill"
+            className={cn(canSend && 'bg-button')}
+            label="Enviar comentário"
             disabled={!canSend}
-            onPress={sendComment}>
-            <Ionicons name="arrow-up" size={22} className="text-primary-foreground" />
-          </Button>
-        </View>
-      </View>
-    </View>
+            onPress={send}
+          />
+        </Surface>
+      }>
+      {comments?.map((comment) => {
+        const canDelete = comment.author.id === userId || post?.author.id === userId;
+        const remove = () => confirmDelete(comment.id);
+
+        return (
+          <SwipeToDelete key={comment.id} enabled={canDelete} onDelete={remove}>
+            <View className="group bg-background px-5 py-[11px]">
+              <Comment comment={comment} onDelete={canDelete ? remove : undefined} />
+              {canDelete && (
+                <DeleteOnHover
+                  className="inset-y-0 right-2 w-11 bg-background"
+                  label={`Eliminar comentário de ${comment.author.displayName}`}
+                  onPress={remove}
+                />
+              )}
+            </View>
+          </SwipeToDelete>
+        );
+      })}
+
+      {comments?.length === 0 && (
+        <EmptyState
+          className="pt-[261px]"
+          title="Ainda não há comentários"
+          text="Sê o primeiro a comentar."
+        />
+      )}
+
+      {!comments && !error && <CommentsSkeleton />}
+
+      {!comments && error && (
+        <EmptyState
+          className="pt-[261px]"
+          title="Não foi possível carregar os comentários"
+          action={{ label: 'Tentar novamente', onPress: reload }}
+        />
+      )}
+    </ScrollScreen>
   );
 }
 
-type CommentRowProps = { comment: PostComment; canDelete: boolean; onDelete: () => void };
-
-function CommentRow({ comment, canDelete, onDelete }: CommentRowProps) {
-  const { author } = comment;
-
-  const confirmDelete = () =>
-    confirmAction('Eliminar comentário', 'Queres eliminar este comentário?', 'Eliminar', onDelete);
-
+function CommentsSkeleton() {
   return (
-    <View className="flex-row gap-3 px-4 py-3">
-      <Pressable accessible={false} onPress={() => openProfile(author.id)}>
-        <UserAvatar
-          name={author.displayName}
-          url={author.avatarUrl}
-          className="size-10"
-          textClassName="text-sm"
-        />
-      </Pressable>
-      <View className="flex-1 gap-0.5">
-        <View className="flex-row items-baseline gap-2">
-          <Text
-            className="shrink font-semibold"
-            numberOfLines={1}
-            accessibilityRole="link"
-            onPress={() => openProfile(author.id)}>
-            {author.displayName}
-          </Text>
-          <Text className="text-muted-foreground text-sm">{formatTimeAgo(comment.createdAt)}</Text>
+    <View className="gap-[22px] px-5 pt-[11px]" aria-label="A carregar os comentários" aria-busy>
+      {['w-48', 'w-60', 'w-40'].map((width) => (
+        <View key={width} className="h-10 flex-row items-center gap-3">
+          <Skeleton className="size-[38px] rounded-full" />
+          <View className="gap-2">
+            <Skeleton className="h-3 w-28" />
+            <Skeleton className={width} />
+          </View>
         </View>
-        <Text>{comment.text}</Text>
-      </View>
-      {canDelete && (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="-mr-2 rounded-full"
-          accessibilityLabel={`Eliminar comentário de ${author.displayName}`}
-          onPress={confirmDelete}>
-          <Ionicons name="trash-outline" size={17} className="text-muted-foreground" />
-        </Button>
-      )}
+      ))}
     </View>
   );
 }

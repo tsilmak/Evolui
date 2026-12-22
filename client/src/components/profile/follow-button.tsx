@@ -1,22 +1,18 @@
 import { useState } from 'react';
 
-import { Button } from '@/components/old/button';
-import { Text } from '@/components/ui/text';
+import { Button } from '@/components/ui/button';
 import { errorMessage } from '@/lib/api';
 import { showError } from '@/lib/confirm';
-import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth';
 import { setFollowing } from '@/store/posts';
 import { useFollow, type FollowState } from '@/store/users';
 
 type FollowButtonProps = {
   user: FollowState & { displayName: string };
-  size?: 'sm';
-  variant?: 'secondary';
-  className?: string;
+  variant?: 'primary' | 'tinted';
 };
 
-export function FollowButton({ user, size, variant, className }: FollowButtonProps) {
+export function FollowButton({ user, variant = 'primary' }: FollowButtonProps) {
   const isSelf = useAuthStore((s) => s.user?.id === user.id);
   const { following, requested } = useFollow(user);
   const [saving, setSaving] = useState(false);
@@ -42,13 +38,13 @@ export function FollowButton({ user, size, variant, className }: FollowButtonPro
 
   return (
     <Button
-      size={size}
-      variant={following || requested ? 'outline' : variant}
-      className={cn('rounded-full', className)}
+      size="sm"
+      variant={following || requested ? 'fill' : variant}
+      label={label}
+      textClassName={requested ? 'text-muted' : undefined}
       accessibilityLabel={accessibilityLabel}
       disabled={saving}
-      onPress={press}>
-      <Text numberOfLines={1}>{label}</Text>
-    </Button>
+      onPress={press}
+    />
   );
 }

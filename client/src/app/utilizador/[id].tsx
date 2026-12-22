@@ -1,65 +1,96 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
-import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLocalSearchParams } from 'expo-router';
+import { View } from 'react-native';
 
-import { EmptyState } from '@/components/old/empty-state';
-import { ScreenStatus } from '@/components/old/screen-status';
+import { EmptyState } from '@/components/common/empty-state';
+import { BackButton } from '@/components/layout/header';
+import { ScrollScreen } from '@/components/layout/scroll-screen';
 import { FollowButton } from '@/components/profile/follow-button';
-import { ProfileCard } from '@/components/profile/profile-card';
-import { WorkoutGrid } from '@/components/profile/workout-grid';
-import { Text } from '@/components/ui/text';
+import { ProfileSummary } from '@/components/profile/profile-summary';
+import { WorkoutGrid, WorkoutGridSkeleton } from '@/components/profile/workout-grid';
+import { Skeleton } from '@/components/ui/card';
+import { Heading } from '@/components/ui/text';
 import { useRefreshControl } from '@/hooks/use-refresh-control';
-import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
-import { centered, PAGE_WIDTH } from '@/lib/layout';
+import { openConnections } from '@/lib/navigation';
 import { useProfile } from '@/store/posts';
 
 export default function UserScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const headerHeight = useStableHeaderHeight();
-  const { bottom } = useSafeAreaInsets();
   const { profile, posts, error, reload, loadMore } = useProfile(id);
   const refreshControl = useRefreshControl(reload);
 
-  if (!profile) return <ScreenStatus error={error} onRetry={reload} />;
+  if (!profile) {
+    return (
+      <ScrollScreen title="" left={<BackButton />}>
+        {error ? (
+          <EmptyState
+            className="pt-56"
+            title="Não foi possível carregar o perfil"
+            action={{ label: 'Tentar novamente', onPress: reload }}
+          />
+        ) : (
+          <UserSkeleton />
+        )}
+      </ScrollScreen>
+    );
+  }
 
-  const { user, stats } = profile;
+  const { user, stats, hasMore } = profile;
   const locked = user.privateAccount && !user.following;
+  const openList = (list: 'followers' | 'following') =>
+    locked ? undefined : () => openConnections(id, list);
 
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerStyle={[
-        centered(PAGE_WIDTH.form),
-        { paddingTop: headerHeight, paddingBottom: bottom + 24 },
-      ]}
-      scrollIndicatorInsets={{ top: headerHeight }}
+    <ScrollScreen
+      title={user.displayName}
+      titleOnScroll
+      left={<BackButton />}
+      className="gap-[22px] pt-0"
       refreshControl={refreshControl}>
-      <Stack.Screen options={{ title: user.displayName }} />
+      <ProfileSummary
+        person={user}
+        stats={[
+          { label: 'Treinos', value: stats.workouts },
+          { label: 'Seguidores', value: stats.followers, onPress: openList('followers') },
+          { label: 'A seguir', value: stats.following, onPress: openList('following') },
+        ]}>
+        <FollowButton user={user} />
+      </ProfileSummary>
 
-      <View className="gap-6 p-6 md:p-8">
-        <ProfileCard person={user} stats={stats} locked={locked}>
-          <FollowButton user={user} className="px-6" />
-        </ProfileCard>
+      {locked && (
+        <EmptyState
+          className="pt-[100px]"
+          title="Esta conta é privada"
+          text="Segue para veres os treinos."
+        />
+      )}
 
-        <View className="gap-3">
-          <Text className="text-xl font-semibold">Treinos</Text>
-          {locked && (
-            <EmptyState
-              icon="lock-closed-outline"
-              text="Esta conta é privada. Segue para veres os treinos."
-            />
-          )}
-          {!locked && posts.length > 0 && (
-            <WorkoutGrid posts={posts} hasMore={profile.hasMore} onLoadMore={loadMore} />
-          )}
-          {!locked && posts.length === 0 && (
-            <EmptyState
-              icon="barbell-outline"
-              text={`${user.displayName} ainda não publicou treinos.`}
-            />
-          )}
+      {!locked && posts.length === 0 && (
+        <EmptyState
+          className="pt-[100px]"
+          title="Ainda não publicou treinos"
+          text="Os treinos aparecem aqui."
+        />
+      )}
+
+      {!locked && posts.length > 0 && (
+        <View className="gap-2.5">
+          <Heading>Treinos</Heading>
+          <WorkoutGrid posts={posts} hasMore={hasMore} onLoadMore={loadMore} />
         </View>
+      )}
+    </ScrollScreen>
+  );
+}
+
+function UserSkeleton() {
+  return (
+    <View className="-mt-[38px] items-center gap-3" aria-label="A carregar o perfil" aria-busy>
+      <Skeleton className="size-[92px] rounded-full" />
+      <Skeleton className="h-6 w-40" />
+      <Skeleton className="w-24" />
+      <View className="mt-20 w-full">
+        <WorkoutGridSkeleton />
       </View>
-    </ScrollView>
+    </View>
   );
 }

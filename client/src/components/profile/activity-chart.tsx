@@ -1,171 +1,136 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { BarChart } from 'react-native-gifted-charts';
 
+import { OptionsMenu } from '@/components/common/options-menu';
+import { Card } from '@/components/ui/card';
+import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { formatDayMonth, formatDecimal, formatDuration, formatVolume, plural } from '@/lib/format';
+import {
+  formatDayMonth,
+  formatDecimal,
+  formatDuration,
+  formatNumber,
+  formatShortMonth,
+} from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { WeekSummary } from '@/store/history';
 
 type Metric = {
   value: (week: WeekSummary) => number;
-  format: (week: WeekSummary) => string;
+  format: (value: number) => [value: string, unit: string];
   axis: (value: number) => string;
   steps: number[];
 };
 
-const METRICS: Record<string, Metric> = {
-  Duração: {
-    value: (week) => Math.round(week.durationSeconds / 60),
-    format: (week) => (week.durationSeconds ? formatDuration(week.durationSeconds) : '0 min'),
-    axis: (minutes) => (minutes < 60 ? `${minutes} min` : `${formatDecimal(minutes / 60)} h`),
-    steps: [15, 30, 60, 90, 120, 180, 240, 360, 480, 600],
-  },
+const METRICS = {
   Volume: {
-    value: (week) => Math.round(week.volume),
-    format: (week) => formatVolume(week.volume),
+    value: (week) => week.volume,
+    format: (kg) => [formatNumber(kg), 'kg'],
     axis: (kg) => (kg < 1000 ? String(kg) : `${formatDecimal(kg / 1000)}k`),
-    steps: [100, 200, 500, 1000, 1500, 2000, 2500, 5000, 7500, 10000, 15000, 25000, 50000],
+    steps: [100, 250, 500, 1000, 2500, 5000, 7500, 10000, 15000, 25000, 50000],
+  },
+  Duração: {
+    value: (week) => week.durationSeconds / 60,
+    format: (minutes) => (minutes ? [formatDuration(minutes * 60), ''] : ['0', 'min']),
+    axis: (minutes) => (minutes < 60 ? `${minutes}m` : `${formatDecimal(minutes / 60)}h`),
+    steps: [15, 30, 60, 90, 120, 180, 240, 300, 450, 600],
   },
   Treinos: {
     value: (week) => week.workouts,
-    format: (week) => plural(week.workouts, 'treino', 'treinos'),
+    format: (count) => [String(count), count === 1 ? 'treino' : 'treinos'],
     axis: String,
-    steps: [1, 2, 3, 5, 10, 20],
+    steps: [1, 2, 3, 4, 5, 10],
   },
-};
+} satisfies Record<string, Metric>;
 
-const METRIC_NAMES = Object.keys(METRICS);
-const SECTIONS = 3;
-const Y_AXIS_WIDTH = 52;
-const LABEL_EVERY = 4;
+type MetricName = keyof typeof METRICS;
 
-const COLORS = {
-  light: {
-    bar: '#bfdbfe',
-    selected: '#2563eb',
-    gradient: '#60a5fa',
-    text: '#737373',
-    rule: '#e5e5e5',
-  },
-  dark: {
-    bar: '#1e3a8a',
-    selected: '#3b82f6',
-    gradient: '#93c5fd',
-    text: '#a1a1a1',
-    rule: '#262626',
-  },
-};
+const METRIC_NAMES = Object.keys(METRICS) as MetricName[];
 
 export function ActivityChart({ weeks }: { weeks: WeekSummary[] }) {
-  const colors = COLORS[useColorScheme()];
-  const [metricName, setMetricName] = useState(METRIC_NAMES[0]);
+  const [metricName, setMetricName] = useState<MetricName>('Volume');
   const [selected, setSelected] = useState(weeks.length - 1);
-  const [width, setWidth] = useState(0);
 
-  const metric = METRICS[metricName];
-  const week = weeks[selected] ?? weeks[weeks.length - 1];
+  const metric: Metric = METRICS[metricName];
   const values = weeks.map(metric.value);
-  const step = axisStepFor(metric, Math.max(...values));
-  const slot = (width - Y_AXIS_WIDTH) / weeks.length;
-  const barWidth = slot * 0.6;
-  const spacing = slot - barWidth;
+  const highest = Math.max(...values);
+  const step = metric.steps.find((s) => s * 2 >= highest) ?? Math.ceil(highest / 2);
 
-  const data = values.map((value, index) => ({
-    value,
-    frontColor: index === selected ? colors.selected : colors.bar,
-    gradientColor: index === selected ? colors.gradient : colors.bar,
-  }));
-  const labels = weeks
-    .map((item, index) => ({ index, text: formatDayMonth(item.weekStart) }))
-    .filter(({ index }) => (weeks.length - 1 - index) % LABEL_EVERY === 0);
+  const nameOf = (index: number) =>
+    index === weeks.length - 1
+      ? 'Esta semana'
+      : `Semana de ${formatDayMonth(weeks[index].weekStart)}`;
+  const monthOf = (index: number) => formatShortMonth(weeks[index].weekStart);
+  const [value, unit] = metric.format(values[selected]);
 
   return (
-    <View className="border-border gap-4 rounded-2xl border bg-card p-4">
-      <View className="flex-row items-start justify-between gap-3">
-        <View className="flex-1 gap-0.5">
-          <Text className="text-muted-foreground text-sm">
-            {selected === weeks.length - 1
-              ? 'Esta semana'
-              : `Semana de ${formatDayMonth(week.weekStart)}`}
-          </Text>
-          <Text className="text-3xl font-bold">{metric.format(week)}</Text>
+    <Card className="p-4">
+      <View className="flex-row items-start justify-between">
+        <View>
+          <Text className="text-base font-semibold text-muted">{nameOf(selected)}</Text>
+          <View className="flex-row items-baseline gap-1">
+            <Text className="text-4xl font-bold leading-[39px]">{value}</Text>
+            <Text className="font-semibold text-muted">{unit}</Text>
+          </View>
         </View>
-        <Text className="text-muted-foreground text-sm">Últimas {weeks.length} semanas</Text>
+        <OptionsMenu
+          label={`Mudar o gráfico: ${metricName}`}
+          width={200}
+          className="h-9 flex-row items-center gap-[5px] rounded-full bg-fill pl-3.5 pr-3"
+          options={METRIC_NAMES.map((name) => ({
+            title: name,
+            selected: name === metricName,
+            onPress: () => setMetricName(name),
+          }))}>
+          <Text className="text-base font-semibold">{metricName}</Text>
+          <Icon name="chevron-down" size={14} strokeWidth={3} color="muted" />
+        </OptionsMenu>
       </View>
 
-      <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ minHeight: 190 }}>
-        {width > 0 && (
-          <>
-            <BarChart
-              key={`${metricName}-${step}`}
-              data={data}
-              width={width - Y_AXIS_WIDTH}
-              height={150}
-              barWidth={barWidth}
-              spacing={spacing}
-              initialSpacing={spacing / 2}
-              endSpacing={spacing / 2}
-              noOfSections={SECTIONS}
-              stepValue={step}
-              maxValue={step * SECTIONS}
-              formatYLabel={(label) => metric.axis(Number(label))}
-              yAxisLabelWidth={Y_AXIS_WIDTH}
-              yAxisTextStyle={{ color: colors.text, fontSize: 14 }}
-              yAxisThickness={0}
-              xAxisThickness={0}
-              xAxisLabelsHeight={0}
-              rulesType="dashed"
-              rulesColor={colors.rule}
-              barBorderTopLeftRadius={6}
-              barBorderTopRightRadius={6}
-              showGradient
-              disableScroll
-              isAnimated
-              onPress={(_: unknown, index: number) => setSelected(index)}
-            />
-            <View className="h-5">
-              {labels.map(({ index, text }) => (
-                <Text
-                  key={index}
-                  className="text-muted-foreground absolute top-1 w-14 text-center text-sm"
-                  style={{ left: Y_AXIS_WIDTH + (index + 0.5) * slot - 28 }}>
-                  {text}
-                </Text>
-              ))}
-            </View>
-          </>
-        )}
-      </View>
-
-      <View className="flex-row gap-2">
-        {METRIC_NAMES.map((name) => (
-          <Pressable
-            key={name}
-            className={cn(
-              'flex-1 items-center rounded-full py-2 active:opacity-70',
-              name === metricName ? 'bg-primary' : 'web:hover:bg-accent bg-muted'
-            )}
-            accessibilityRole="tab"
-            aria-selected={name === metricName}
-            onPress={() => setMetricName(name)}>
-            <Text
-              className={cn(
-                'text-sm font-medium',
-                name === metricName ? 'text-primary-foreground' : 'text-foreground'
-              )}>
-              {name}
+      <View className="mt-[26px] h-[124px]">
+        {[2, 1, 0].map((line) => (
+          <View
+            key={line}
+            className="absolute inset-x-0 h-4 flex-row items-center"
+            style={{ top: 92 - line * 50 }}>
+            <View className="h-px flex-1 bg-separator" />
+            <Text className="w-[30px] text-right text-xs text-muted">
+              {metric.axis(line * step)}
             </Text>
-          </Pressable>
+          </View>
         ))}
-      </View>
-    </View>
-  );
-}
 
-function axisStepFor(metric: Metric, max: number) {
-  return (
-    metric.steps.find((step) => step * SECTIONS >= max) ?? metric.steps[metric.steps.length - 1]
+        <View className="mr-[34px] h-[100px] flex-row gap-[7px] md:gap-4">
+          {weeks.map(({ weekStart }, index) => {
+            const isLast = index === weeks.length - 1;
+            const startsMonth =
+              index === 0 ? monthOf(0) === monthOf(1) : monthOf(index) !== monthOf(index - 1);
+
+            return (
+              <Pressable
+                key={weekStart}
+                className="flex-1 justify-end active:opacity-60"
+                accessibilityRole="button"
+                accessibilityLabel={`${nameOf(index)}: ${metric.format(values[index]).join(' ')}`}
+                onPress={() => setSelected(index)}>
+                <View
+                  className={cn('rounded-t-[5px]', index === selected ? 'bg-primary' : 'bg-bar')}
+                  style={{ height: `${(values[index] / (step * 2)) * 100}%` }}
+                />
+                {startsMonth && (
+                  <Text
+                    className={cn(
+                      'absolute -bottom-6 w-10 text-xs text-muted',
+                      isLast && 'left-1/2 -ml-5 text-center'
+                    )}>
+                    {monthOf(index)}
+                  </Text>
+                )}
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+    </Card>
   );
 }

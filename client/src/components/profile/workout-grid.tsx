@@ -1,116 +1,109 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import Ionicons from '@/components/common/ionicons';
-import { Button } from '@/components/old/button';
+import { LoadMoreButton } from '@/components/common/load-more-button';
+import { Card, Skeleton } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
-import { errorMessage } from '@/lib/api';
-import { showError } from '@/lib/confirm';
 import { formatNumber, formatShortDate } from '@/lib/format';
 import { openPost } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import type { Post } from '@/store/posts';
 
-const SCRIM = ['rgba(0,0,0,0.6)', 'transparent', 'rgba(0,0,0,0.8)'] as const;
-const SCRIM_LOCATIONS = [0, 0.35, 1] as const;
-const SCRIM_STYLE = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 } as const;
+const SHADE = [
+  'rgba(0,0,0,0.6)',
+  'rgba(0,0,0,0.12)',
+  'rgba(0,0,0,0.2)',
+  'rgba(0,0,0,0.78)',
+] as const;
+const SHADE_STOPS = [0, 0.36, 0.55, 1] as const;
 
-type WorkoutGridProps = {
-  posts: Post[];
-  hasMore: boolean;
-  onLoadMore: () => Promise<unknown>;
-};
+type WorkoutGridProps = { posts: Post[]; hasMore: boolean; onLoadMore: () => Promise<unknown> };
 
 export function WorkoutGrid({ posts, hasMore, onLoadMore }: WorkoutGridProps) {
-  const [loading, setLoading] = useState(false);
-
-  const loadMore = () => {
-    setLoading(true);
-    onLoadMore()
-      .catch((error) => showError('Não foi possível carregar mais treinos', errorMessage(error)))
-      .finally(() => setLoading(false));
-  };
-
   return (
-    <View className="gap-4">
-      <View className="-m-1.5 flex-row flex-wrap">
+    <View className="gap-[18px]">
+      <Grid>
         {posts.map((post) => (
-          <View key={post.id} className="w-1/2 p-1.5 md:w-1/3">
-            <WorkoutTile post={post} />
-          </View>
+          <WorkoutTile key={post.id} post={post} />
         ))}
-      </View>
-
-      {hasMore && (
-        <Button variant="outline" disabled={loading} onPress={loadMore}>
-          {loading ? <ActivityIndicator /> : <Text>Ver mais treinos</Text>}
-        </Button>
-      )}
+      </Grid>
+      {hasMore && <LoadMoreButton onLoadMore={onLoadMore} />}
     </View>
   );
 }
 
-function TileText({ post, onPhoto }: { post: Post; onPhoto: boolean }) {
-  const color = onPhoto ? 'text-white' : 'text-primary-foreground';
-  const volume = post.workout?.volume ?? 0;
-
+export function WorkoutGridSkeleton() {
   return (
-    <View className="flex-1 justify-between p-3.5">
-      <Text className={cn('text-sm font-semibold uppercase tracking-widest opacity-70', color)}>
-        {formatShortDate(post.createdAt)}
-      </Text>
+    <Grid>
+      {['w-[108px]', 'w-24', 'w-[120px]', 'w-[84px]'].map((width) => (
+        <Card key={width} className="flex-1 px-4 pb-[18px] pt-[17px]">
+          <Skeleton className="h-3 w-[46px]" />
+          <Skeleton className="mb-2.5 mt-auto h-6 w-[92px]" />
+          <Skeleton className={cn('h-3', width)} />
+        </Card>
+      ))}
+    </Grid>
+  );
+}
 
-      <View className="gap-1">
-        {volume > 0 && (
-          <View className="flex-row items-baseline gap-1">
-            <Text
-              className={cn('text-4xl font-black tracking-tight', color)}
-              numberOfLines={1}
-              adjustsFontSizeToFit>
-              {formatNumber(volume)}
-            </Text>
-            <Text className={cn('text-sm font-semibold opacity-70', color)}>kg</Text>
-          </View>
-        )}
-        <Text className={cn('text-sm font-medium opacity-90', color)} numberOfLines={2}>
-          {post.title}
-        </Text>
-      </View>
+function Grid({ children }: { children: ReactNode[] }) {
+  return (
+    <View className="-m-[7px] flex-row flex-wrap">
+      {children.map((child, index) => (
+        <View key={index} className="h-[150px] w-1/2 p-[7px] md:w-1/3 lg:w-1/4 xl:w-1/5">
+          {child}
+        </View>
+      ))}
     </View>
   );
 }
 
-function WorkoutTile({ post }: { post: Post }) {
-  const cover = post.images[0]?.uri;
+function WorkoutTile({ post: { id, title, createdAt, images, workout } }: { post: Post }) {
+  const [cover] = images;
+  const date = formatShortDate(createdAt);
+  const [value, unit] = totalOf(workout);
+
+  const valueColor = cover ? 'text-white' : 'text-foreground';
+  const labelColor = cover ? 'text-white/90' : 'text-muted';
 
   return (
-    <Pressable
-      className={cn(
-        'aspect-square overflow-hidden rounded-2xl active:opacity-80 web:hover:opacity-90',
-        cover ? 'bg-muted' : 'bg-primary'
-      )}
-      accessibilityRole="button"
-      accessibilityLabel={`Ver ${post.title}`}
-      onPress={() => openPost(post.id)}>
+    <Card className="flex-1">
       {cover && (
         <>
           <Image
-            source={cover}
-            className="absolute inset-0"
+            source={cover.uri}
+            style={StyleSheet.absoluteFill}
             contentFit="cover"
+            contentPosition={{ top: '30%', left: '50%' }}
             accessible={false}
           />
-          <LinearGradient colors={SCRIM} locations={SCRIM_LOCATIONS} style={SCRIM_STYLE} />
-          {post.images.length > 1 && (
-            <View className="absolute right-3 top-3">
-              <Ionicons name="copy" size={16} color="#ffffff" />
-            </View>
-          )}
+          <LinearGradient colors={SHADE} locations={SHADE_STOPS} style={StyleSheet.absoluteFill} />
         </>
       )}
-      <TileText post={post} onPhoto={!!cover} />
-    </Pressable>
+      <Pressable
+        className="flex-1 px-4 py-[15px] active:opacity-60"
+        accessibilityRole="link"
+        accessibilityLabel={`${title}, ${date}, ${value} ${unit}`}
+        onPress={() => openPost(id)}>
+        <Text className={cn('text-base font-semibold', cover ? 'text-white' : 'text-muted')}>
+          {date}
+        </Text>
+        <View className="mt-auto flex-row items-baseline gap-1">
+          <Text className={cn('text-3xl font-bold leading-8', valueColor)}>{value}</Text>
+          <Text className={cn('text-base font-semibold', labelColor)}>{unit}</Text>
+        </View>
+        <Text className={cn('text-base font-medium', labelColor)} numberOfLines={1}>
+          {title}
+        </Text>
+      </Pressable>
+    </Card>
   );
+}
+
+function totalOf(workout: Post['workout']) {
+  if (!workout) return ['', ''];
+  if (workout.volume > 0) return [formatNumber(workout.volume), 'kg'];
+  return [String(workout.sets), workout.sets === 1 ? 'série' : 'séries'];
 }

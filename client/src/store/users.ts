@@ -36,8 +36,3 @@ export const fetchConnections = async (userId: string, list: ConnectionList, off
   rememberFollows(result.items);
   return result;
 };
-
-export const fetchFollowRequests = () => authRequest<UserProfile[]>('/users/me/follow-requests');
-
-export const answerFollowRequest = (requesterId: string, accept: boolean) =>
-  authRequest(`/users/me/follow-requests/${requesterId}`, { method: accept ? 'POST' : 'DELETE' });

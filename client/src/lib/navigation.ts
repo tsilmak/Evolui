@@ -30,11 +30,8 @@ export const openExercise = (id: string) =>
 export const openPost = (id: string) =>
   router.push({ pathname: '/publicacao/[id]', params: { id } });
 
-export const openComments = (id: string, escrever = false) =>
-  router.push({
-    pathname: '/comentarios/[id]',
-    params: { id, ...(escrever && { escrever: '1' }) },
-  });
+export const openComments = (id: string) =>
+  router.push({ pathname: '/comentarios/[id]', params: { id } });
 
 export const openProfile = (id: string) =>
   useAuthStore.getState().user?.id === id

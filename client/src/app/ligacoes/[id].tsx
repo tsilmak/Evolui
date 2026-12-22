@@ -1,59 +1,75 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
-import { ActivityIndicator, FlatList } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Message, ScreenStatus } from '@/components/old/screen-status';
-import { UserRow } from '@/components/profile/user-row';
+import { EmptyState } from '@/components/common/empty-state';
+import { LoadMoreButton } from '@/components/common/load-more-button';
+import { SkeletonRows } from '@/components/common/skeleton-rows';
+import { BackButton } from '@/components/layout/header';
+import { ScrollScreen } from '@/components/layout/scroll-screen';
+import { UserList } from '@/components/profile/user-list';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { usePagedList } from '@/hooks/use-paged-list';
-import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
-import { centered, PAGE_WIDTH } from '@/lib/layout';
+import { plural } from '@/lib/format';
+import { useProfile } from '@/store/posts';
 import { fetchConnections, type ConnectionList } from '@/store/users';
 
-const TITLES: Record<ConnectionList, string> = { followers: 'Seguidores', following: 'A seguir' };
-
-const EMPTY: Record<ConnectionList, string> = {
-  followers: 'Ainda ninguém segue esta conta.',
-  following: 'Esta conta ainda não segue ninguém.',
+const EMPTY_TITLES: Record<ConnectionList, string> = {
+  followers: 'Ainda ninguém segue esta conta',
+  following: 'Esta conta ainda não segue ninguém',
 };
 
 export default function ConnectionsScreen() {
   const { id, lista } = useLocalSearchParams<{ id: string; lista: ConnectionList }>();
   const list: ConnectionList = lista === 'following' ? 'following' : 'followers';
-  const headerHeight = useStableHeaderHeight();
-  const { bottom } = useSafeAreaInsets();
-  const fetchPage = useCallback((offset: number) => fetchConnections(id, list, offset), [id, list]);
-  const { items, error, reload, refreshControl, loadingMore, loadMore } = usePagedList(fetchPage);
+  const { profile } = useProfile(id);
+
+  const options = [
+    {
+      value: 'followers',
+      label: profile ? plural(profile.stats.followers, 'seguidor', 'seguidores') : 'Seguidores',
+    },
+    { value: 'following', label: profile ? `${profile.stats.following} a seguir` : 'A seguir' },
+  ] as const;
+
+  return (
+    <ScrollScreen
+      title={profile?.user.displayName ?? ''}
+      left={<BackButton />}
+      className="gap-[18px] pt-3.5">
+      <SegmentedControl
+        options={options}
+        value={list}
+        onChange={(next) => router.setParams({ lista: next })}
+      />
+      <Connections key={list} userId={id} list={list} />
+    </ScrollScreen>
+  );
+}
+
+function Connections({ userId, list }: { userId: string; list: ConnectionList }) {
+  const fetchPage = useCallback(
+    (offset: number) => fetchConnections(userId, list, offset),
+    [userId, list]
+  );
+  const { items, hasMore, error, reload, loadMore } = usePagedList(fetchPage);
+
+  if (!items && !error) return <SkeletonRows label="A carregar" count={6} round />;
+
+  if (!items) {
+    return (
+      <EmptyState
+        title="Não foi possível carregar a lista"
+        action={{ label: 'Tentar novamente', onPress: reload }}
+      />
+    );
+  }
+
+  if (items.length === 0) return <EmptyState title={EMPTY_TITLES[list]} />;
 
   return (
     <>
-      <Stack.Screen options={{ title: TITLES[list] }} />
-      {items ? (
-        <FlatList
-          className="flex-1 bg-background"
-          data={items}
-          keyExtractor={(user) => user.id}
-          renderItem={({ item }) => <UserRow user={item} />}
-          contentContainerClassName="md:pt-4"
-          contentContainerStyle={[
-            centered(PAGE_WIDTH.feed),
-            { flexGrow: 1, paddingTop: headerHeight + 8, paddingBottom: bottom + 16 },
-          ]}
-          scrollIndicatorInsets={{ top: headerHeight }}
-          refreshControl={refreshControl}
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.5}
-          initialNumToRender={15}
-          maxToRenderPerBatch={10}
-          windowSize={7}
-          ListFooterComponent={loadingMore ? <ActivityIndicator className="py-6" /> : undefined}
-          ListEmptyComponent={
-            <Message className="flex-1 justify-center py-16" text={EMPTY[list]} />
-          }
-        />
-      ) : (
-        <ScreenStatus error={error} onRetry={reload} />
-      )}
+      <UserList users={items} />
+      {hasMore && <LoadMoreButton onLoadMore={loadMore} />}
     </>
   );
 }
