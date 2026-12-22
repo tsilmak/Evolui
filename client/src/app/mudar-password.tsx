@@ -1,10 +1,12 @@
 import { useState } from 'react';
 
-import { TextField } from '@/components/old/text-field';
-import { FormScreen } from '@/components/old/form-screen';
+import { FormField } from '@/components/common/form-field';
+import { CloseButton } from '@/components/layout/header';
+import { ScrollScreen } from '@/components/layout/scroll-screen';
+import { Button } from '@/components/ui/button';
+import { Card, Separator } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { errorMessage } from '@/lib/api';
-import { PAGE_WIDTH } from '@/lib/layout';
 import { goBackOr } from '@/lib/navigation';
 import { changePassword } from '@/store/auth';
 
@@ -20,15 +22,19 @@ export default function ChangePasswordScreen() {
 
   const tooShort = next.length > 0 && next.length < MIN_LENGTH;
   const mismatch = confirmation.length > 0 && confirmation !== next;
-  const canSave =
-    current.length > 0 && next.length >= MIN_LENGTH && confirmation === next && !saving;
+  const canSave = current.length > 0 && next.length >= MIN_LENGTH && confirmation === next;
+
+  const changeCurrent = (value: string) => {
+    setCurrent(value);
+    setError(null);
+  };
 
   const save = async () => {
     setSaving(true);
     setError(null);
     try {
       await changePassword(current, next);
-      goBackOr('/perfil');
+      goBackOr('/definicoes');
     } catch (e) {
       setError(errorMessage(e));
       setSaving(false);
@@ -36,44 +42,48 @@ export default function ChangePasswordScreen() {
   };
 
   return (
-    <FormScreen
-      maxWidth={PAGE_WIDTH.auth}
-      className="gap-5 px-4"
-      button={{
-        label: saving ? 'A guardar…' : 'Mudar password',
-        disabled: !canSave,
-        onPress: save,
-      }}>
-      <TextField
-        label="Password atual"
-        value={current}
-        onChangeText={setCurrent}
-        secureTextEntry
-        autoComplete="current-password"
-        maxLength={MAX_LENGTH}
-      />
-      <TextField
-        label="Nova password"
-        value={next}
-        onChangeText={setNext}
-        secureTextEntry
-        autoComplete="new-password"
-        maxLength={MAX_LENGTH}
-        error={tooShort ? `Tem de ter pelo menos ${MIN_LENGTH} caracteres` : null}
-      />
-      <TextField
-        label="Confirmar nova password"
-        value={confirmation}
-        onChangeText={setConfirmation}
-        secureTextEntry
-        autoComplete="new-password"
-        maxLength={MAX_LENGTH}
-        error={mismatch ? 'As passwords não são iguais' : null}
-      />
-      <Text className="text-muted-foreground text-sm">
+    <ScrollScreen
+      title="Mudar password"
+      left={<CloseButton />}
+      right={
+        <Button size="header" label="Guardar" disabled={!canSave} loading={saving} onPress={save} />
+      }
+      className="gap-[18px] pt-5">
+      <Card>
+        <FormField
+          label="Password atual"
+          value={current}
+          onChangeText={changeCurrent}
+          secureTextEntry
+          autoComplete="current-password"
+          maxLength={MAX_LENGTH}
+          error={error}
+        />
+      </Card>
+      <Card>
+        <FormField
+          label="Nova password"
+          value={next}
+          onChangeText={setNext}
+          secureTextEntry
+          autoComplete="new-password"
+          maxLength={MAX_LENGTH}
+          error={tooShort ? `Tem de ter pelo menos ${MIN_LENGTH} caracteres` : null}
+        />
+        <Separator inset={18} />
+        <FormField
+          label="Confirmar nova password"
+          value={confirmation}
+          onChangeText={setConfirmation}
+          secureTextEntry
+          autoComplete="new-password"
+          maxLength={MAX_LENGTH}
+          error={mismatch ? 'As passwords não são iguais' : null}
+        />
+      </Card>
+      <Text className="-mt-2.5 px-4 text-sm leading-[18px] text-muted">
         Ao mudar a password, as sessões abertas noutros dispositivos são terminadas.
       </Text>
-      {error && <Text className="text-sm text-destructive">{error}</Text>}
-    </FormScreen>
+    </ScrollScreen>
   );
 }

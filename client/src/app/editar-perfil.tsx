@@ -1,17 +1,16 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
-import Ionicons from '@/components/common/ionicons';
-import { SwitchRow } from '@/components/old/switch-row';
-import { TextField } from '@/components/old/text-field';
-import { FormScreen } from '@/components/old/form-screen';
-import { UserAvatar } from '@/components/old/user-avatar';
-import { Button } from '@/components/old/button';
+import { FormField } from '@/components/common/form-field';
+import { PhotoMenu } from '@/components/common/photo-menu';
+import { CloseButton } from '@/components/layout/header';
+import { ScrollScreen } from '@/components/layout/scroll-screen';
+import { Avatar } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { errorMessage } from '@/lib/api';
-import { chooseAction, showError } from '@/lib/confirm';
-import { PAGE_WIDTH } from '@/lib/layout';
+import { showError } from '@/lib/confirm';
 import { goBackOr } from '@/lib/navigation';
 import { pickFromLibrary, takePhoto } from '@/lib/pick-image';
 import type { PickedImage } from '@/lib/upload';
@@ -30,114 +29,71 @@ export default function EditProfileScreen() {
 function EditProfileForm({ user }: { user: User }) {
   const [name, setName] = useState(user.displayName);
   const [avatar, setAvatar] = useState<AvatarChoice>(user.avatarUrl);
-  const [privateAccount, setPrivateAccount] = useState(user.privateAccount);
   const [saving, setSaving] = useState(false);
 
   const trimmed = name.trim();
-  const changed =
-    trimmed !== user.displayName ||
-    avatar !== (user.avatarUrl ?? null) ||
-    privateAccount !== user.privateAccount;
-  const canSave = trimmed.length > 0 && changed && !saving;
+  const changed = trimmed !== user.displayName || avatar !== user.avatarUrl;
 
-  const pickAvatar = (pick: () => Promise<PickedImage[]>) =>
-    pick()
+  const changeAvatar = (pick: Promise<PickedImage[]>) =>
+    pick
       .then(([picked]) => picked && setAvatar(picked))
-      .catch((error) => showError('Não foi possível escolher a foto', errorMessage(error)));
-
-  const pickAvatarFromLibrary = () => pickAvatar(() => pickFromLibrary(1, SQUARE));
-  const removePhotoOption = {
-    text: 'Remover foto',
-    onPress: () => setAvatar(null),
-    destructive: true,
-  };
-
-  const changePhoto = () => {
-    if (Platform.OS === 'web') {
-      if (!avatar) return pickAvatarFromLibrary();
-      return chooseAction('Foto de perfil', 'O que queres fazer?', [
-        { text: 'Escolher foto', onPress: pickAvatarFromLibrary },
-        removePhotoOption,
-      ]);
-    }
-
-    chooseAction('Foto de perfil', 'De onde queres a foto?', [
-      { text: 'Tirar foto', onPress: () => pickAvatar(() => takePhoto(SQUARE)) },
-      { text: 'Escolher da galeria', onPress: pickAvatarFromLibrary },
-      ...(avatar ? [removePhotoOption] : []),
-    ]);
-  };
+      .catch((e) => showError('Não foi possível escolher a foto', errorMessage(e)));
 
   const save = async () => {
     setSaving(true);
     try {
-      await saveProfile(trimmed, avatar, privateAccount);
-      goBackOr('/perfil');
-    } catch (error) {
-      showError('Não foi possível guardar', errorMessage(error));
+      await saveProfile(trimmed, avatar, user.privateAccount);
+      goBackOr('/definicoes');
+    } catch (e) {
+      showError('Não foi possível guardar', errorMessage(e));
       setSaving(false);
     }
   };
 
   return (
-    <FormScreen
-      maxWidth={PAGE_WIDTH.auth}
-      className="gap-8 px-4"
-      button={{ label: saving ? 'A guardar…' : 'Guardar', disabled: !canSave, onPress: save }}>
-      <Pressable
-        className="items-center gap-3 active:opacity-70"
-        accessibilityRole="button"
-        accessibilityLabel="Alterar foto de perfil"
-        onPress={changePhoto}>
-        <View>
-          <UserAvatar
-            name={trimmed || user.displayName}
-            url={avatarUri(avatar)}
-            className="size-28"
-            textClassName="text-4xl"
-          />
-          <View className="absolute bottom-0 right-0 size-9 items-center justify-center rounded-full border-2 border-background bg-primary">
-            <Ionicons name="camera" size={16} className="text-primary-foreground" />
-          </View>
-        </View>
-        <Text className="font-semibold text-primary">Alterar foto</Text>
-      </Pressable>
+    <ScrollScreen
+      title="Editar perfil"
+      left={<CloseButton />}
+      right={
+        <Button
+          size="header"
+          label="Guardar"
+          disabled={!trimmed || !changed}
+          loading={saving}
+          onPress={save}
+        />
+      }
+      className="gap-[22px] pt-6">
+      <PhotoMenu
+        label="Alterar foto de perfil"
+        align="center"
+        className="items-center gap-3 self-center px-4 py-1"
+        onTakePhoto={() => changeAvatar(takePhoto(SQUARE))}
+        onPickPhoto={() => changeAvatar(pickFromLibrary(1, SQUARE))}
+        onRemovePhoto={avatar ? () => setAvatar(null) : undefined}>
+        <Avatar name={trimmed || user.displayName} url={uriOf(avatar)} size={112} />
+        <Text className="text-primary">Alterar foto</Text>
+      </PhotoMenu>
 
       <View className="gap-2">
-        <TextField
-          label="Nome"
-          value={name}
-          onChangeText={setName}
-          maxLength={MAX_NAME}
-          autoCapitalize="words"
-          returnKeyType="done"
-          error={trimmed ? null : 'O nome não pode ficar vazio'}
-        />
-        <Text className="text-muted-foreground text-sm">
+        <Card>
+          <FormField
+            label="Nome"
+            value={name}
+            onChangeText={setName}
+            maxLength={MAX_NAME}
+            autoCapitalize="words"
+            returnKeyType="done"
+            error={trimmed ? null : 'O nome não pode ficar vazio'}
+          />
+        </Card>
+        <Text className="px-4 text-sm leading-[18px] text-muted">
           O teu username é @{user.username} e não pode ser alterado.
         </Text>
       </View>
-
-      <SwitchRow
-        icon="lock-closed-outline"
-        title="Conta privada"
-        description="Só quem aceitares como seguidor vê os teus treinos e as tuas listas."
-        value={privateAccount}
-        onChange={setPrivateAccount}
-      />
-
-      <Button variant="outline" onPress={() => router.push('/mudar-password')}>
-        <Ionicons name="key-outline" size={18} className="text-foreground" />
-        <Text>Mudar password</Text>
-      </Button>
-
-      <Button variant="ghost" onPress={() => router.push('/apagar-conta')}>
-        <Text className="text-destructive">Apagar conta</Text>
-      </Button>
-    </FormScreen>
+    </ScrollScreen>
   );
 }
 
-function avatarUri(avatar: AvatarChoice) {
-  return avatar && typeof avatar !== 'string' ? avatar.uri : avatar;
-}
+const uriOf = (avatar: AvatarChoice) =>
+  avatar && typeof avatar !== 'string' ? avatar.uri : avatar;

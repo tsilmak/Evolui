@@ -24,9 +24,13 @@ cssInterop(Image, { className: 'style' });
 const SCREENS = [
   { name: '(tabs)', animation: 'default' },
   { name: 'adicionar-exercicio', animation: 'slide_from_bottom' },
+  { name: 'apagar-conta', animation: 'slide_from_bottom' },
   { name: 'concluir-treino', animation: 'slide_from_bottom' },
+  { name: 'definicoes', animation: 'default' },
+  { name: 'editar-perfil', animation: 'slide_from_bottom' },
   { name: 'editar-rotina', animation: 'slide_from_bottom' },
   { name: 'exercicio/[id]', animation: 'default' },
+  { name: 'mudar-password', animation: 'slide_from_bottom' },
   { name: 'reordenar', animation: 'slide_from_bottom' },
 ] as const;
 
@@ -37,9 +41,6 @@ const MODALS = [
   { name: 'historico', title: 'Histórico de treinos' },
   { name: 'procurar', title: 'Procurar' },
   { name: 'ligacoes/[id]', title: '' },
-  { name: 'editar-perfil', title: 'Editar perfil' },
-  { name: 'mudar-password', title: 'Mudar password' },
-  { name: 'apagar-conta', title: 'Apagar conta' },
   { name: 'sessao/[id]', title: 'Treino' },
 ];
 
