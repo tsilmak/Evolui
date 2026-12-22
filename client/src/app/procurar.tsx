@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import Ionicons from '@/components/common/ionicons';
 import { Message } from '@/components/common/screen-status';
+import { SearchField } from '@/components/common/search-field';
 import { UserRow } from '@/components/profile/user-row';
 import { useKeyboardPadding } from '@/hooks/use-keyboard-height';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
@@ -45,29 +45,7 @@ export default function SearchScreen() {
       className="flex-1 bg-background"
       style={{ paddingTop: headerHeight, paddingBottom: keyboardPadding }}>
       <View className="px-4 pb-2 pt-3 md:pt-6" style={centered(PAGE_WIDTH.feed)}>
-        <View className="h-11 flex-row items-center gap-2 rounded-xl bg-muted px-3 web:focus-within:ring-2 web:focus-within:ring-ring">
-          <Ionicons name="search" size={18} className="text-muted-foreground" />
-          <TextInput
-            value={text}
-            onChangeText={setText}
-            placeholder="Procurar pessoas"
-            accessibilityLabel="Procurar pessoas"
-            autoFocus
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="search"
-            className="h-full flex-1 text-[16px] text-foreground placeholder:text-muted-foreground web:outline-none"
-          />
-          {text ? (
-            <Pressable
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Limpar pesquisa"
-              onPress={() => setText('')}>
-              <Ionicons name="close-circle" size={18} className="text-muted-foreground" />
-            </Pressable>
-          ) : null}
-        </View>
+        <SearchField value={text} onChangeText={setText} placeholder="Procurar pessoas" autoFocus />
       </View>
 
       <FlatList

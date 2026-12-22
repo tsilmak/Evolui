@@ -1,11 +1,12 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { FlatList, Platform, Pressable, TextInput, View } from 'react-native';
+import { FlatList, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/common/floating-button';
 import Ionicons from '@/components/common/ionicons';
 import { Message } from '@/components/common/screen-status';
+import { SearchField } from '@/components/common/search-field';
 import { ExerciseListItem } from '@/components/exercise/exercise-list-item';
 import { useKeyboardPadding } from '@/hooks/use-keyboard-height';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
@@ -59,23 +60,12 @@ export default function AddExerciseScreen() {
     <View
       className="flex-1 bg-background"
       style={{ paddingTop: headerHeight, paddingBottom: keyboardPadding }}>
-      <View className="justify-center px-4 py-3" style={centered(PAGE_WIDTH.form)}>
-        <TextInput
+      <View className="px-4 py-3" style={centered(PAGE_WIDTH.form)}>
+        <SearchField
           value={query}
           onChangeText={setQuery}
           placeholder="Procurar exercício"
-          accessibilityLabel="Procurar exercício"
           autoFocus={Platform.OS === 'web'}
-          autoCorrect={false}
-          returnKeyType="search"
-          clearButtonMode="while-editing"
-          className="h-11 rounded-xl border border-input bg-background py-1 pl-10 pr-3 text-[16px] text-foreground shadow-sm shadow-black/5 placeholder:text-muted-foreground/50 dark:bg-input/30"
-        />
-        <Ionicons
-          name="search"
-          size={18}
-          className="absolute left-7 text-muted-foreground"
-          pointerEvents="none"
         />
       </View>
 
