@@ -38,6 +38,11 @@ export const toggleSet = (exerciseId: string, setId: string) =>
 
     if (!done) return { exerciseSets };
 
+    const allDone = Object.values(exerciseSets)
+      .flat()
+      .every((set) => set.done);
+    if (allDone) return { exerciseSets, lastExerciseId: exerciseId, rest: null };
+
     const restSeconds = state.exercises.find((e) => e.id === exerciseId)?.restSeconds ?? 0;
     if (restSeconds <= 0) return { exerciseSets, lastExerciseId: exerciseId };
 
