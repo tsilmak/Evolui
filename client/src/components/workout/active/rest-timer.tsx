@@ -14,7 +14,6 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Countdown } from '@/components/workout/active/clock';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
-import { confirmAction } from '@/lib/confirm';
 import { centered, PAGE_WIDTH } from '@/lib/layout';
 import { cn } from '@/lib/utils';
 import { adjustRest, skipRest } from '@/store/activeWorkout/actions';
@@ -57,9 +56,7 @@ function RestTimerBar({ endsAt, duration }: Rest) {
         size="icon"
         className={cn('absolute right-3 z-10 rounded-full', compact ? 'top-2' : 'top-4')}
         accessibilityLabel="Terminar descanso"
-        onPress={() =>
-          confirmAction('Terminar descanso', 'Queres terminar o descanso?', 'Terminar', skipRest)
-        }>
+        onPress={skipRest}>
         <Ionicons name="close" size={24} className="text-muted-foreground" />
       </Button>
 
