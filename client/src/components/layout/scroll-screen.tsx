@@ -1,7 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ComponentProps, ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Header, HEADER_HEIGHT } from '@/components/layout/header';
 import { Heading } from '@/components/ui/text';
@@ -12,16 +13,19 @@ import { cn } from '@/lib/utils';
 
 const FOOTER_SPACE = 70;
 
-type ScrollScreenProps = {
+type ScrollScreenProps = Pick<
+  ComponentProps<typeof Animated.ScrollView>,
+  'ref' | 'refreshControl' | 'onContentSizeChange'
+> & {
   title: string;
   largeTitle?: 'beside' | 'below';
   titleOnScroll?: boolean;
   left?: ReactNode;
   right?: ReactNode;
+  cover?: ReactNode;
   footer?: ReactNode;
   className?: string;
   bottomSpace?: number;
-  refreshControl?: ComponentProps<typeof Animated.ScrollView>['refreshControl'];
   children: ReactNode;
 };
 
@@ -31,21 +35,25 @@ export function ScrollScreen({
   titleOnScroll = largeTitle !== undefined,
   left,
   right,
+  cover,
   footer,
   className,
   bottomSpace = 0,
-  refreshControl,
   children,
+  ...scrollViewProps
 }: ScrollScreenProps) {
   const insets = useScreenInsets();
+  const statusBarHeight = useSafeAreaInsets().top;
   const keyboardHeight = useKeyboardHeight();
   const { background } = useColors();
+  const [coverHeight, setCoverHeight] = useState(0);
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.set(event.contentOffset.y);
   });
 
-  const top = largeTitle === 'beside' ? insets.top : insets.top + HEADER_HEIGHT;
+  const headerHeight = insets.top + HEADER_HEIGHT;
+  const top = largeTitle === 'beside' ? insets.top : headerHeight;
   const bottom = keyboardHeight ? 16 : insets.bottom;
 
   return (
@@ -56,7 +64,7 @@ export function ScrollScreen({
         style={{ flex: 1 }}
         contentContainerStyle={{
           flexGrow: 1,
-          paddingTop: top,
+          paddingTop: cover ? 0 : top,
           paddingBottom: bottom + bottomSpace + (footer ? FOOTER_SPACE : 0),
         }}
         contentInsetAdjustmentBehavior="never"
@@ -65,12 +73,23 @@ export function ScrollScreen({
         keyboardDismissMode="on-drag"
         onScroll={onScroll}
         scrollEventThrottle={16}
-        refreshControl={refreshControl}>
+        {...scrollViewProps}>
+        {cover && (
+          <View onLayout={(event) => setCoverHeight(event.nativeEvent.layout.height)}>{cover}</View>
+        )}
         {largeTitle && (
           <LargeTitle className={cn(largeTitle === 'below' && 'mt-2.5')}>{title}</LargeTitle>
         )}
         <View className={cn('grow gap-6 px-4 pt-4', className)}>{children}</View>
       </Animated.ScrollView>
+
+      {cover && (
+        <LinearGradient
+          style={{ position: 'absolute', left: 0, right: 0, height: statusBarHeight * 1.5 }}
+          colors={[`${background}cc`, `${background}00`]}
+          pointerEvents="none"
+        />
+      )}
 
       <Header
         title={title}
@@ -78,6 +97,7 @@ export function ScrollScreen({
         right={right}
         scrollY={scrollY}
         titleOnScroll={titleOnScroll}
+        fadeFrom={cover ? coverHeight - headerHeight : 0}
       />
 
       {footer && (
@@ -98,7 +118,7 @@ export function ScrollScreen({
   );
 }
 
-export function LargeTitle({ className, children }: { className?: string; children: string }) {
+function LargeTitle({ className, children }: { className?: string; children: string }) {
   return (
     <Heading className={cn('px-4 text-4xl leading-[44px]', className)} aria-level={1}>
       {children}

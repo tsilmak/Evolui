@@ -47,7 +47,7 @@ type ButtonProps = VariantProps<typeof boxVariants> & {
 
 export function Button({
   label,
-  accessibilityLabel,
+  accessibilityLabel = label,
   variant = 'primary',
   size = 'lg',
   disabled = false,

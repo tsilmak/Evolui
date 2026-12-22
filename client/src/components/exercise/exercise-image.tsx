@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 
 import { cn } from '@/lib/utils';
 
-export function ExerciseImage({ uri, className }: { uri: string; className?: string }) {
+export function ExerciseImage({ uri, className }: { uri?: string; className?: string }) {
   return (
     <Image
       source={uri}

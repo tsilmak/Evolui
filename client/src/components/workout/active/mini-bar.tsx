@@ -86,7 +86,7 @@ export function MiniBar({ inline = false }: { inline?: boolean }) {
         </View>
 
         <View className="flex-1">
-          <Text className="text-base font-semibold" numberOfLines={1}>
+          <Text className="text-base font-semibold tabular-nums" numberOfLines={1}>
             {rest ? (
               <>
                 Descanso <Countdown endsAt={rest.endsAt} />
@@ -102,7 +102,7 @@ export function MiniBar({ inline = false }: { inline?: boolean }) {
           )}
         </View>
 
-        <Text className="font-semibold">
+        <Text className="font-semibold tabular-nums">
           <ElapsedTime startedAt={startedAt} />
         </Text>
       </Pressable>

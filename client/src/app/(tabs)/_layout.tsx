@@ -26,7 +26,7 @@ export default function RouteLayout() {
             key={name}
             name={name}
             indicatorColor={colors.indicator}
-            disableAutomaticContentInsets>
+            disableAutomaticContentInsets={Platform.OS === 'ios'}>
             <NativeTabs.Trigger.Label>{label}</NativeTabs.Trigger.Label>
             <NativeTabs.Trigger.Icon src={image} renderingMode="template" />
           </NativeTabs.Trigger>

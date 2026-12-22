@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import { NumberInput } from '@/components/common/number-input';
 import { SwipeToDelete } from '@/components/common/swipe-to-delete';
@@ -38,7 +38,7 @@ export function SetRow({ exerciseId, set, number }: SetRowProps) {
   };
 
   return (
-    <SwipeToDelete enabled={Platform.OS !== 'web'} onDelete={() => removeSet(exerciseId, id)}>
+    <SwipeToDelete onDelete={() => removeSet(exerciseId, id)}>
       <View className={cn('group h-14 flex-row items-center px-2', done ? 'bg-done' : 'bg-card')}>
         <SetNumber
           number={number}

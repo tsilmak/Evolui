@@ -51,7 +51,7 @@ export function OptionsMenu({
     );
   const close = () => setAnchor(null);
 
-  const hasSeparator = options.some((option) => option.destructive);
+  const hasSeparator = options.findIndex((option) => option.destructive) > 0;
   const menuHeight =
     options.length * ITEM_HEIGHT + PADDING * 2 + (hasSeparator ? SEPARATOR_HEIGHT : 0);
 
@@ -60,8 +60,8 @@ export function OptionsMenu({
     const fitsBelow = below + menuHeight + EDGE <= window.height;
     const left = {
       start: Math.min(trigger.x, window.width - MARGIN - width),
-      center: trigger.x + (trigger.width - width) / 2,
-      end: window.width - EDGE - width,
+      center: Math.min(trigger.x + (trigger.width - width) / 2, window.width - EDGE - width),
+      end: Math.min(trigger.x + trigger.width - width, window.width - EDGE - width),
     };
 
     return {
@@ -101,9 +101,9 @@ export function OptionsMenu({
             aria-label={label}
             className="absolute rounded-[20px]"
             style={{ paddingVertical: PADDING, ...place(anchor) }}>
-            {options.map(({ title, icon, selected, destructive, onPress }) => (
+            {options.map(({ title, icon, selected, destructive, onPress }, index) => (
               <View key={title}>
-                {destructive && (
+                {destructive && index > 0 && (
                   <View className="mx-[18px] my-1.5">
                     <Separator />
                   </View>

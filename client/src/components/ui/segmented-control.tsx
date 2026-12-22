@@ -1,26 +1,30 @@
 import { Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { hasLiquidGlass, Surface } from '@/components/ui/surface';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 
 type SegmentedControlProps<T extends string> = {
   options: readonly { value: T; label: string }[];
   value: T;
+  floating?: boolean;
   onChange: (value: T) => void;
 };
 
 export function SegmentedControl<T extends string>({
   options,
   value,
+  floating = false,
   onChange,
 }: SegmentedControlProps<T>) {
+  const Track = floating && hasLiquidGlass ? Surface : View;
   const width = 100 / options.length;
   const selected = options.findIndex((option) => option.value === value);
 
   return (
-    <View className="rounded-full bg-track p-[3px]" role="tablist">
-      <View className="h-9 flex-row">
+    <Track className={cn('rounded-full p-[3px]', Track === View && 'bg-track')} role="tablist">
+      <View className={cn('flex-row', floating ? 'h-[38px]' : 'h-9')}>
         <Animated.View
           style={{
             position: 'absolute',
@@ -52,6 +56,6 @@ export function SegmentedControl<T extends string>({
           </Pressable>
         ))}
       </View>
-    </View>
+    </Track>
   );
 }

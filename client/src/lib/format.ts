@@ -1,5 +1,7 @@
 import type { SetValues } from '@/store/types';
 
+export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 export const formatDecimal = (value: number) => String(value).replace('.', ',');
 
 export const formatSet = ({ kg, reps }: SetValues, unit = ' kg') =>
@@ -25,12 +27,24 @@ export const formatNumber = (value: number) =>
 
 export const formatVolume = (kg: number) => `${formatNumber(kg)} kg`;
 
+export const formatTotal = (volume: number, sets: number) =>
+  volume > 0 ? formatVolume(volume) : plural(sets, 'série', 'séries');
+
 export const formatDuration = (seconds: number) => {
   const minutes = Math.max(1, Math.round(seconds / 60));
   if (minutes < 60) return `${minutes} min`;
   const rest = minutes % 60;
   return rest ? `${Math.floor(minutes / 60)} h ${rest} min` : `${minutes / 60} h`;
 };
+
+export const formatSummary = (workout: { durationSeconds: number; volume: number; sets: number }) =>
+  [
+    formatDuration(workout.durationSeconds),
+    workout.volume > 0 && formatVolume(workout.volume),
+    plural(workout.sets, 'série', 'séries'),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
 export const formatRestTime = (total: number) => {
   if (!total) return 'desligado';
@@ -61,28 +75,32 @@ export const formatShortDate = (iso: string) => {
   return year === new Date().getFullYear() ? formatDayMonth(iso) : `${formatDayMonth(iso)} ${year}`;
 };
 
-export const formatShortMonth = (iso: string) => {
-  const month = MONTHS[new Date(iso).getMonth()];
-  return month.charAt(0).toUpperCase() + month.slice(1);
-};
+export const formatShortMonth = (iso: string) => capitalize(MONTHS[new Date(iso).getMonth()]);
+
+const yearIfNotCurrent = (date: Date) =>
+  date.getFullYear() === new Date().getFullYear() ? undefined : ('numeric' as const);
 
 export const formatMonth = (iso: string) => {
   const date = new Date(iso);
-  const isThisYear = date.getFullYear() === new Date().getFullYear();
-  return date.toLocaleDateString('pt-PT', {
-    month: 'long',
-    year: isThisYear ? undefined : 'numeric',
-  });
+  return date.toLocaleDateString('pt-PT', { month: 'long', year: yearIfNotCurrent(date) });
+};
+
+export const formatWeekday = (iso: string) => {
+  const date = new Date(iso);
+  const [weekday] = date.toLocaleDateString('pt-PT', { weekday: 'long' }).split('-');
+  return `${capitalize(weekday)}, ${date.getDate()}`;
 };
 
 export const formatLongDate = (iso: string) => {
-  const text = new Date(iso).toLocaleDateString('pt-PT', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  const date = new Date(iso);
+  return capitalize(
+    date.toLocaleDateString('pt-PT', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: yearIfNotCurrent(date),
+    })
+  );
 };
 
 export const formatTimeAgo = (iso: string) => {

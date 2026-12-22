@@ -15,7 +15,7 @@ export function Stats({ items, className }: StatsProps) {
       {items.map(({ label, value }) => (
         <View key={label} className="flex-1 items-center">
           <Text className="text-sm text-muted">{label}</Text>
-          <Text className="text-xl font-bold" numberOfLines={1}>
+          <Text className="text-xl font-bold tabular-nums" numberOfLines={1}>
             {value}
           </Text>
         </View>

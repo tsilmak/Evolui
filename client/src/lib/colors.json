@@ -16,7 +16,8 @@
     "separator": "rgba(60, 60, 67, 0.18)",
     "fill": "rgba(118, 118, 128, 0.1)",
     "track": "rgba(118, 118, 128, 0.14)",
-    "indicator": "rgba(118, 118, 128, 0.16)"
+    "indicator": "rgba(118, 118, 128, 0.16)",
+    "tile": "#1c1c1e"
   },
   "dark": {
     "background": "#000000",
@@ -35,6 +36,7 @@
     "separator": "rgba(110, 110, 116, 0.45)",
     "fill": "rgba(118, 118, 128, 0.26)",
     "track": "rgba(118, 118, 128, 0.28)",
-    "indicator": "rgba(120, 120, 128, 0.24)"
+    "indicator": "rgba(120, 120, 128, 0.24)",
+    "tile": "#48484a"
   }
 }

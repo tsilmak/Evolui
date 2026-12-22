@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 
 import { NumberInput } from '@/components/common/number-input';
 import { SwipeToDelete } from '@/components/common/swipe-to-delete';
@@ -50,7 +50,7 @@ export function DraftExercise({ exercise }: { exercise: ExerciseInput }) {
       {sets.map((set, index) => (
         <SwipeToDelete
           key={set.id}
-          enabled={Platform.OS !== 'web' && canRemoveSet}
+          enabled={canRemoveSet}
           onDelete={() => removeDraftSet(id, set.id)}>
           <View className="group h-[50px] flex-row items-center bg-card px-2">
             <SetNumber

@@ -44,6 +44,7 @@ export function RoutineRow({ routine }: { routine: Routine }) {
 
       <OptionsMenu
         label={`Opções da rotina ${routine.name}`}
+        align="center"
         className="-ml-1.5 -mr-[3px] size-11 items-center justify-center"
         options={[
           { title: 'Editar rotina', icon: 'edit', onPress: () => openRoutineEditor(routine) },

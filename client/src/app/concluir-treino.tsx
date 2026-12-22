@@ -1,10 +1,10 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
-import { OptionsMenu } from '@/components/common/options-menu';
+import { PhotoMenu } from '@/components/common/photo-menu';
 import { Stats } from '@/components/common/stats';
 import { CloseButton } from '@/components/layout/header';
 import { ScrollScreen } from '@/components/layout/scroll-screen';
@@ -133,7 +133,7 @@ export default function FinishWorkoutScreen() {
           {photos.length < MAX_PHOTOS && (
             <AddPhotoTile
               onTakePhoto={() => addPhotos(takePhoto())}
-              onPickPhotos={() => addPhotos(pickFromLibrary(MAX_PHOTOS - photos.length))}
+              onPickPhoto={() => addPhotos(pickFromLibrary(MAX_PHOTOS - photos.length))}
             />
           )}
         </ScrollView>
@@ -183,41 +183,18 @@ function PhotoTile({ photo, onRemove }: { photo: PickedImage; onRemove: () => vo
   );
 }
 
-type AddPhotoTileProps = { onTakePhoto: () => void; onPickPhotos: () => void };
+type AddPhotoTileProps = { onTakePhoto: () => void; onPickPhoto: () => void };
 
-function AddPhotoTile({ onTakePhoto, onPickPhotos }: AddPhotoTileProps) {
-  const className = 'size-28 items-center justify-center gap-[5px] rounded-[22px] bg-card';
-  const content = (
-    <>
-      <Icon name="camera" size={28} color="primary" />
-      <Text className="text-base font-medium text-primary">Adicionar</Text>
-    </>
-  );
-
-  if (Platform.OS === 'web') {
-    return (
-      <Pressable
-        className={cn(className, 'active:opacity-60')}
-        accessibilityRole="button"
-        accessibilityLabel="Adicionar foto"
-        onPress={onPickPhotos}>
-        {content}
-      </Pressable>
-    );
-  }
-
+function AddPhotoTile(props: AddPhotoTileProps) {
   return (
-    <OptionsMenu
+    <PhotoMenu
       label="Adicionar foto"
       align="start"
-      width={256}
-      className={className}
-      options={[
-        { title: 'Tirar foto', icon: 'camera', onPress: onTakePhoto },
-        { title: 'Escolher da galeria', icon: 'image', onPress: onPickPhotos },
-      ]}>
-      {content}
-    </OptionsMenu>
+      className="size-28 items-center justify-center gap-[5px] rounded-[22px] bg-card"
+      {...props}>
+      <Icon name="camera" size={28} color="primary" />
+      <Text className="text-base font-medium text-primary">Adicionar</Text>
+    </PhotoMenu>
   );
 }
 

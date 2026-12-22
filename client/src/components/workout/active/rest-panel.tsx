@@ -44,7 +44,7 @@ function FullPanel({ rest }: { rest: Rest }) {
       <View className="flex-row items-start justify-between">
         <View>
           <Text className="text-base font-semibold text-muted">Descanso</Text>
-          <Text className="text-5xl font-bold leading-[46px]">
+          <Text className="text-5xl font-bold tabular-nums leading-[46px]">
             <Countdown endsAt={rest.endsAt} />
           </Text>
         </View>
@@ -78,7 +78,7 @@ function CompactPanel({ rest, bottom }: { rest: Rest; bottom: number }) {
     <Surface
       className="absolute inset-x-3 h-[72px] flex-row items-center gap-1.5 rounded-[30px] pb-[11px] pl-5 pr-2.5"
       style={{ bottom }}>
-      <Text className="flex-1 text-3xl font-bold">
+      <Text className="flex-1 text-3xl font-bold tabular-nums">
         <Countdown endsAt={rest.endsAt} />
       </Text>
       <Button

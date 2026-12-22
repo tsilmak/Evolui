@@ -8,6 +8,7 @@ type IconButtonProps = Omit<IconProps, 'name'> & {
   icon: IconProps['name'];
   label: string;
   variant?: 'surface' | 'fill' | 'plain';
+  disabled?: boolean;
   className?: string;
   onPress: () => void;
 };
@@ -16,6 +17,7 @@ export function IconButton({
   icon,
   label,
   variant = 'surface',
+  disabled,
   className,
   onPress,
   ...iconProps
@@ -29,6 +31,7 @@ export function IconButton({
       )}
       accessibilityRole="button"
       accessibilityLabel={label}
+      disabled={disabled}
       onPress={onPress}>
       <Icon name={icon} {...iconProps} />
     </Pressable>

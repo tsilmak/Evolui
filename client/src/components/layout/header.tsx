@@ -15,21 +15,33 @@ const FADE = 20;
 type HeaderProps = {
   title?: string;
   left?: ReactNode;
+  center?: ReactNode;
   right?: ReactNode;
   scrollY: SharedValue<number>;
   titleOnScroll?: boolean;
+  fadeFrom?: number;
 };
 
-export function Header({ title, left, right, scrollY, titleOnScroll = false }: HeaderProps) {
+export function Header({
+  title,
+  left,
+  center,
+  right,
+  scrollY,
+  titleOnScroll = false,
+  fadeFrom = 0,
+}: HeaderProps) {
   const { top } = useScreenInsets();
   const { background } = useColors();
   const height = top + HEADER_HEIGHT + FADE;
 
   const backdropStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.get(), [0, FADE], [0, 1], 'clamp'),
+    opacity: interpolate(scrollY.get() - fadeFrom, [0, FADE], [0, 1], 'clamp'),
   }));
   const titleStyle = useAnimatedStyle(() => ({
-    opacity: titleOnScroll ? interpolate(scrollY.get(), [FADE, HEADER_HEIGHT], [0, 1], 'clamp') : 1,
+    opacity: titleOnScroll
+      ? interpolate(scrollY.get() - fadeFrom, [FADE, HEADER_HEIGHT], [0, 1], 'clamp')
+      : 1,
   }));
 
   return (
@@ -58,6 +70,7 @@ export function Header({ title, left, right, scrollY, titleOnScroll = false }: H
           </Animated.View>
         )}
         {left ?? <View />}
+        {center}
         {right}
       </View>
     </View>
