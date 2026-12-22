@@ -26,12 +26,12 @@ export default function HistoryScreen() {
   const { bottom } = useSafeAreaInsets();
   const {
     items: sessions,
-    setItems: setSessions,
     error,
     reload,
     refreshControl,
     loadingMore,
     loadMore,
+    removeItem,
   } = usePagedList(fetchWorkoutHistory);
 
   const confirmDeleteSession = (session: WorkoutSession) =>
@@ -41,7 +41,7 @@ export default function HistoryScreen() {
       'Eliminar',
       () =>
         deleteWorkoutSession(session.id)
-          .then(() => setSessions((current) => current?.filter((s) => s.id !== session.id) ?? null))
+          .then(() => removeItem(session.id))
           .catch((e) => showError('Não foi possível eliminar', errorMessage(e)))
     );
 

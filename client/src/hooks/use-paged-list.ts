@@ -7,19 +7,15 @@ import type { Page } from '@/store/auth';
 export function usePagedList<T extends { id: string }>(
   fetchPage: (page: number) => Promise<Page<T>>
 ) {
-  const [items, setItems] = useState<T[] | null>(null);
+  const [list, setList] = useState<(Page<T> & { page: number }) | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(0);
-  const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
 
   const reload = useCallback(
     () =>
       fetchPage(0)
         .then((first) => {
-          setItems(first.items);
-          setPage(0);
-          setHasMore(first.hasMore);
+          setList({ ...first, page: 0 });
           setError(null);
         })
         .catch((e) => setError(errorMessage(e))),
@@ -33,16 +29,14 @@ export function usePagedList<T extends { id: string }>(
   const refreshControl = useRefreshControl(reload);
 
   const loadMore = async () => {
-    if (!hasMore || loadingMore) return;
+    if (!list?.hasMore || loadingMore) return;
     setLoadingMore(true);
     try {
-      const next = await fetchPage(page + 1);
-      setItems((current) => [
-        ...(current ?? []),
-        ...next.items.filter((item) => !current?.some((c) => c.id === item.id)),
-      ]);
-      setPage(page + 1);
-      setHasMore(next.hasMore);
+      const page = list.page + 1;
+      const { items, hasMore } = await fetchPage(page);
+      const newItems = items.filter((item) => !list.items.some((old) => old.id === item.id));
+      const longerList = { items: [...list.items, ...newItems], hasMore, page };
+      setList((current) => (current === list ? longerList : current));
     } catch (e) {
       console.warn(e);
     } finally {
@@ -50,5 +44,18 @@ export function usePagedList<T extends { id: string }>(
     }
   };
 
-  return { items, setItems, error, reload, refreshControl, loadingMore, loadMore };
+  const removeItem = (id: string) =>
+    setList(
+      (current) => current && { ...current, items: current.items.filter((item) => item.id !== id) }
+    );
+
+  return {
+    items: list?.items,
+    error,
+    reload,
+    refreshControl,
+    loadingMore,
+    loadMore,
+    removeItem,
+  };
 }

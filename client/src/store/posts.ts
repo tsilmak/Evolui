@@ -168,15 +168,15 @@ export const loadFeed = async () => {
 };
 
 const loadMoreFeed = async () => {
-  const { activeFeed, feedHasMore, feedStatus } = getState();
+  const { activeFeed, feedIds, feedHasMore, feedStatus } = getState();
   if (!feedHasMore || feedStatus === 'loading' || loadingMore) return;
 
   loadingMore = true;
   try {
     const { ids, hasMore } = await fetchFeed(activeFeed, feedPage + 1);
-    if (getState().activeFeed !== activeFeed) return;
+    if (getState().feedIds !== feedIds) return;
     feedPage += 1;
-    setState(({ feedIds }) => ({ feedIds: mergeIds(feedIds, ids), feedHasMore: hasMore }));
+    setState({ feedIds: mergeIds(feedIds, ids), feedHasMore: hasMore });
   } finally {
     loadingMore = false;
   }
@@ -201,17 +201,15 @@ const loadProfile = async (userId: string) => {
 };
 
 const loadMoreProfilePosts = async (userId: string) => {
-  const loaded = getState().profiles[userId]?.postIds.length ?? 0;
-  const nextPage = Math.ceil(loaded / PROFILE_PAGE_SIZE);
+  const profile = getState().profiles[userId];
+  const nextPage = Math.ceil(profile.postIds.length / PROFILE_PAGE_SIZE);
   const { ids, hasMore } = await fetchAuthorPosts(userId, nextPage);
+  if (getState().profiles[userId] !== profile) return;
 
-  setState(({ profiles }) => {
-    const profile = profiles[userId];
-    if (!profile) return {};
-
-    const postIds = mergeIds(profile.postIds, ids);
-    return { profiles: { ...profiles, [userId]: { ...profile, postIds, hasMore } } };
-  });
+  const postIds = mergeIds(profile.postIds, ids);
+  setState(({ profiles }) => ({
+    profiles: { ...profiles, [userId]: { ...profile, postIds, hasMore } },
+  }));
 };
 
 const loadWeeks = async () => {
