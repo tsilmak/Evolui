@@ -19,6 +19,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import Ionicons from '@/components/common/ionicons';
+import { TransitionView } from '@/components/common/transition-view';
 import { ExerciseImage } from '@/components/exercise/exercise-image';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -83,7 +84,7 @@ export function ExerciseReorder({ exercises, onMove, top = 0, children }: Exerci
     <OpenReorderContext value={open}>
       {children}
       {origin !== null && (
-        <Animated.View
+        <TransitionView
           entering={FadeIn.duration(150)}
           exiting={FadeOut.duration(150)}
           style={[StyleSheet.absoluteFill, { top }]}>
@@ -114,7 +115,7 @@ export function ExerciseReorder({ exercises, onMove, top = 0, children }: Exerci
               )}
             </View>
           </View>
-        </Animated.View>
+        </TransitionView>
       )}
     </OpenReorderContext>
   );

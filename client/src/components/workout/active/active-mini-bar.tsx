@@ -1,11 +1,12 @@
 import { Platform, Pressable, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
 
 import { GlassSurface } from '@/components/common/glass-surface';
 import Ionicons from '@/components/common/ionicons';
 import { tabularNums } from '@/components/common/stat';
+import { TransitionView } from '@/components/common/transition-view';
 import { ExerciseImage } from '@/components/exercise/exercise-image';
 import { Text } from '@/components/ui/text';
 import { Countdown, ElapsedTime } from '@/components/workout/active/clock';
@@ -42,7 +43,7 @@ export function ActiveMiniBar() {
   if (startedAt === null) return null;
 
   return (
-    <Animated.View
+    <TransitionView
       entering={FadeIn}
       exiting={FadeOut}
       style={{
@@ -58,7 +59,7 @@ export function ActiveMiniBar() {
           <CollapsedWorkoutContent startedAt={startedAt} />
         </GlassSurface>
       </View>
-    </Animated.View>
+    </TransitionView>
   );
 }
 

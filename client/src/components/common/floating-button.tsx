@@ -1,8 +1,9 @@
 import { Pressable, View } from 'react-native';
-import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassSurface, hasLiquidGlass } from '@/components/common/glass-surface';
+import { TransitionView } from '@/components/common/transition-view';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
@@ -25,7 +26,7 @@ export function FloatingButton({ label, onPress, disabled = false }: FloatingBut
   const keyboardHeight = useKeyboardHeight();
 
   return (
-    <Animated.View
+    <TransitionView
       entering={FadeInDown.duration(200)}
       exiting={FadeOutDown.duration(150)}
       style={{
@@ -59,6 +60,6 @@ export function FloatingButton({ label, onPress, disabled = false }: FloatingBut
           </Button>
         )}
       </View>
-    </Animated.View>
+    </TransitionView>
   );
 }
