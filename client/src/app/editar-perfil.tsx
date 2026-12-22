@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, Switch, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import Ionicons from '@/components/common/ionicons';
+import { SwitchRow } from '@/components/common/switch-row';
 import { TextField } from '@/components/common/text-field';
 import { FormScreen } from '@/components/layout/form-screen';
 import { UserAvatar } from '@/components/profile/user-avatar';
@@ -117,26 +118,13 @@ function EditProfileForm({ user }: { user: User }) {
         </Text>
       </View>
 
-      <Pressable
-        className="flex-row items-center gap-3 rounded-xl border border-border bg-card p-4 active:opacity-70"
-        role="switch"
-        accessibilityLabel="Conta privada"
-        aria-checked={privateAccount}
-        onPress={() => setPrivateAccount((value) => !value)}>
-        <Ionicons name="lock-closed-outline" size={22} className="text-foreground" />
-        <View className="flex-1">
-          <Text className="font-semibold">Conta privada</Text>
-          <Text className="text-sm text-muted-foreground">
-            Só quem aceitares como seguidor vê os teus treinos e as tuas listas.
-          </Text>
-        </View>
-        <View
-          pointerEvents="none"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants">
-          <Switch value={privateAccount} />
-        </View>
-      </Pressable>
+      <SwitchRow
+        icon="lock-closed-outline"
+        title="Conta privada"
+        description="Só quem aceitares como seguidor vê os teus treinos e as tuas listas."
+        value={privateAccount}
+        onChange={setPrivateAccount}
+      />
 
       <Button variant="outline" onPress={() => router.push('/mudar-password')}>
         <Ionicons name="key-outline" size={18} className="text-foreground" />

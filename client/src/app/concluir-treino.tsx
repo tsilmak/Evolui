@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
 import Ionicons from '@/components/common/ionicons';
+import { SwitchRow } from '@/components/common/switch-row';
 import { WorkoutStats } from '@/components/feed/workout-stats';
 import { FormScreen } from '@/components/layout/form-screen';
 import { Button } from '@/components/ui/button';
@@ -139,26 +140,13 @@ export default function FinishWorkoutScreen() {
       </View>
 
       {!privateAccount && (
-        <Pressable
-          className="flex-row items-center gap-3 rounded-xl border border-border bg-card p-4 active:opacity-70"
-          role="switch"
-          accessibilityLabel="Partilhar com o ginásio"
-          aria-checked={sharedWithGym}
-          onPress={() => setSharedWithGym((value) => !value)}>
-          <Ionicons name="globe-outline" size={22} className="text-foreground" />
-          <View className="flex-1">
-            <Text className="font-semibold">Partilhar com o ginásio</Text>
-            <Text className="text-sm text-muted-foreground">
-              Aparece no feed Ginásio, para toda a gente.
-            </Text>
-          </View>
-          <View
-            pointerEvents="none"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants">
-            <Switch value={sharedWithGym} />
-          </View>
-        </Pressable>
+        <SwitchRow
+          icon="globe-outline"
+          title="Partilhar com o ginásio"
+          description="Aparece no feed Ginásio, para toda a gente."
+          value={sharedWithGym}
+          onChange={setSharedWithGym}
+        />
       )}
 
       {sets > 0 && unfinishedSets > 0 && (
