@@ -6,7 +6,7 @@ export function useRefreshControl(load: () => Promise<unknown>) {
 
   const refresh = async () => {
     setRefreshing(true);
-    await load().catch(console.warn);
+    await load();
     setRefreshing(false);
   };
 

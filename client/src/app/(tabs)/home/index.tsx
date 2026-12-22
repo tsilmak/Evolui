@@ -45,13 +45,7 @@ function PostSeparator() {
 function FeedError() {
   const { reload } = useFeed();
 
-  return (
-    <Message
-      className="my-10"
-      text="Não foi possível carregar o feed."
-      onRetry={() => reload().catch(console.warn)}
-    />
-  );
+  return <Message className="my-10" text="Não foi possível carregar o feed." onRetry={reload} />;
 }
 
 function FeedEmpty() {

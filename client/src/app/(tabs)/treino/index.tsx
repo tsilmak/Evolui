@@ -51,7 +51,7 @@ export default function RoutinesScreen() {
             <Message
               className="py-6"
               text="Não foi possível carregar as rotinas."
-              onRetry={retryLoad}
+              onRetry={loadRoutines}
             />
           )}
 
@@ -77,8 +77,4 @@ export default function RoutinesScreen() {
 
 function startEmptyWorkout() {
   startRoutine({ id: newId(), name: 'Treino vazio', exercises: [] });
-}
-
-function retryLoad() {
-  loadRoutines().catch(console.warn);
 }

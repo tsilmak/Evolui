@@ -151,7 +151,7 @@ export const authorOf = ({ author, following }: Post) => ({
   requested: false,
 });
 
-const loadFeed = async () => {
+export const loadFeed = async () => {
   const feed = getState().activeFeed;
   setState({ feedStatus: 'loading' });
   try {
@@ -159,9 +159,8 @@ const loadFeed = async () => {
     if (getState().activeFeed !== feed) return;
     feedPage = 0;
     setState({ feed: items, feedStatus: 'ready', feedHasMore: hasMore });
-  } catch (error) {
+  } catch {
     if (getState().activeFeed === feed) setState({ feedStatus: 'error' });
-    throw error;
   }
 };
 
@@ -185,7 +184,7 @@ const loadMoreFeed = async () => {
 
 export const setActiveFeed = (activeFeed: HomeFeed) => {
   setState({ activeFeed, feed: [] });
-  loadFeed().catch(console.warn);
+  loadFeed();
 };
 
 const loadProfile = async (userId: string) => {
@@ -233,8 +232,6 @@ export const resetPosts = () => {
   setState(initialState);
 };
 
-export const reloadFeed = () => loadFeed().catch(console.warn);
-
 export const refreshMyWorkouts = (deletedWorkoutId?: string) => {
   if (deletedWorkoutId) {
     updatePosts((post) =>
@@ -242,7 +239,7 @@ export const refreshMyWorkouts = (deletedWorkoutId?: string) => {
     );
   }
   const myId = useAuthStore.getState().user?.id;
-  loadFeed().catch(console.warn);
+  loadFeed();
   loadWeeks().catch(console.warn);
   if (myId) loadProfile(myId).catch(console.warn);
 };

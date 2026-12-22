@@ -18,9 +18,8 @@ export const loadRoutines = async () => {
   setState({ status: 'loading' });
   try {
     setState({ routines: await authRequest<Routine[]>('/routines'), status: 'ready' });
-  } catch (error) {
+  } catch {
     setState({ status: 'error' });
-    throw error;
   }
 };
 

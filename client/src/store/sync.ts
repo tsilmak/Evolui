@@ -1,6 +1,6 @@
 import { useAuthStore } from '@/store/auth';
 import { loadExercises } from '@/store/exercises';
-import { refreshMyWorkouts, reloadFeed, resetPosts } from '@/store/posts';
+import { loadFeed, refreshMyWorkouts, resetPosts } from '@/store/posts';
 import { loadRoutines, resetRoutines } from '@/store/routines/store';
 import { resetFollows } from '@/store/users';
 
@@ -15,12 +15,12 @@ useAuthStore.subscribe(({ status }, prev) => {
 
   if (status === 'signedIn') {
     loadExercises();
-    loadRoutines().catch(console.warn);
-    reloadFeed();
+    loadRoutines();
+    loadFeed();
   }
 });
 
 export const workoutsChanged = (deletedWorkoutId?: string) => {
-  loadRoutines().catch(console.warn);
+  loadRoutines();
   refreshMyWorkouts(deletedWorkoutId);
 };
