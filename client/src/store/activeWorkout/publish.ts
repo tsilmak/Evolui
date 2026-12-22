@@ -15,6 +15,9 @@ type PublishInput = {
 
 const uploadedUrls = new WeakMap<PickedImage, string>();
 
+export const saveWorkout = (name: string, finishedAt: number) =>
+  sendWorkout({ ...toWorkoutRequest(finishedAt), name, post: null });
+
 export const publishWorkout = async ({
   title,
   photos,
@@ -26,18 +29,19 @@ export const publishWorkout = async ({
   const images = urls.map((uri) => ({ uri, alt: title }));
 
   try {
-    await authRequest('/workouts', {
-      method: 'POST',
-      body: { ...workout, post: { title, images, sharedWithGym } },
-    });
+    await sendWorkout({ ...workout, post: { title, images, sharedWithGym } });
   } catch (error) {
     const refused = error instanceof ApiError && error.status === 400;
     if (refused) photos.forEach((photo) => uploadedUrls.delete(photo));
     throw error;
   }
+};
+
+async function sendWorkout(body: object) {
+  await authRequest('/workouts', { method: 'POST', body });
   finishWorkout();
   workoutsChanged();
-};
+}
 
 async function uploadOnce(photo: PickedImage) {
   const url = uploadedUrls.get(photo) ?? (await uploadImage(photo));

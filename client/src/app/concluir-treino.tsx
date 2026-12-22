@@ -7,13 +7,14 @@ import { useShallow } from 'zustand/react/shallow';
 import Ionicons from '@/components/common/ionicons';
 import { WorkoutStats } from '@/components/feed/workout-stats';
 import { FormScreen } from '@/components/layout/form-screen';
+import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { errorMessage } from '@/lib/api';
 import { chooseAction, showError } from '@/lib/confirm';
 import { plural } from '@/lib/format';
 import { pickFromLibrary, takePhoto } from '@/lib/pick-image';
 import type { PickedImage } from '@/lib/upload';
-import { publishWorkout } from '@/store/activeWorkout/publish';
+import { publishWorkout, saveWorkout } from '@/store/activeWorkout/publish';
 import { selectTotals, useActiveWorkoutStore } from '@/store/activeWorkout/store';
 import { useAuthStore } from '@/store/auth';
 
@@ -28,12 +29,12 @@ export default function FinishWorkoutScreen() {
   const [title, setTitle] = useState(workoutName ?? '');
   const [photos, setPhotos] = useState<PickedImage[]>([]);
   const [sharedWithGym, setSharedWithGym] = useState(false);
-  const [publishing, setPublishing] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [finishedAt] = useState(() => Date.now());
   const durationSeconds = startedAt ? Math.round((finishedAt - startedAt) / 1000) : 0;
 
   const remaining = MAX_PHOTOS - photos.length;
-  const canPublish = title.trim().length > 0 && sets > 0 && !publishing;
+  const canSave = title.trim().length > 0 && sets > 0 && !saving;
 
   const addPhotos = (pick: () => Promise<PickedImage[]>) =>
     pick()
@@ -50,13 +51,24 @@ export default function FinishWorkoutScreen() {
   };
 
   const handlePublish = async () => {
-    setPublishing(true);
+    setSaving(true);
     try {
       await publishWorkout({ title: title.trim(), photos, sharedWithGym, finishedAt });
       router.dismissTo('/home');
     } catch (error) {
       showError('Não foi possível publicar', errorMessage(error));
-      setPublishing(false);
+      setSaving(false);
+    }
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await saveWorkout(title.trim(), finishedAt);
+      router.dismissTo('/perfil');
+    } catch (error) {
+      showError('Não foi possível guardar', errorMessage(error));
+      setSaving(false);
     }
   };
 
@@ -64,8 +76,8 @@ export default function FinishWorkoutScreen() {
     <FormScreen
       className="gap-8 px-4"
       button={{
-        label: publishing ? 'A publicar…' : 'Publicar treino',
-        disabled: !canPublish,
+        label: saving ? 'A guardar…' : 'Publicar treino',
+        disabled: !canSave,
         onPress: handlePublish,
       }}>
       <View className="gap-2">
@@ -147,12 +159,21 @@ export default function FinishWorkoutScreen() {
       <Text className="text-sm text-muted-foreground">
         {publishHint(sets, sharedWithGym, privateAccount)}
       </Text>
+
+      <View className="gap-2">
+        <Button variant="outline" size="lg" disabled={!canSave} onPress={handleSave}>
+          <Text className="text-base">Guardar sem publicar</Text>
+        </Button>
+        <Text className="text-center text-sm text-muted-foreground">
+          Fica só no teu histórico, sem fotos.
+        </Text>
+      </View>
     </FormScreen>
   );
 }
 
 function publishHint(sets: number, sharedWithGym: boolean, privateAccount: boolean) {
-  if (sets === 0) return 'Conclui pelo menos uma série para poderes publicar o treino.';
+  if (sets === 0) return 'Conclui pelo menos uma série para poderes guardar o treino.';
   if (privateAccount) {
     return 'O treino fica guardado no teu histórico e é publicado para os teus seguidores.';
   }
