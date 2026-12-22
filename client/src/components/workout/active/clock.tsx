@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { formatClock } from '@/lib/format';
+
 export function ElapsedTime({ startedAt }: { startedAt: number }) {
   const now = useTick(startedAt);
   return formatClock(Math.max(0, Math.floor((now - startedAt) / 1000)));
@@ -28,15 +30,4 @@ function useTick(anchor: number) {
   }, [anchor]);
 
   return now;
-}
-
-function formatClock(total: number) {
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = pad(total % 60);
-  return h ? `${h}:${pad(m)}:${s}` : `${m}:${s}`;
-}
-
-function pad(n: number) {
-  return String(n).padStart(2, '0');
 }

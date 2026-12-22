@@ -20,6 +20,23 @@ export const formatDuration = (seconds: number) => {
   return rest ? `${Math.floor(minutes / 60)} h ${rest} min` : `${minutes / 60} h`;
 };
 
+export const formatRestTime = (total: number) => {
+  if (!total) return 'Desligado';
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  if (!seconds) return `${minutes}min`;
+  if (!minutes) return `${seconds}s`;
+  return `${minutes}min ${seconds}s`;
+};
+
+export const formatClock = (total: number) => {
+  const twoDigits = (value: number) => String(value).padStart(2, '0');
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = twoDigits(total % 60);
+  return hours ? `${hours}:${twoDigits(minutes)}:${seconds}` : `${minutes}:${seconds}`;
+};
+
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
 export const formatDayMonth = (iso: string) => {
@@ -30,6 +47,16 @@ export const formatDayMonth = (iso: string) => {
 export const formatShortDate = (iso: string) => {
   const year = new Date(iso).getFullYear();
   return year === new Date().getFullYear() ? formatDayMonth(iso) : `${formatDayMonth(iso)} ${year}`;
+};
+
+export const formatLongDate = (iso: string) => {
+  const text = new Date(iso).toLocaleDateString('pt-PT', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+  return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
 export const formatTimeAgo = (iso: string) => {

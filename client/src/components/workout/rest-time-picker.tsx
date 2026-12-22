@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ITEM_HEIGHT, WheelPicker } from '@/components/common/wheel-picker';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { formatRestTime } from '@/lib/format';
 
 const MINUTES = Array.from({ length: 11 }, (_, i) => String(i));
 const SECONDS = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
@@ -82,15 +83,6 @@ export function RestTimePicker({ value, onChange }: RestTimePickerProps) {
       </Modal>
     </View>
   );
-}
-
-function formatRestTime(total: number) {
-  if (!total) return 'Desligado';
-  const minutes = Math.floor(total / 60);
-  const seconds = total % 60;
-  if (!seconds) return `${minutes}min`;
-  if (!minutes) return `${seconds}s`;
-  return `${minutes}min ${seconds}s`;
 }
 
 function Unit({ children }: { children: string }) {

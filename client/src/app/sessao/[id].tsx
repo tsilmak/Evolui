@@ -11,7 +11,14 @@ import { ImageCarousel } from '@/components/feed/image-carousel';
 import { Text } from '@/components/ui/text';
 import { useRequest } from '@/hooks/use-request';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
-import { formatDecimal, formatDuration, formatNumber, formatVolume, plural } from '@/lib/format';
+import {
+  formatDecimal,
+  formatDuration,
+  formatLongDate,
+  formatNumber,
+  formatVolume,
+  plural,
+} from '@/lib/format';
 import { centered, PAGE_WIDTH } from '@/lib/layout';
 import { openExercise } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
@@ -96,16 +103,6 @@ export default function WorkoutSessionScreen() {
       )}
     </ScrollView>
   );
-}
-
-function formatLongDate(iso: string) {
-  const text = new Date(iso).toLocaleDateString('pt-PT', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function StatDivider() {
