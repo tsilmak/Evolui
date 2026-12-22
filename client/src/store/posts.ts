@@ -63,21 +63,21 @@ export type Profile = { user: UserProfile; stats: UserStats; postIds: string[]; 
 type Status = 'loading' | 'ready' | 'error';
 
 type PostsState = {
+  posts: Record<string, Post>;
   activeFeed: HomeFeed;
-  feed: Post[];
+  feedIds: string[];
   feedStatus: Status;
   feedHasMore: boolean;
-  cached: Post[];
   profiles: Record<string, Profile>;
   weeks: WeekSummary[] | null;
 };
 
 const initialState: PostsState = {
+  posts: {},
   activeFeed: 'Amigos',
-  feed: [],
+  feedIds: [],
   feedStatus: 'loading',
   feedHasMore: false,
-  cached: [],
   profiles: {},
   weeks: null,
 };
@@ -90,7 +90,8 @@ let feedPage = 0;
 let loadingMore = false;
 
 export function useFeed() {
-  const posts = usePostsStore((s) => s.feed);
+  const feedIds = usePostsStore((s) => s.feedIds);
+  const posts = usePosts(feedIds);
   const activeFeed = usePostsStore((s) => s.activeFeed);
   const status = usePostsStore((s) => s.feedStatus);
   const hasMore = usePostsStore((s) => s.feedHasMore);
@@ -99,21 +100,23 @@ export function useFeed() {
 }
 
 export function usePost(postId: string) {
-  const post = usePostsStore((s) => findPost(s, postId));
+  const post = useLoadedPost(postId);
   const { error, reload } = useRequest(postId, ensurePost);
 
   return { post, error, reload };
 }
 
-export const usePostByWorkout = (workoutId: string) =>
-  usePostsStore((s) => findPostByWorkout(s, workoutId));
+export const useLoadedPost = (postId: string | null | undefined) =>
+  usePostsStore((s) => (postId ? s.posts[postId] : undefined));
+
+const usePosts = (ids: string[]) =>
+  usePostsStore(
+    useShallow((s) => ids.map((id) => s.posts[id]).filter((post) => post !== undefined))
+  );
 
 export function useProfile(userId: string | undefined) {
   const profile = usePostsStore((s) => (userId ? s.profiles[userId] : undefined));
-  const postIds = profile?.postIds ?? [];
-  const posts = usePostsStore(
-    useShallow((s) => postIds.map((id) => findPost(s, id)).filter((post) => post !== undefined))
-  );
+  const posts = usePosts(profile?.postIds ?? []);
   const { error, reload } = useRequest(userId, loadProfile);
   const loadMore = () => (userId ? loadMoreProfilePosts(userId) : Promise.resolve());
 
@@ -155,10 +158,10 @@ export const loadFeed = async () => {
   const feed = getState().activeFeed;
   setState({ feedStatus: 'loading' });
   try {
-    const { items, hasMore } = await fetchFeed(feed, 0);
+    const { ids, hasMore } = await fetchFeed(feed, 0);
     if (getState().activeFeed !== feed) return;
     feedPage = 0;
-    setState({ feed: items, feedStatus: 'ready', feedHasMore: hasMore });
+    setState({ feedIds: ids, feedStatus: 'ready', feedHasMore: hasMore });
   } catch {
     if (getState().activeFeed === feed) setState({ feedStatus: 'error' });
   }
@@ -170,48 +173,43 @@ const loadMoreFeed = async () => {
 
   loadingMore = true;
   try {
-    const { items, hasMore } = await fetchFeed(activeFeed, feedPage + 1);
+    const { ids, hasMore } = await fetchFeed(activeFeed, feedPage + 1);
     if (getState().activeFeed !== activeFeed) return;
     feedPage += 1;
-    setState(({ feed }) => ({
-      feed: [...feed, ...items.filter((p) => !feed.some((f) => f.id === p.id))],
-      feedHasMore: hasMore,
-    }));
+    setState(({ feedIds }) => ({ feedIds: mergeIds(feedIds, ids), feedHasMore: hasMore }));
   } finally {
     loadingMore = false;
   }
 };
 
 export const setActiveFeed = (activeFeed: HomeFeed) => {
-  setState({ activeFeed, feed: [] });
+  setState({ activeFeed, feedIds: [] });
   loadFeed();
 };
 
 const loadProfile = async (userId: string) => {
-  const [user, stats, { items: posts, hasMore }] = await Promise.all([
+  const [user, stats, { ids: postIds, hasMore }] = await Promise.all([
     authRequest<UserProfile>(`/users/${userId}`),
     authRequest<UserStats>(`/users/${userId}/stats`),
     fetchAuthorPosts(userId, 0),
   ]);
-  const profile: Profile = { user, stats, postIds: posts.map((p) => p.id), hasMore };
 
   rememberFollows([user]);
-  cachePosts(posts);
-  setState(({ profiles }) => ({ profiles: { ...profiles, [userId]: profile } }));
+  setState(({ profiles }) => ({
+    profiles: { ...profiles, [userId]: { user, stats, postIds, hasMore } },
+  }));
 };
 
 const loadMoreProfilePosts = async (userId: string) => {
   const loaded = getState().profiles[userId]?.postIds.length ?? 0;
   const nextPage = Math.ceil(loaded / PROFILE_PAGE_SIZE);
-  const { items: posts, hasMore } = await fetchAuthorPosts(userId, nextPage);
+  const { ids, hasMore } = await fetchAuthorPosts(userId, nextPage);
 
-  cachePosts(posts);
   setState(({ profiles }) => {
     const profile = profiles[userId];
     if (!profile) return {};
 
-    const newIds = posts.map((p) => p.id).filter((id) => !profile.postIds.includes(id));
-    const postIds = [...profile.postIds, ...newIds];
+    const postIds = mergeIds(profile.postIds, ids);
     return { profiles: { ...profiles, [userId]: { ...profile, postIds, hasMore } } };
   });
 };
@@ -222,9 +220,8 @@ const loadWeeks = async () => {
 };
 
 export const ensurePost = async (postId: string) => {
-  if (findPost(getState(), postId)) return;
-  const post = await authRequest<Post>(`/posts/${postId}`);
-  cachePosts(withMediaUrls([post]));
+  if (getState().posts[postId]) return;
+  savePosts([await authRequest<Post>(`/posts/${postId}`)]);
 };
 
 export const resetPosts = () => {
@@ -245,7 +242,7 @@ export const refreshMyWorkouts = (deletedWorkoutId?: string) => {
 };
 
 export const toggleLike = async (postId: string) => {
-  const liked = !findPost(getState(), postId)?.liked;
+  const liked = !getState().posts[postId]?.liked;
   setLiked(postId, liked);
   try {
     await authRequest(`/posts/${postId}/like`, { method: liked ? 'POST' : 'DELETE' });
@@ -268,10 +265,9 @@ export const setFollowing = async (userId: string, follow: boolean) => {
 
 export const deletePost = async (postId: string) => {
   await authRequest(`/posts/${postId}`, { method: 'DELETE' });
-  setState(({ feed, cached }) => ({
-    feed: feed.filter((p) => p.id !== postId),
-    cached: cached.filter((p) => p.id !== postId),
-  }));
+  const posts = { ...getState().posts };
+  delete posts[postId];
+  setState({ posts });
 };
 
 export const fetchComments = (postId: string) =>
@@ -314,43 +310,35 @@ export const saveProfile = async (
   );
 };
 
-function findPost(state: PostsState, postId: string) {
-  return state.feed.find((p) => p.id === postId) ?? state.cached.find((p) => p.id === postId);
+const fetchFeed = (feed: HomeFeed, page: number) =>
+  fetchPosts(`/posts?feed=${FEED_PARAM[feed]}`, page, PAGE_SIZE);
+
+const fetchAuthorPosts = (userId: string, page: number) =>
+  fetchPosts(`/users/${userId}/posts`, page, PROFILE_PAGE_SIZE);
+
+async function fetchPosts(path: string, page: number, size: number) {
+  const { items, hasMore } = await fetchPage<Post>(path, page, size);
+  rememberFollows(items.map(authorOf));
+  savePosts(items);
+  return { ids: items.map((post) => post.id), hasMore };
 }
 
-function findPostByWorkout(state: PostsState, workoutId: string) {
-  return (
-    state.feed.find((p) => p.workout?.id === workoutId) ??
-    state.cached.find((p) => p.workout?.id === workoutId)
-  );
+function savePosts(loaded: Post[]) {
+  const entries = loaded.map((post) => {
+    const images = post.images.map((image) => ({ ...image, uri: mediaUrl(image.uri) }));
+    return [post.id, { ...post, images }];
+  });
+  setState(({ posts }) => ({ posts: { ...posts, ...Object.fromEntries(entries) } }));
 }
 
-async function fetchFeed(feed: HomeFeed, page: number) {
-  const result = await fetchPage<Post>(`/posts?feed=${FEED_PARAM[feed]}`, page, PAGE_SIZE);
-  rememberFollows(result.items.map(authorOf));
-  return { ...result, items: withMediaUrls(result.items) };
-}
-
-async function fetchAuthorPosts(userId: string, page: number) {
-  const result = await fetchPage<Post>(`/users/${userId}/posts`, page, PROFILE_PAGE_SIZE);
-  return { ...result, items: withMediaUrls(result.items) };
-}
-
-function withMediaUrls(posts: Post[]) {
-  return posts.map((post) => ({
-    ...post,
-    images: post.images.map((image) => ({ ...image, uri: mediaUrl(image.uri) })),
-  }));
-}
-
-function cachePosts(posts: Post[]) {
-  setState(({ cached }) => ({
-    cached: [...cached.filter((p) => !posts.some((n) => n.id === p.id)), ...posts],
-  }));
+function mergeIds(current: string[], loaded: string[]) {
+  return [...new Set([...current, ...loaded])];
 }
 
 function updatePosts(update: (post: Post) => Post) {
-  setState(({ feed, cached }) => ({ feed: feed.map(update), cached: cached.map(update) }));
+  setState(({ posts }) => ({
+    posts: Object.fromEntries(Object.entries(posts).map(([id, post]) => [id, update(post)])),
+  }));
 }
 
 function setLiked(postId: string, liked: boolean) {

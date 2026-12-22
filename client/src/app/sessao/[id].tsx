@@ -23,7 +23,7 @@ import { centered, PAGE_WIDTH } from '@/lib/layout';
 import { openExercise } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { durationOf, fetchWorkoutSession, volumeOf, type SessionExercise } from '@/store/history';
-import { usePostByWorkout } from '@/store/posts';
+import { useLoadedPost } from '@/store/posts';
 
 const BIG_STAT = {
   className: 'flex-1 items-center gap-1 py-4',
@@ -35,7 +35,7 @@ export default function WorkoutSessionScreen() {
   const headerHeight = useStableHeaderHeight();
   const { bottom } = useSafeAreaInsets();
   const { data: session, error, reload } = useRequest(id, fetchWorkoutSession);
-  const post = usePostByWorkout(id);
+  const post = useLoadedPost(session?.postId);
 
   if (!session) return <ScreenStatus error={error} onRetry={reload} />;
 
