@@ -3,7 +3,7 @@ import { ActivityIndicator, FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Message } from '@/components/old/screen-status';
-import { SearchField } from '@/components/old/search-field';
+import { SearchField } from '@/components/common/search-field';
 import { UserRow } from '@/components/profile/user-row';
 import { useKeyboardPadding } from '@/hooks/use-keyboard-height';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';

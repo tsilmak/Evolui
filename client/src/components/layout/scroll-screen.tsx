@@ -1,17 +1,23 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import type { ComponentProps, ReactNode } from 'react';
-import { View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 
 import { Header, HEADER_HEIGHT } from '@/components/layout/header';
 import { Heading } from '@/components/ui/text';
+import { useColors } from '@/hooks/use-colors';
+import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useScreenInsets } from '@/hooks/use-screen-insets';
 import { cn } from '@/lib/utils';
+
+const FOOTER_SPACE = 70;
 
 type ScrollScreenProps = {
   title: string;
   largeTitle?: 'beside' | 'below';
   left?: ReactNode;
   right?: ReactNode;
+  footer?: ReactNode;
   className?: string;
   bottomSpace?: number;
   refreshControl?: ComponentProps<typeof Animated.ScrollView>['refreshControl'];
@@ -23,27 +29,36 @@ export function ScrollScreen({
   largeTitle,
   left,
   right,
+  footer,
   className,
   bottomSpace = 0,
   refreshControl,
   children,
 }: ScrollScreenProps) {
-  const { top, bottom } = useScreenInsets();
+  const insets = useScreenInsets();
+  const keyboardHeight = useKeyboardHeight();
+  const { background } = useColors();
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.set(event.contentOffset.y);
   });
 
+  const top = largeTitle === 'beside' ? insets.top : insets.top + HEADER_HEIGHT;
+  const bottom = keyboardHeight ? 16 : insets.bottom;
+
   return (
-    <View className="flex-1 bg-background">
+    <View
+      className="flex-1 bg-background"
+      style={{ paddingBottom: Platform.OS === 'android' ? keyboardHeight : 0 }}>
       <Animated.ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
           flexGrow: 1,
-          paddingTop: largeTitle === 'beside' ? top : top + HEADER_HEIGHT,
-          paddingBottom: bottom + bottomSpace,
+          paddingTop: top,
+          paddingBottom: bottom + bottomSpace + (footer ? FOOTER_SPACE : 0),
         }}
         contentInsetAdjustmentBehavior="never"
+        automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         onScroll={onScroll}
@@ -62,6 +77,21 @@ export function ScrollScreen({
         scrollY={scrollY}
         titleOnScroll={largeTitle !== undefined}
       />
+
+      {footer && (
+        <View
+          className="absolute inset-x-0 px-4 pt-10"
+          pointerEvents="box-none"
+          style={{ bottom: keyboardHeight, paddingBottom: bottom }}>
+          <LinearGradient
+            style={StyleSheet.absoluteFill}
+            colors={[`${background}00`, background]}
+            locations={[0, 0.5]}
+            pointerEvents="none"
+          />
+          {footer}
+        </View>
+      )}
     </View>
   );
 }

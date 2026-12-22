@@ -8,7 +8,6 @@ import { workoutsChanged } from '@/store/sync';
 
 type PublishInput = {
   title: string;
-  caption: string;
   photos: PickedImage[];
   sharedWithGym: boolean;
   finishedAt: number;
@@ -21,7 +20,6 @@ export const saveWorkout = (name: string, finishedAt: number) =>
 
 export const publishWorkout = async ({
   title,
-  caption,
   photos,
   sharedWithGym,
   finishedAt,
@@ -31,7 +29,7 @@ export const publishWorkout = async ({
   const images = urls.map((uri) => ({ uri, alt: title }));
 
   try {
-    await sendWorkout({ ...workout, post: { title, caption, images, sharedWithGym } });
+    await sendWorkout({ ...workout, post: { title, images, sharedWithGym } });
   } catch (error) {
     const refused = error instanceof ApiError && error.status === 400;
     if (refused) photos.forEach((photo) => uploadedUrls.delete(photo));

@@ -1,16 +1,16 @@
 import type { ReactNode } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 
-import Ionicons from '@/components/common/ionicons';
+import { Icon } from '@/components/ui/icon';
 
 type SwipeToDeleteProps = {
-  onDelete: () => void;
   enabled?: boolean;
+  onDelete: () => void;
   children: ReactNode;
 };
 
-export function SwipeToDelete({ onDelete, enabled, children }: SwipeToDeleteProps) {
+export function SwipeToDelete({ enabled, onDelete, children }: SwipeToDeleteProps) {
   return (
     <ReanimatedSwipeable
       enabled={enabled}
@@ -19,11 +19,13 @@ export function SwipeToDelete({ onDelete, enabled, children }: SwipeToDeleteProp
       overshootRight={false}
       renderRightActions={() => (
         <Pressable
-          className="w-20 items-center justify-center bg-destructive active:opacity-80"
+          className="w-[76px] items-center justify-center active:opacity-60"
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           onPress={onDelete}>
-          <Ionicons name="trash-outline" size={22} className="text-destructive-foreground" />
+          <View className="size-11 items-center justify-center rounded-full bg-destructive">
+            <Icon name="trash" strokeWidth={2} color="white" />
+          </View>
         </Pressable>
       )}>
       {children}

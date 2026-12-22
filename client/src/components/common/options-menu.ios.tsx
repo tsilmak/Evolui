@@ -9,6 +9,7 @@ const SF_SYMBOLS = {
   edit: 'pencil',
   image: 'photo.on.rectangle',
   reorder: 'arrow.up.arrow.down',
+  timer: 'timer',
   trash: 'trash',
   unfollow: 'person.badge.minus',
 } as const;

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
-import { moveItem, updateById } from '@/lib/list';
-import { blankSet, exerciseFromCatalog } from '@/store/defaults';
+import { sortByIds, updateById } from '@/lib/list';
+import { blankSet, exerciseFromCatalog, newId } from '@/store/defaults';
 import { saveRoutine } from '@/store/routines/store';
 import type { BaseSet, CatalogRef, ExerciseInput, Routine } from '@/store/types';
 
@@ -34,8 +34,17 @@ export const addDraftExercises = (added: CatalogRef[]) =>
 export const removeDraftExercise = (exerciseId: string) =>
   setState(({ exercises }) => ({ exercises: exercises.filter((e) => e.id !== exerciseId) }));
 
-export const moveDraftExercise = (from: number, to: number) =>
-  setState(({ exercises }) => ({ exercises: moveItem(exercises, from, to) }));
+export const duplicateDraftExercise = (exerciseId: string) =>
+  setState(({ exercises }) => ({
+    exercises: exercises.flatMap((exercise) => {
+      if (exercise.id !== exerciseId) return exercise;
+      const sets = exercise.sets.map((set) => ({ ...set, id: newId() }));
+      return [exercise, { ...exercise, id: newId(), sets }];
+    }),
+  }));
+
+export const sortDraftExercises = (ids: string[]) =>
+  setState(({ exercises }) => ({ exercises: sortByIds(exercises, ids) }));
 
 export const setDraftRestTime = (exerciseId: string, restSeconds: number) =>
   setState(({ exercises }) => ({

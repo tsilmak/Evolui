@@ -1,6 +1,6 @@
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { cssInterop } from 'nativewind';
-import { View, type ViewProps } from 'react-native';
+import { View, type ViewProps, type ViewStyle } from 'react-native';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { cn } from '@/lib/utils';
@@ -14,7 +14,9 @@ const SHADOW = {
   dark: '0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 4px 14px rgba(0, 0, 0, 0.4)',
 };
 
-export function Surface({ className, style, ...props }: ViewProps) {
+type SurfaceProps = ViewProps & { style?: ViewStyle };
+
+export function Surface({ className, style, ...props }: SurfaceProps) {
   const colorScheme = useColorScheme();
 
   return hasLiquidGlass ? (
@@ -28,7 +30,7 @@ export function Surface({ className, style, ...props }: ViewProps) {
   ) : (
     <View
       className={cn('bg-surface', className)}
-      style={[{ boxShadow: SHADOW[colorScheme] }, style]}
+      style={{ boxShadow: SHADOW[colorScheme], ...style }}
       {...props}
     />
   );

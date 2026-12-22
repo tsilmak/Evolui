@@ -9,6 +9,8 @@ import type { Routine } from '@/store/types';
 
 export const openWorkout = () => router.push('/treino-ativo');
 
+export const openFinishWorkout = () => router.push('/concluir-treino');
+
 export const goBackOr = (fallback: Href) =>
   router.canGoBack() ? router.back() : router.replace(fallback);
 
@@ -18,6 +20,9 @@ export const minimizeWorkout = () => goBackOr('/treino');
 
 export const openExercisePicker = (destino?: 'rotina') =>
   router.push({ pathname: '/adicionar-exercicio', params: { destino } });
+
+export const openReorder = (destino?: 'rotina') =>
+  router.push({ pathname: '/reordenar', params: { destino } });
 
 export const openExercise = (id: string) =>
   router.push({ pathname: '/exercicio/[id]', params: { id } });

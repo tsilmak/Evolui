@@ -1,12 +1,13 @@
 import { useState, type ComponentProps } from 'react';
-import { TextInput } from 'react-native';
 
+import { Input } from '@/components/ui/input';
 import { formatDecimal } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 const parseNumber = (text: string) => Number(text.replace(',', '.')) || 0;
 
 type NumberInputProps = Omit<
-  ComponentProps<typeof TextInput>,
+  ComponentProps<typeof Input>,
   'value' | 'onChangeText' | 'keyboardType' | 'maxLength'
 > & {
   value: number;
@@ -14,7 +15,13 @@ type NumberInputProps = Omit<
   onChangeValue: (value: number) => void;
 };
 
-export function NumberInput({ value, decimal, onChangeValue, ...props }: NumberInputProps) {
+export function NumberInput({
+  value,
+  decimal,
+  onChangeValue,
+  className,
+  ...props
+}: NumberInputProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const text = draft !== null && parseNumber(draft) === value ? draft : formatDecimal(value);
 
@@ -25,13 +32,17 @@ export function NumberInput({ value, decimal, onChangeValue, ...props }: NumberI
   };
 
   return (
-    <TextInput
+    <Input
       value={text}
       onChangeText={handleChange}
       keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
       maxLength={decimal ? 7 : 3}
       selectTextOnFocus
       placeholder="0"
+      className={cn(
+        'border-2 border-transparent bg-fill text-center font-semibold focus:border-primary web:outline-none',
+        className
+      )}
       {...props}
     />
   );

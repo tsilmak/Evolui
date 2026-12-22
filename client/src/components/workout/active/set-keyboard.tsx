@@ -8,8 +8,7 @@ import {
   type TextInput,
 } from 'react-native';
 
-import { Button } from '@/components/old/button';
-import { Text } from '@/components/ui/text';
+import { Button } from '@/components/ui/button';
 import { useActiveWorkoutStore } from '@/store/activeWorkout/store';
 
 export const SET_KEYBOARD_ID = 'set-keyboard';
@@ -72,13 +71,15 @@ export function SetKeyboardBar() {
 
   return (
     <InputAccessoryView nativeID={SET_KEYBOARD_ID}>
-      <View className="border-border flex-row items-center justify-end gap-2 border-t bg-card px-3 py-1.5">
-        <Button variant="ghost" size="sm" onPress={focusNextSetInput}>
-          <Text className="text-base">Seguinte</Text>
-        </Button>
-        <Button size="sm" className="rounded-full px-5" onPress={() => Keyboard.dismiss()}>
-          <Text className="text-base">OK</Text>
-        </Button>
+      <View className="flex-row justify-end gap-2 px-3 py-2">
+        <Button
+          label="Seguinte"
+          variant="card"
+          size="header"
+          textClassName="font-semibold"
+          onPress={focusNextSetInput}
+        />
+        <Button label="OK" size="header" onPress={Keyboard.dismiss} />
       </View>
     </InputAccessoryView>
   );

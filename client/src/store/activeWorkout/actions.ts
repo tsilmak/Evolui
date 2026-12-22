@@ -1,4 +1,4 @@
-import { moveItem, updateById } from '@/lib/list';
+import { sortByIds, updateById } from '@/lib/list';
 import {
   emptyWorkout,
   useActiveWorkoutStore,
@@ -70,17 +70,16 @@ export const addExercises = (added: CatalogRef[]) => {
 };
 
 export const duplicateExercise = (exerciseId: string) =>
-  setState(({ exercises }) => {
-    const index = exercises.findIndex((e) => e.id === exerciseId);
-    if (index === -1) return {};
+  setState(({ exercises }) => ({
+    exercises: exercises.flatMap((exercise) => {
+      if (exercise.id !== exerciseId) return exercise;
+      const sets = exercise.sets.map((set) => ({ ...set, id: newId(), done: false }));
+      return [exercise, { ...exercise, id: newId(), sets }];
+    }),
+  }));
 
-    const sets = exercises[index].sets.map((set) => ({ ...set, id: newId(), done: false }));
-    const copy = { ...exercises[index], id: newId(), sets };
-    return { exercises: exercises.toSpliced(index + 1, 0, copy) };
-  });
-
-export const moveExercise = (from: number, to: number) =>
-  setState(({ exercises }) => ({ exercises: moveItem(exercises, from, to) }));
+export const sortExercises = (ids: string[]) =>
+  setState(({ exercises }) => ({ exercises: sortByIds(exercises, ids) }));
 
 export const removeExercise = (exerciseId: string) =>
   setState(({ exercises }) => ({ exercises: exercises.filter((e) => e.id !== exerciseId) }));

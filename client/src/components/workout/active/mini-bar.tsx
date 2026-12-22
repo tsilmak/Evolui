@@ -102,7 +102,7 @@ export function MiniBar({ inline = false }: { inline?: boolean }) {
           )}
         </View>
 
-        <Text className="font-semibold tabular-nums">
+        <Text className="font-semibold">
           <ElapsedTime startedAt={startedAt} />
         </Text>
       </Pressable>

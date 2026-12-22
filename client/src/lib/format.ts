@@ -21,7 +21,7 @@ export const formatDuration = (seconds: number) => {
 };
 
 export const formatRestTime = (total: number) => {
-  if (!total) return 'Desligado';
+  if (!total) return 'desligado';
   const minutes = Math.floor(total / 60);
   const seconds = total % 60;
   if (!seconds) return `${minutes}min`;

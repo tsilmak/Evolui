@@ -1,27 +1,19 @@
-import { Stack, usePreventRemove } from 'expo-router';
+import { usePreventRemove } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, TextInput } from 'react-native';
 
-import Ionicons from '@/components/common/ionicons';
-import { ExerciseReorder } from '@/components/exercise/exercise-reorder';
-import { FormScreen } from '@/components/old/form-screen';
-import { Text } from '@/components/ui/text';
-import { DraftExercise } from '@/components/workout/draft/draft-exercise';
-import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
+import { AddCard } from '@/components/common/add-card';
+import { CloseButton } from '@/components/layout/header';
+import { ScrollScreen } from '@/components/layout/scroll-screen';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { DraftExercise } from '@/components/workout/draft-exercise';
 import { errorMessage } from '@/lib/api';
 import { confirmAction, showError } from '@/lib/confirm';
 import { goBackOr, openExercisePicker } from '@/lib/navigation';
-import {
-  moveDraftExercise,
-  saveDraft,
-  setDraftName,
-  useRoutineDraft,
-} from '@/store/routines/draft';
+import { saveDraft, setDraftName, useRoutineDraft } from '@/store/routines/draft';
 
 export default function EditRoutineScreen() {
   const { id, name, exercises } = useRoutineDraft();
-  const headerHeight = useStableHeaderHeight();
-
   const [original] = useState(useRoutineDraft.getState);
   const [saving, setSaving] = useState(false);
 
@@ -49,51 +41,27 @@ export default function EditRoutineScreen() {
   };
 
   return (
-    <ExerciseReorder exercises={exercises} onMove={moveDraftExercise} top={headerHeight}>
-      <Stack.Screen options={{ title: id ? 'Editar rotina' : 'Nova rotina' }} />
+    <ScrollScreen
+      title={id ? 'Editar rotina' : 'Nova rotina'}
+      left={<CloseButton />}
+      right={<Button size="header" label="Guardar" disabled={!canSave} onPress={handleSave} />}
+      className="gap-4">
+      <Input
+        value={name}
+        onChangeText={setDraftName}
+        placeholder="Nome da rotina"
+        accessibilityLabel="Nome da rotina"
+        autoFocus={!id}
+        maxLength={40}
+        returnKeyType="done"
+        className="h-12 rounded-xl px-1 text-[28px] font-bold"
+      />
 
-      <FormScreen
-        className="gap-8"
-        button={{
-          label: saving ? 'A guardar…' : 'Guardar rotina',
-          disabled: !canSave,
-          onPress: handleSave,
-        }}>
-        <TextInput
-          value={name}
-          onChangeText={setDraftName}
-          placeholder="Nome da rotina"
-          accessibilityLabel="Nome da rotina"
-          autoFocus={!id}
-          maxLength={40}
-          returnKeyType="done"
-          className="placeholder:text-muted-foreground/40 mx-4 rounded p-0 text-[28px] font-bold text-foreground web:outline-offset-4"
-        />
+      {exercises.map((exercise) => (
+        <DraftExercise key={exercise.id} exercise={exercise} />
+      ))}
 
-        {exercises.length > 0 ? (
-          <>
-            {exercises.map((exercise, index) => (
-              <DraftExercise key={exercise.id} exercise={exercise} index={index} />
-            ))}
-            <Text className="text-muted-foreground -mt-4 px-4 text-sm">
-              Ao mudar uma série, as seguintes com o mesmo valor acompanham.{' '}
-              {Platform.OS === 'web'
-                ? 'Usa o ícone do lixo para remover uma série e o menu de cada exercício para o reordenar.'
-                : 'Desliza uma série para a esquerda para a remover. Mantém premido um exercício para reordenar.'}
-            </Text>
-          </>
-        ) : (
-          <Text className="text-muted-foreground px-4">Começa por adicionar exercícios.</Text>
-        )}
-
-        <Pressable
-          className="mx-4 flex-row items-center gap-2 self-start py-2 active:opacity-60"
-          accessibilityRole="button"
-          onPress={() => openExercisePicker('rotina')}>
-          <Ionicons name="add-circle" size={24} className="text-primary" />
-          <Text className="text-lg font-medium text-primary">Adicionar exercício</Text>
-        </Pressable>
-      </FormScreen>
-    </ExerciseReorder>
+      <AddCard label="Adicionar exercício" onPress={() => openExercisePicker('rotina')} />
+    </ScrollScreen>
   );
 }

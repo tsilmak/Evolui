@@ -31,6 +31,7 @@ const PADDING = 8;
 const SEPARATOR_HEIGHT = 13;
 const GAP = 4;
 const EDGE = 24;
+const MARGIN = 16;
 
 export function OptionsMenu({
   label,
@@ -45,7 +46,7 @@ export function OptionsMenu({
   const window = useWindowDimensions();
 
   const open = () =>
-    triggerRef.current?.measureInWindow((x, y, width, height) =>
+    triggerRef.current?.measure((_x, _y, width, height, x, y) =>
       setAnchor({ x, y, width, height })
     );
   const close = () => setAnchor(null);
@@ -58,7 +59,7 @@ export function OptionsMenu({
     const below = trigger.y + trigger.height + GAP;
     const fitsBelow = below + menuHeight + EDGE <= window.height;
     const left = {
-      start: trigger.x,
+      start: Math.min(trigger.x, window.width - MARGIN - width),
       center: trigger.x + (trigger.width - width) / 2,
       end: window.width - EDGE - width,
     };
@@ -99,7 +100,7 @@ export function OptionsMenu({
             role="menu"
             aria-label={label}
             className="absolute rounded-[20px]"
-            style={[{ paddingVertical: PADDING }, place(anchor)]}>
+            style={{ paddingVertical: PADDING, ...place(anchor) }}>
             {options.map(({ title, icon, selected, destructive, onPress }) => (
               <View key={title}>
                 {destructive && (

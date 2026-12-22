@@ -1,203 +1,247 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
-import Ionicons from '@/components/common/ionicons';
-import { SwitchRow } from '@/components/old/switch-row';
-import { WorkoutStats } from '@/components/feed/workout-stats';
-import { FormScreen } from '@/components/old/form-screen';
-import { Button } from '@/components/old/button';
-import { Text } from '@/components/ui/text';
+import { OptionsMenu } from '@/components/common/options-menu';
+import { Stats } from '@/components/common/stats';
+import { CloseButton } from '@/components/layout/header';
+import { ScrollScreen } from '@/components/layout/scroll-screen';
+import { Button } from '@/components/ui/button';
+import { Card, Separator } from '@/components/ui/card';
+import { Icon } from '@/components/ui/icon';
+import { Input } from '@/components/ui/input';
+import { Heading, Text } from '@/components/ui/text';
+import { useColors } from '@/hooks/use-colors';
 import { errorMessage } from '@/lib/api';
-import { chooseAction, showError } from '@/lib/confirm';
-import { plural } from '@/lib/format';
+import { showError } from '@/lib/confirm';
+import { formatDuration, formatVolume } from '@/lib/format';
+import { openHistory } from '@/lib/navigation';
 import { pickFromLibrary, takePhoto } from '@/lib/pick-image';
 import type { PickedImage } from '@/lib/upload';
+import { cn } from '@/lib/utils';
 import { publishWorkout, saveWorkout } from '@/store/activeWorkout/publish';
 import { selectTotals, useActiveWorkoutStore } from '@/store/activeWorkout/store';
 import { useAuthStore } from '@/store/auth';
 
 const MAX_PHOTOS = 5;
 
+const AUDIENCES = [
+  { value: 'me', label: 'Só eu', icon: 'lock' },
+  { value: 'friends', label: 'Amigos', icon: 'people' },
+  { value: 'gym', label: 'Ginásio', icon: 'globe' },
+] as const;
+
+type Audience = (typeof AUDIENCES)[number]['value'];
+
 export default function FinishWorkoutScreen() {
   const workoutName = useActiveWorkoutStore((s) => s.workoutName);
   const startedAt = useActiveWorkoutStore((s) => s.startedAt);
   const { sets, totalSets, volume } = useActiveWorkoutStore(useShallow(selectTotals));
   const privateAccount = useAuthStore((s) => s.user?.privateAccount ?? false);
-  const unfinishedSets = totalSets - sets;
+
   const [title, setTitle] = useState(workoutName ?? '');
-  const [caption, setCaption] = useState('');
   const [photos, setPhotos] = useState<PickedImage[]>([]);
-  const [sharedWithGym, setSharedWithGym] = useState(false);
+  const [audience, setAudience] = useState<Audience>('friends');
   const [saving, setSaving] = useState(false);
   const [finishedAt] = useState(() => Date.now());
+
+  const onlyMe = audience === 'me';
   const durationSeconds = startedAt ? Math.round((finishedAt - startedAt) / 1000) : 0;
+  const canSave = title.trim().length > 0 && sets > 0;
 
-  const remaining = MAX_PHOTOS - photos.length;
-  const canSave = title.trim().length > 0 && sets > 0 && !saving;
-
-  const addPhotos = (pick: () => Promise<PickedImage[]>) =>
-    pick()
+  const addPhotos = (pick: Promise<PickedImage[]>) =>
+    pick
       .then((picked) => setPhotos((current) => [...current, ...picked].slice(0, MAX_PHOTOS)))
       .catch((error) => showError('Não foi possível adicionar a foto', errorMessage(error)));
 
-  const handleAddPhoto = () => {
-    if (Platform.OS === 'web') return addPhotos(() => pickFromLibrary(remaining));
-
-    chooseAction('Adicionar foto', 'De onde queres adicionar a foto?', [
-      { text: 'Tirar foto', onPress: () => addPhotos(() => takePhoto()) },
-      { text: 'Escolher da galeria', onPress: () => addPhotos(() => pickFromLibrary(remaining)) },
-    ]);
-  };
-
-  const handlePublish = async () => {
-    setSaving(true);
-    try {
-      await publishWorkout({ title: title.trim(), caption, photos, sharedWithGym, finishedAt });
-      router.dismissTo('/home');
-    } catch (error) {
-      showError('Não foi possível publicar', errorMessage(error));
-      setSaving(false);
-    }
-  };
+  const removePhoto = (photo: PickedImage) =>
+    setPhotos((current) => current.filter((p) => p !== photo));
 
   const handleSave = async () => {
     setSaving(true);
     try {
-      await saveWorkout(title.trim(), finishedAt);
-      router.dismissTo('/perfil');
+      if (onlyMe) {
+        await saveWorkout(title.trim(), finishedAt);
+        router.dismissTo('/perfil');
+        openHistory();
+      } else {
+        const sharedWithGym = audience === 'gym';
+        await publishWorkout({ title: title.trim(), photos, sharedWithGym, finishedAt });
+        router.dismissTo('/home');
+      }
     } catch (error) {
-      showError('Não foi possível guardar', errorMessage(error));
+      showError(
+        onlyMe ? 'Não foi possível guardar' : 'Não foi possível publicar',
+        `${errorMessage(error)}. O treino continua guardado no telemóvel.`
+      );
       setSaving(false);
     }
   };
 
   return (
-    <FormScreen
-      className="gap-8 px-4"
-      button={{
-        label: saving ? 'A guardar…' : 'Publicar treino',
-        disabled: !canSave,
-        onPress: handlePublish,
-      }}>
-      <View className="gap-2">
-        <Text className="text-muted-foreground font-medium">Título</Text>
-        <TextInput
+    <ScrollScreen
+      title="Concluir treino"
+      left={<CloseButton />}
+      className="gap-7 pt-[18px]"
+      footer={
+        <Button
+          label={buttonLabel(onlyMe, saving)}
+          disabled={!canSave}
+          loading={saving}
+          onPress={handleSave}
+        />
+      }>
+      <Card>
+        <Input
           value={title}
           onChangeText={setTitle}
           placeholder="Como correu o treino?"
           accessibilityLabel="Título do treino"
           maxLength={100}
           returnKeyType="done"
-          className="placeholder:text-muted-foreground/40 rounded p-0 text-[28px] font-bold text-foreground web:outline-offset-4"
+          className="h-[62px] rounded-t-card px-[18px] text-[22px] font-bold web:-outline-offset-2"
         />
-      </View>
-
-      <View className="gap-2">
-        <Text className="text-muted-foreground font-medium">Descrição</Text>
-        <TextInput
-          value={caption}
-          onChangeText={setCaption}
-          placeholder="Conta mais sobre o treino (opcional)"
-          accessibilityLabel="Descrição do treino"
-          multiline
-          rows={2}
-          maxLength={2000}
-          className="placeholder:text-muted-foreground/50 rounded p-0 text-[16px] text-foreground web:outline-offset-4"
+        <Separator inset={18} />
+        <Stats
+          className="pb-4 pt-3.5"
+          items={[
+            { label: 'Tempo', value: formatDuration(durationSeconds) },
+            { label: 'Volume', value: formatVolume(volume) },
+            { label: 'Séries', value: `${sets}/${totalSets}` },
+          ]}
         />
-      </View>
+      </Card>
 
-      <WorkoutStats workout={{ durationSeconds, volume, sets }} />
-
-      <View className="gap-3">
-        <Text className="text-muted-foreground font-medium">
-          Fotos ({photos.length}/{MAX_PHOTOS})
+      {sets === 0 && (
+        <Text className="-mt-3 px-4 text-base text-muted">
+          Conclui pelo menos uma série para poderes guardar o treino.
         </Text>
+      )}
+
+      <View className="gap-2.5">
+        <Heading>Fotos</Heading>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerClassName="gap-3">
-          {photos.map((photo, index) => (
-            <PhotoThumb
-              key={photo.uri}
-              photo={photo}
-              onRemove={() => setPhotos((current) => current.filter((_, i) => i !== index))}
-            />
+          className="-mx-4"
+          contentContainerClassName="gap-3 px-4">
+          {photos.map((photo) => (
+            <PhotoTile key={photo.uri} photo={photo} onRemove={() => removePhoto(photo)} />
           ))}
-          {remaining > 0 && (
-            <Pressable
-              className="border-border size-28 items-center justify-center gap-1 rounded-xl border-2 border-dashed active:opacity-60"
-              accessibilityRole="button"
-              accessibilityLabel="Adicionar foto"
-              onPress={handleAddPhoto}>
-              <Ionicons name="camera-outline" size={28} className="text-muted-foreground" />
-              <Text className="text-muted-foreground text-sm">Adicionar</Text>
-            </Pressable>
+          {photos.length < MAX_PHOTOS && (
+            <AddPhotoTile
+              onTakePhoto={() => addPhotos(takePhoto())}
+              onPickPhotos={() => addPhotos(pickFromLibrary(MAX_PHOTOS - photos.length))}
+            />
           )}
         </ScrollView>
-      </View>
-
-      {!privateAccount && (
-        <SwitchRow
-          icon="globe-outline"
-          title="Partilhar com o ginásio"
-          description="Aparece no feed Ginásio, para toda a gente."
-          value={sharedWithGym}
-          onChange={setSharedWithGym}
-        />
-      )}
-
-      {sets > 0 && unfinishedSets > 0 && (
-        <View className="flex-row items-center gap-2">
-          <Ionicons name="alert-circle-outline" size={18} className="text-destructive" />
-          <Text className="flex-1 text-sm font-medium text-destructive">
-            {plural(unfinishedSets, 'série por marcar', 'séries por marcar')}. Só as séries feitas
-            ficam guardadas.
+        {onlyMe && photos.length > 0 && (
+          <Text className="px-4 text-sm text-muted">
+            As fotos só ficam guardadas se partilhares o treino.
           </Text>
-        </View>
-      )}
-
-      <Text className="text-muted-foreground text-sm">
-        {publishHint(sets, sharedWithGym, privateAccount)}
-      </Text>
-
-      <View className="gap-2">
-        <Button variant="outline" size="lg" disabled={!canSave} onPress={handleSave}>
-          <Text className="text-base">Guardar sem publicar</Text>
-        </Button>
-        <Text className="text-muted-foreground text-center text-sm">
-          Fica só no teu histórico, sem fotos nem descrição.
-        </Text>
+        )}
       </View>
-    </FormScreen>
+
+      <View className="gap-2.5">
+        <Heading>Quem pode ver</Heading>
+        <View className="flex-row gap-2.5" role="radiogroup">
+          {AUDIENCES.filter(({ value }) => value !== 'gym' || !privateAccount).map((option) => (
+            <AudienceOption
+              key={option.value}
+              {...option}
+              selected={option.value === audience}
+              onPress={() => setAudience(option.value)}
+            />
+          ))}
+        </View>
+      </View>
+    </ScrollScreen>
   );
 }
 
-function publishHint(sets: number, sharedWithGym: boolean, privateAccount: boolean) {
-  if (sets === 0) return 'Conclui pelo menos uma série para poderes guardar o treino.';
-  if (privateAccount) {
-    return 'O treino fica guardado no teu histórico e é publicado para os teus seguidores.';
-  }
-  if (sharedWithGym) {
-    return 'O treino fica guardado no teu histórico e é publicado no feed dos teus amigos e no feed Ginásio.';
-  }
-  return 'O treino fica guardado no teu histórico e é publicado no feed dos teus amigos.';
+function buttonLabel(onlyMe: boolean, saving: boolean) {
+  if (saving) return onlyMe ? 'A guardar…' : 'A publicar…';
+  return onlyMe ? 'Guardar treino' : 'Publicar treino';
 }
 
-function PhotoThumb({ photo, onRemove }: { photo: PickedImage; onRemove: () => void }) {
+function PhotoTile({ photo, onRemove }: { photo: PickedImage; onRemove: () => void }) {
   return (
-    <View className="size-28">
-      <Image source={photo.uri} className="size-28 rounded-xl bg-muted" contentFit="cover" />
+    <View>
+      <Image source={photo.uri} className="size-28 rounded-[22px] bg-track" contentFit="cover" />
       <Pressable
-        className="absolute right-1.5 top-1.5 size-7 items-center justify-center rounded-full bg-black/60"
+        className="absolute right-0 top-0 size-11 items-end p-[7px] active:opacity-60"
         accessibilityRole="button"
         accessibilityLabel="Remover foto"
-        hitSlop={8}
         onPress={onRemove}>
-        <Ionicons name="close" size={16} color="#ffffff" />
+        <View className="size-[26px] items-center justify-center rounded-full bg-[#1e1e20]/[0.72]">
+          <Icon name="close" size={13} strokeWidth={3} color="white" />
+        </View>
       </Pressable>
     </View>
+  );
+}
+
+type AddPhotoTileProps = { onTakePhoto: () => void; onPickPhotos: () => void };
+
+function AddPhotoTile({ onTakePhoto, onPickPhotos }: AddPhotoTileProps) {
+  const className = 'size-28 items-center justify-center gap-[5px] rounded-[22px] bg-card';
+  const content = (
+    <>
+      <Icon name="camera" size={28} color="primary" />
+      <Text className="text-base font-medium text-primary">Adicionar</Text>
+    </>
+  );
+
+  if (Platform.OS === 'web') {
+    return (
+      <Pressable
+        className={cn(className, 'active:opacity-60')}
+        accessibilityRole="button"
+        accessibilityLabel="Adicionar foto"
+        onPress={onPickPhotos}>
+        {content}
+      </Pressable>
+    );
+  }
+
+  return (
+    <OptionsMenu
+      label="Adicionar foto"
+      align="start"
+      width={256}
+      className={className}
+      options={[
+        { title: 'Tirar foto', icon: 'camera', onPress: onTakePhoto },
+        { title: 'Escolher da galeria', icon: 'image', onPress: onPickPhotos },
+      ]}>
+      {content}
+    </OptionsMenu>
+  );
+}
+
+type AudienceOptionProps = (typeof AUDIENCES)[number] & { selected: boolean; onPress: () => void };
+
+function AudienceOption({ label, icon, selected, onPress }: AudienceOptionProps) {
+  const { primary } = useColors();
+
+  return (
+    <Pressable
+      className="h-[78px] flex-1 items-center justify-center gap-1.5 rounded-[22px] bg-card active:opacity-60"
+      style={selected && { boxShadow: `inset 0 0 0 2.5px ${primary}` }}
+      role="radio"
+      aria-checked={selected}
+      accessibilityLabel={label}
+      onPress={onPress}>
+      <Icon
+        name={icon}
+        size={icon === 'people' ? 26 : 24}
+        color={selected ? 'primary' : 'foreground'}
+      />
+      <Text className={cn('text-base font-medium', selected && 'font-semibold text-primary')}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }

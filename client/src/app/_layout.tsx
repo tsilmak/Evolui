@@ -1,6 +1,6 @@
 import { isRunningInExpoGo } from 'expo';
 import { Image } from 'expo-image';
-import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { cssInterop } from 'nativewind';
 import { useEffect } from 'react';
@@ -11,9 +11,8 @@ import Ionicons from '@/components/common/ionicons';
 import { DialogHost } from '@/components/layout/dialog-host';
 import { WebHeader } from '@/components/old/web-header';
 import { Button } from '@/components/old/button';
-import { Text } from '@/components/ui/text';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { closeScreen, minimizeWorkout } from '@/lib/navigation';
+import { closeScreen } from '@/lib/navigation';
 import { restoreSession, useAuthStore } from '@/store/auth';
 import { restoreColorScheme } from '@/store/theme';
 import '@/store/activeWorkout/effects';
@@ -22,11 +21,16 @@ import '../../global.css';
 
 cssInterop(Image, { className: 'style' });
 
+const SCREENS = [
+  { name: '(tabs)', animation: 'default' },
+  { name: 'adicionar-exercicio', animation: 'slide_from_bottom' },
+  { name: 'concluir-treino', animation: 'slide_from_bottom' },
+  { name: 'editar-rotina', animation: 'slide_from_bottom' },
+  { name: 'reordenar', animation: 'slide_from_bottom' },
+] as const;
+
 const MODALS = [
-  { name: 'adicionar-exercicio', title: 'Adicionar exercício' },
   { name: 'exercicio/[id]', title: '' },
-  { name: 'editar-rotina', title: '' },
-  { name: 'concluir-treino', title: 'Concluir treino' },
   { name: 'publicacao/[id]', title: 'Publicação' },
   { name: 'comentarios/[id]', title: 'Comentários' },
   { name: 'utilizador/[id]', title: '' },
@@ -58,8 +62,6 @@ if (!isRunningInExpoGo()) SplashScreen.setOptions({ fade: true });
 const appRestored = Promise.allSettled([restoreColorScheme(), restoreSession()]);
 const hideSplash = () => appRestored.finally(SplashScreen.hide);
 
-const openFinishWorkout = () => router.push('/concluir-treino');
-
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const status = useAuthStore((s) => s.status);
@@ -75,37 +77,14 @@ export default function RootLayout() {
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : LightTheme}>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Protected guard={status !== 'signedOut'}>
-            <Stack.Screen name="(tabs)" options={{ freezeOnBlur: true }} />
+            {SCREENS.map(({ name, animation }) => (
+              <Stack.Screen key={name} name={name} options={{ animation }} />
+            ))}
             <Stack.Screen
               name="treino-ativo"
               dangerouslySingular
-              options={{
-                headerShown: true,
-                title: '',
-                gestureEnabled: false,
-                headerBackVisible: false,
-                animationDuration: 120,
-                animation: 'slide_from_bottom',
-                ...webHeader,
-                ...(!isIOS && { headerLeft: MinimizeButton, headerRight: FinishButton }),
-              }}>
-              {isIOS && (
-                <Stack.Toolbar placement="left">
-                  <Stack.Toolbar.Button
-                    icon="chevron.down"
-                    accessibilityLabel="Minimizar treino"
-                    onPress={minimizeWorkout}
-                  />
-                </Stack.Toolbar>
-              )}
-              {isIOS && (
-                <Stack.Toolbar placement="right">
-                  <Stack.Toolbar.Button variant="prominent" onPress={openFinishWorkout}>
-                    Concluir
-                  </Stack.Toolbar.Button>
-                </Stack.Toolbar>
-              )}
-            </Stack.Screen>
+              options={{ animation: 'slide_from_bottom', gestureEnabled: false }}
+            />
             {MODALS.map(({ name, title }) => (
               <Stack.Screen
                 key={name}
@@ -141,34 +120,10 @@ export default function RootLayout() {
   );
 }
 
-type HeaderIconButtonProps = {
-  icon: 'chevron-down' | 'close';
-  label: string;
-  onPress: () => void;
-};
-
-function HeaderIconButton({ icon, label, onPress }: HeaderIconButtonProps) {
-  return (
-    <Button variant="ghost" size="icon" accessibilityLabel={label} onPress={onPress}>
-      <Ionicons name={icon} size={22} className="text-foreground" />
-    </Button>
-  );
-}
-
-function MinimizeButton() {
-  return (
-    <HeaderIconButton icon="chevron-down" label="Minimizar treino" onPress={minimizeWorkout} />
-  );
-}
-
 function CloseButton() {
-  return <HeaderIconButton icon="close" label="Fechar" onPress={closeScreen} />;
-}
-
-function FinishButton() {
   return (
-    <Button variant="ghost" size="sm" onPress={openFinishWorkout}>
-      <Text className="font-semibold text-primary">Concluir</Text>
+    <Button variant="ghost" size="icon" accessibilityLabel="Fechar" onPress={closeScreen}>
+      <Ionicons name="close" size={22} className="text-foreground" />
     </Button>
   );
 }

@@ -1,17 +1,18 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { FlatList, Platform, Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Fragment, useEffect, useState } from 'react';
+import { Platform, Pressable, View } from 'react-native';
 
-import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/old/floating-button';
-import Ionicons from '@/components/common/ionicons';
-import { Message } from '@/components/old/screen-status';
-import { SearchField } from '@/components/old/search-field';
-import { ExerciseListItem } from '@/components/exercise/exercise-list-item';
-import { useKeyboardPadding } from '@/hooks/use-keyboard-height';
-import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
+import { EmptyState } from '@/components/common/empty-state';
+import { SearchField } from '@/components/common/search-field';
+import { SkeletonRows } from '@/components/common/skeleton-rows';
+import { ExerciseImage } from '@/components/exercise/exercise-image';
+import { CloseButton } from '@/components/layout/header';
+import { ScrollScreen } from '@/components/layout/scroll-screen';
+import { Button } from '@/components/ui/button';
+import { Card, Separator } from '@/components/ui/card';
+import { CheckCircle } from '@/components/ui/check-circle';
+import { Text } from '@/components/ui/text';
 import { plural } from '@/lib/format';
-import { centered, PAGE_WIDTH } from '@/lib/layout';
 import { goBackOr } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { addExercises } from '@/store/activeWorkout/actions';
@@ -24,9 +25,6 @@ import {
 import { addDraftExercises } from '@/store/routines/draft';
 
 export default function AddExerciseScreen() {
-  const headerHeight = useStableHeaderHeight();
-  const keyboardPadding = useKeyboardPadding();
-  const { bottom } = useSafeAreaInsets();
   const { destino } = useLocalSearchParams<{ destino?: string }>();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<CatalogExercise[]>([]);
@@ -44,8 +42,6 @@ export default function AddExerciseScreen() {
       current.includes(exercise) ? current.filter((e) => e !== exercise) : [...current, exercise]
     );
 
-  const addLabel = `Adicionar ${plural(selected.length, 'exercício', 'exercícios')}`;
-
   const handleAdd = () => {
     if (destino === 'rotina') {
       addDraftExercises(selected);
@@ -57,47 +53,53 @@ export default function AddExerciseScreen() {
   };
 
   return (
-    <View
-      className="flex-1 bg-background"
-      style={{ paddingTop: headerHeight, paddingBottom: keyboardPadding }}>
-      <View className="px-4 py-3" style={centered(PAGE_WIDTH.form)}>
-        <SearchField
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Procurar exercício"
-          autoFocus={Platform.OS === 'web'}
-        />
-      </View>
-
-      <FlatList
-        data={results}
-        extraData={selected}
-        keyExtractor={(exercise) => exercise.id}
-        renderItem={({ item }) => (
-          <ExerciseRow
-            exercise={item}
-            selected={selected.includes(item)}
-            onToggle={() => toggleSelected(item)}
+    <ScrollScreen
+      title="Adicionar exercício"
+      left={<CloseButton />}
+      className="gap-4 pt-3.5"
+      footer={
+        selected.length > 0 && (
+          <Button
+            label={`Adicionar ${plural(selected.length, 'exercício', 'exercícios')}`}
+            onPress={handleAdd}
           />
-        )}
-        contentContainerStyle={[
-          centered(PAGE_WIDTH.form),
-          { paddingBottom: bottom + (selected.length ? FLOATING_BUTTON_SPACE : 16) },
-        ]}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        automaticallyAdjustKeyboardInsets
-        ListEmptyComponent={
-          <Message
-            className="mt-6"
-            text={error ?? (loaded ? 'Nenhum exercício encontrado.' : 'A carregar exercícios…')}
-            onRetry={error ? loadExercises : undefined}
-          />
-        }
+        )
+      }>
+      <SearchField
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Procurar exercício"
+        autoFocus={Platform.OS === 'web'}
       />
 
-      {selected.length > 0 && <FloatingButton label={addLabel} onPress={handleAdd} />}
-    </View>
+      {results.length > 0 && (
+        <Card>
+          {results.map((exercise, index) => (
+            <Fragment key={exercise.id}>
+              {index > 0 && <Separator inset={72} />}
+              <ExerciseRow
+                exercise={exercise}
+                selected={selected.includes(exercise)}
+                onToggle={() => toggleSelected(exercise)}
+              />
+            </Fragment>
+          ))}
+        </Card>
+      )}
+
+      {!loaded && !error && <SkeletonRows label="A carregar os exercícios" count={9} />}
+
+      {error && (
+        <EmptyState
+          title="Não foi possível carregar os exercícios"
+          action={{ label: 'Tentar novamente', onPress: loadExercises }}
+        />
+      )}
+
+      {loaded && results.length === 0 && (
+        <EmptyState title="Nenhum exercício encontrado" text="Procura pelo nome ou pelo músculo." />
+      )}
+    </ScrollScreen>
   );
 }
 
@@ -115,21 +117,22 @@ type ExerciseRowProps = {
   onToggle: () => void;
 };
 
-function ExerciseRow({ exercise, selected, onToggle }: ExerciseRowProps) {
+function ExerciseRow({ exercise: { name, muscle, imgURL }, selected, onToggle }: ExerciseRowProps) {
   return (
     <Pressable
-      className={cn('px-4 py-2.5', selected ? 'bg-primary/10' : 'hover:bg-muted active:bg-muted')}
+      className="h-16 flex-row items-center gap-3 px-4 active:bg-fill"
       role="checkbox"
       aria-checked={selected}
-      accessibilityLabel={exercise.name}
+      accessibilityLabel={name}
       onPress={onToggle}>
-      <ExerciseListItem imgURL={exercise.imgURL} name={exercise.name} subtitle={exercise.muscle}>
-        <Ionicons
-          name={selected ? 'checkmark-circle' : 'add-circle-outline'}
-          size={24}
-          className="text-primary"
-        />
-      </ExerciseListItem>
+      <ExerciseImage uri={imgURL} className="size-11" />
+      <View className="flex-1">
+        <Text className={cn(selected && 'font-semibold')} numberOfLines={1}>
+          {name}
+        </Text>
+        <Text className="text-base text-muted">{muscle}</Text>
+      </View>
+      <CheckCircle checked={selected} />
     </Pressable>
   );
 }

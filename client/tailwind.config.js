@@ -5,6 +5,7 @@ const variables = (colors) =>
 
 module.exports = {
   darkMode: 'class',
+  future: { hoverOnlyWhenSupported: true },
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
   theme: {

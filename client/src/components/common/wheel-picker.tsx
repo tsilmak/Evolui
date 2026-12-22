@@ -1,8 +1,9 @@
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View, type ViewStyle } from 'react-native';
 import Animated, {
   interpolate,
+  useAnimatedRef,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
@@ -11,19 +12,27 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Text } from '@/components/ui/text';
+import { cn } from '@/lib/utils';
 
-export const ITEM_HEIGHT = 44;
+export const ITEM_HEIGHT = 40;
+
+const WEB_SNAP = Platform.select({ web: { scrollSnapType: 'y mandatory' } }) as ViewStyle;
 
 type WheelPickerProps = {
+  label: string;
   items: string[];
   index: number;
   onChange: (index: number) => void;
 };
 
-export function WheelPicker({ items, index, onChange }: WheelPickerProps) {
+export function WheelPicker({ label, items, index, onChange }: WheelPickerProps) {
   const [initial] = useState(index);
+  const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const y = useSharedValue(initial * ITEM_HEIGHT);
   const selected = useSharedValue(initial);
+
+  const scrollToInitial = () =>
+    scrollRef.current?.scrollTo({ y: initial * ITEM_HEIGHT, animated: false });
 
   const select = (i: number) => {
     Haptics.selectionAsync();
@@ -39,38 +48,46 @@ export function WheelPicker({ items, index, onChange }: WheelPickerProps) {
   });
 
   return (
-    <View className="w-16" style={{ height: ITEM_HEIGHT * 5 }}>
+    <View className="w-16" style={{ height: ITEM_HEIGHT * 5 }} aria-label={label}>
       <Animated.ScrollView
+        ref={scrollRef}
+        style={WEB_SNAP}
+        onContentSizeChange={scrollToInitial}
         onScroll={onScroll}
         scrollEventThrottle={16}
         snapToInterval={ITEM_HEIGHT}
         decelerationRate="fast"
         showsVerticalScrollIndicator={false}
-        contentOffset={{ x: 0, y: initial * ITEM_HEIGHT }}
         contentContainerStyle={{ paddingVertical: ITEM_HEIGHT * 2 }}>
-        {items.map((label, i) => (
-          <WheelItem key={label} label={label} index={i} y={y} />
+        {items.map((item, i) => (
+          <View key={item} className="web:snap-center">
+            <WheelItem label={item} index={i} selected={i === index} y={y} />
+          </View>
         ))}
       </Animated.ScrollView>
     </View>
   );
 }
 
-function WheelItem({ label, index, y }: { label: string; index: number; y: SharedValue<number> }) {
+type WheelItemProps = {
+  label: string;
+  index: number;
+  selected: boolean;
+  y: SharedValue<number>;
+};
+
+function WheelItem({ label, index, selected, y }: WheelItemProps) {
   const style = useAnimatedStyle(() => {
-    const distance = y.get() / ITEM_HEIGHT - index;
+    const distance = Math.abs(y.get() / ITEM_HEIGHT - index);
     return {
-      opacity: interpolate(Math.abs(distance), [0, 1, 2], [1, 0.4, 0.12], 'clamp'),
-      transform: [
-        { perspective: 400 },
-        { rotateX: `${interpolate(distance, [-2, 2], [-50, 50], 'clamp')}deg` },
-      ],
+      opacity: interpolate(distance, [0, 1, 2], [1, 0.42, 0.21], 'clamp'),
+      transform: [{ scale: interpolate(distance, [0, 1, 2], [1, 0.91, 0.77], 'clamp') }],
     };
   });
 
   return (
     <Animated.View style={[{ height: ITEM_HEIGHT, justifyContent: 'center' }, style]}>
-      <Text className="text-center text-2xl font-semibold">{label}</Text>
+      <Text className={cn('text-center text-2xl', selected && 'font-semibold')}>{label}</Text>
     </Animated.View>
   );
 }

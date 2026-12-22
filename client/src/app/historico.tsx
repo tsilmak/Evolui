@@ -3,8 +3,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Ionicons from '@/components/common/ionicons';
 import { ScreenStatus } from '@/components/old/screen-status';
-import { SwipeToDelete } from '@/components/old/swipe-to-delete';
-import { WebDeleteButton } from '@/components/common/web-delete-button';
+import { SwipeToDelete } from '@/components/common/swipe-to-delete';
+import { WebDeleteButton } from '@/components/old/web-delete-button';
 import { Text } from '@/components/ui/text';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';

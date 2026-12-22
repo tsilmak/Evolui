@@ -1,10 +1,11 @@
 import { Fragment } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
+import { AddCard } from '@/components/common/add-card';
 import { EmptyState } from '@/components/common/empty-state';
+import { SkeletonRows } from '@/components/common/skeleton-rows';
 import { ScrollScreen } from '@/components/layout/scroll-screen';
 import { Card, Separator, Skeleton } from '@/components/ui/card';
-import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
 import { Heading, Text } from '@/components/ui/text';
 import { useMiniBarSpace } from '@/components/workout/active/mini-bar';
@@ -35,20 +36,11 @@ export default function WorkoutScreen() {
       }
       bottomSpace={miniBarSpace}
       refreshControl={refreshControl}>
-      <Card>
-        <Pressable
-          className="h-14 flex-row items-center gap-3 px-4 active:bg-fill"
-          accessibilityRole="button"
-          onPress={startEmptyWorkout}>
-          <View className="size-[30px] items-center justify-center rounded-full bg-button">
-            <Icon name="plus" size={17} strokeWidth={2.8} color="white" />
-          </View>
-          <Text className="text-primary">Iniciar treino vazio</Text>
-        </Pressable>
-      </Card>
+      <AddCard label="Iniciar treino vazio" onPress={startEmptyWorkout} />
 
       {status === 'error' && (
         <EmptyState
+          className="pt-[186px]"
           title="Não foi possível carregar as rotinas"
           action={{ label: 'Tentar novamente', onPress: loadRoutines }}
         />
@@ -73,35 +65,25 @@ export default function WorkoutScreen() {
             )}
           </View>
 
-          <Card>
-            {routines.length === 0 && <RoutinesSkeleton />}
-            {routines.map((routine, index) => (
-              <Fragment key={routine.id}>
-                {index > 0 && <Separator inset={76} />}
-                <RoutineRow routine={routine} />
-              </Fragment>
-            ))}
-          </Card>
+          {routines.length === 0 ? (
+            <SkeletonRows
+              label="A carregar as rotinas"
+              end={<Skeleton className="h-9 w-[78px] rounded-full" />}
+            />
+          ) : (
+            <Card>
+              {routines.map((routine, index) => (
+                <Fragment key={routine.id}>
+                  {index > 0 && <Separator inset={76} />}
+                  <RoutineRow routine={routine} />
+                </Fragment>
+              ))}
+            </Card>
+          )}
         </View>
       )}
     </ScrollScreen>
   );
-}
-
-function RoutinesSkeleton() {
-  return ['w-32', 'w-36', 'w-[84px]'].map((width, index) => (
-    <Fragment key={width}>
-      {index > 0 && <Separator inset={76} />}
-      <View className="h-[76px] flex-row items-center gap-3 pl-4 pr-3.5">
-        <Skeleton className="size-12 rounded-xl" />
-        <View className="flex-1 gap-2">
-          <Skeleton className={width} />
-          <Skeleton className="h-3 w-[76px]" />
-        </View>
-        <Skeleton className="h-9 w-[78px] rounded-full" />
-      </View>
-    </Fragment>
-  ));
 }
 
 function startEmptyWorkout() {
