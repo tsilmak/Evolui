@@ -171,7 +171,7 @@ const loadFeed = async () => {
 
 const loadMoreFeed = async () => {
   const { activeFeed, feedHasMore, feedStatus } = getState();
-  if (!feedHasMore || feedStatus !== 'ready' || loadingMore) return;
+  if (!feedHasMore || feedStatus === 'loading' || loadingMore) return;
 
   loadingMore = true;
   try {
