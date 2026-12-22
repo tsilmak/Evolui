@@ -35,6 +35,7 @@ export default function WorkoutSessionScreen() {
   const { exercises } = session;
   const sets = exercises.flatMap((exercise) => exercise.sets);
   const durationSeconds = durationOf(session);
+  const volume = volumeOf(sets);
   const title = post?.title ?? session.name;
   const byline = [post?.author.displayName, formatLongDate(session.finishedAt)]
     .filter(Boolean)
@@ -69,8 +70,12 @@ export default function WorkoutSessionScreen() {
       <View className="flex-row rounded-2xl border border-border bg-card">
         <Stat label="Tempo" value={formatDuration(durationSeconds)} {...BIG_STAT} />
         <StatDivider />
-        <Stat label="Volume" value={formatVolume(volumeOf(sets))} {...BIG_STAT} />
-        <StatDivider />
+        {volume > 0 && (
+          <>
+            <Stat label="Volume" value={formatVolume(volume)} {...BIG_STAT} />
+            <StatDivider />
+          </>
+        )}
         <Stat label="Séries" value={formatNumber(sets.length)} {...BIG_STAT} />
       </View>
 

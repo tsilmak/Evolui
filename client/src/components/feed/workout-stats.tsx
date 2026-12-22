@@ -10,7 +10,7 @@ export function WorkoutStats({ workout, className }: { workout: Totals; classNam
   return (
     <View className={cn('flex-row gap-8', className)}>
       <Stat label="Tempo" value={formatDuration(workout.durationSeconds)} />
-      <Stat label="Volume" value={formatVolume(workout.volume)} />
+      {workout.volume > 0 && <Stat label="Volume" value={formatVolume(workout.volume)} />}
       <Stat label="Séries" value={String(workout.sets)} />
     </View>
   );

@@ -54,7 +54,7 @@ export function WorkoutGrid({ posts, hasMore, onLoadMore }: WorkoutGridProps) {
 
 function TileText({ post, onPhoto }: { post: Post; onPhoto: boolean }) {
   const color = onPhoto ? 'text-white' : 'text-primary-foreground';
-  const volume = post.workout && formatNumber(post.workout.volume);
+  const volume = post.workout?.volume ?? 0;
 
   return (
     <View className="flex-1 justify-between p-3.5">
@@ -63,13 +63,13 @@ function TileText({ post, onPhoto }: { post: Post; onPhoto: boolean }) {
       </Text>
 
       <View className="gap-1">
-        {volume && (
+        {volume > 0 && (
           <View className="flex-row items-baseline gap-1">
             <Text
               className={cn('text-4xl font-black tracking-tight', color)}
               numberOfLines={1}
               adjustsFontSizeToFit>
-              {volume}
+              {formatNumber(volume)}
             </Text>
             <Text className={cn('text-sm font-semibold opacity-70', color)}>kg</Text>
           </View>
