@@ -1,9 +1,7 @@
-import { createContext, useContext, type ComponentProps } from 'react';
+import type { ComponentProps } from 'react';
 import { Platform, Text as RNText, type TextStyle } from 'react-native';
 
 import { cn } from '@/lib/utils';
-
-export const TextClassContext = createContext<string | undefined>(undefined);
 
 type TextProps = ComponentProps<typeof RNText>;
 
@@ -11,11 +9,9 @@ export const tabularNums: TextStyle | undefined =
   Platform.OS === 'web' ? undefined : { fontVariant: ['tabular-nums'] };
 
 export function Text({ className, ...props }: TextProps) {
-  const inherited = useContext(TextClassContext);
-
   return (
     <RNText
-      className={cn('text-lg text-foreground web:font-sans', inherited, className)}
+      className={cn('text-lg text-foreground web:font-sans', className)}
       style={tabularNums}
       {...props}
     />

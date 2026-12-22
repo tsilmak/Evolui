@@ -24,10 +24,10 @@ src/lib/          funções auxiliares
 src/hooks/        hooks partilhados
 ```
 
-Os componentes base em `components/ui/` (botão, texto, cartão) vêm do React Native Reusables.
+Os componentes base (botão, texto, cartão) estão em `components/ui/`.
 
 ## Notas
 
 - Os ecrãs não chamam a API diretamente. Usam as funções das stores, por exemplo `loadFeed` ou `saveRoutine`.
 - O treino a decorrer fica guardado no telemóvel, por isso não se perde se a app fechar.
-- Os ficheiros `.web.tsx` são versões de um componente só para o browser.
+- Cada ecrã é o mesmo no Android, no iOS e no browser. Só algumas peças têm uma versão própria: `.ios.tsx` usa os controlos do iPhone (Expo UI) e `.web.tsx` é só para o browser.

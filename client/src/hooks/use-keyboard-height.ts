@@ -34,12 +34,6 @@ export function useKeyboardHeight() {
   return height;
 }
 
-export function useKeyboardPadding() {
-  const keyboardHeight = useKeyboardHeight();
-
-  return Platform.OS === 'android' ? keyboardHeight : 0;
-}
-
 function heightOf(keyboard?: KeyboardMetrics | null) {
   if (!keyboard) return 0;
   if (Platform.OS === 'ios') return keyboard.height;
