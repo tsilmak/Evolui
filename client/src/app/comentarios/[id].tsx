@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { FlatList, Pressable, TextInput, View } from 'react-native';
+import { useRef, useState, type ComponentRef } from 'react';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Ionicons from '@/components/common/ionicons';
@@ -32,6 +32,8 @@ export default function CommentsScreen() {
   const { data: comments, setData: setComments, error, reload } = useRequest(id, fetchComments);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const justSent = useRef(false);
 
   const canSend = !!comments && text.trim().length > 0 && !sending;
 
@@ -40,6 +42,7 @@ export default function CommentsScreen() {
     setSending(true);
     try {
       const comment = await addComment(id, text.trim());
+      justSent.current = true;
       setComments((current) => [...(current ?? []), comment]);
       setText('');
     } catch (e) {
@@ -47,6 +50,11 @@ export default function CommentsScreen() {
     } finally {
       setSending(false);
     }
+  };
+
+  const showNewComment = () => {
+    if (justSent.current) scrollRef.current?.scrollToEnd();
+    justSent.current = false;
   };
 
   const removeComment = (commentId: string) =>
@@ -57,16 +65,9 @@ export default function CommentsScreen() {
   return (
     <View className="flex-1 bg-background" style={{ paddingBottom: keyboardHeight }}>
       {comments ? (
-        <FlatList
-          data={comments}
-          keyExtractor={(comment) => comment.id}
-          renderItem={({ item }) => (
-            <CommentRow
-              comment={item}
-              canDelete={isPostAuthor || item.author.id === userId}
-              onDelete={() => removeComment(item.id)}
-            />
-          )}
+        <ScrollView
+          ref={scrollRef}
+          onContentSizeChange={showNewComment}
           contentContainerClassName="md:pt-4"
           contentContainerStyle={[
             centered(PAGE_WIDTH.feed),
@@ -74,17 +75,22 @@ export default function CommentsScreen() {
           ]}
           scrollIndicatorInsets={{ top: headerHeight }}
           keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          initialNumToRender={15}
-          maxToRenderPerBatch={10}
-          windowSize={7}
-          ListEmptyComponent={
+          keyboardDismissMode="on-drag">
+          {comments.length === 0 && (
             <Message
               className="flex-1 justify-center"
               text="Ainda não há comentários. Sê o primeiro a comentar."
             />
-          }
-        />
+          )}
+          {comments.map((comment) => (
+            <CommentRow
+              key={comment.id}
+              comment={comment}
+              canDelete={isPostAuthor || comment.author.id === userId}
+              onDelete={() => removeComment(comment.id)}
+            />
+          ))}
+        </ScrollView>
       ) : (
         <ScreenStatus error={error} onRetry={reload} />
       )}
