@@ -63,7 +63,9 @@ const tryRefresh = async () => {
 };
 
 export const restoreSession = async () => {
-  if (!(await refreshSession())) useAuthStore.setState({ status: 'signedOut', user: null });
+  if (await refreshSession()) return;
+  const offline = (await loadRefreshToken().catch(() => null)) !== null;
+  useAuthStore.setState({ status: offline ? 'signedIn' : 'signedOut', user: null });
 };
 
 export const signIn = async (login: string, password: string) =>
