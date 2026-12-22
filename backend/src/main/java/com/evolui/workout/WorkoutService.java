@@ -69,7 +69,7 @@ public class WorkoutService {
 
 		var saved = workouts.saveAndFlush(session);
 		if (request.post() != null) {
-			posts.shareWorkout(userId, saved.getId(), request.post());
+			saved.setPostId(posts.shareWorkout(userId, saved.getId(), request.post()).id());
 		}
 		return WorkoutResponse.from(saved, images);
 	}

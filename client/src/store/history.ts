@@ -1,4 +1,5 @@
 import { authRequest, fetchPage } from '@/store/auth';
+import { ensurePost } from '@/store/posts';
 import { workoutsChanged } from '@/store/sync';
 import type { SetValues } from '@/store/types';
 
@@ -14,6 +15,7 @@ export type SessionExercise = {
 
 export type WorkoutSession = {
   id: string;
+  postId: string | null;
   name: string;
   startedAt: string;
   finishedAt: string;
@@ -33,7 +35,11 @@ export const volumeOf = (sets: SetValues[]) =>
 export const durationOf = ({ startedAt, finishedAt }: WorkoutSession) =>
   (new Date(finishedAt).getTime() - new Date(startedAt).getTime()) / 1000;
 
-export const fetchWorkoutSession = (id: string) => authRequest<WorkoutSession>(`/workouts/${id}`);
+export const fetchWorkoutSession = async (id: string) => {
+  const session = await authRequest<WorkoutSession>(`/workouts/${id}`);
+  if (session.postId) await ensurePost(session.postId);
+  return session;
+};
 
 export const fetchWorkoutHistory = (page: number) =>
   fetchPage<WorkoutSession>('/workouts', page, 20);

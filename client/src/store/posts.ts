@@ -103,8 +103,7 @@ export function usePost(postId: string) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const alreadyLoaded = findPost(getState(), postId) !== undefined;
-    if (!alreadyLoaded) loadPost(postId).catch((e) => setError(errorMessage(e)));
+    ensurePost(postId).catch((e) => setError(errorMessage(e)));
   }, [postId]);
 
   return { post, error };
@@ -227,7 +226,8 @@ const loadWeeks = async () => {
   setState({ weeks });
 };
 
-const loadPost = async (postId: string) => {
+export const ensurePost = async (postId: string) => {
+  if (findPost(getState(), postId)) return;
   const post = await authRequest<Post>(`/posts/${postId}`);
   cachePosts(withMediaUrls([post]));
 };

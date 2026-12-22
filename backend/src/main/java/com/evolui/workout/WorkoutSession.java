@@ -15,6 +15,8 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.Formula;
+
 @Entity
 @Table(name = "workout_sessions")
 public class WorkoutSession {
@@ -36,6 +38,9 @@ public class WorkoutSession {
 
 	@Column(nullable = false)
 	private Instant finishedAt;
+
+	@Formula("(select p.id from posts p where p.workout_id = id)")
+	private UUID postId;
 
 	@OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true)
 	@OrderBy("position")
@@ -70,6 +75,14 @@ public class WorkoutSession {
 
 	public Instant getFinishedAt() {
 		return finishedAt;
+	}
+
+	public UUID getPostId() {
+		return postId;
+	}
+
+	public void setPostId(UUID postId) {
+		this.postId = postId;
 	}
 
 	public List<SessionExercise> getExercises() {

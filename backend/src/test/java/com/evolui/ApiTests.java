@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.UUID;
 
+import jakarta.persistence.EntityManager;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -32,6 +34,9 @@ class ApiTests {
 
 	@Autowired
 	MockMvc mvc;
+
+	@Autowired
+	EntityManager entities;
 
 	@Test
 	void loginWithRightPasswordWorksAndWrongPasswordFails() throws Exception {
@@ -147,6 +152,25 @@ class ApiTests {
 			.andExpect(jsonPath("$.length()").value(1));
 		mvc.perform(get("/posts?feed=ginasio").header("Authorization", "Bearer " + follower))
 			.andExpect(jsonPath("$[?(@.id == '" + postId + "')]").isEmpty());
+	}
+
+	@Test
+	void workoutKnowsItsPostUntilThePostIsDeleted() throws Exception {
+		var token = token(register());
+		var workout = mvc.perform(json(post("/workouts"), token, workoutBody(false, null)))
+			.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+		String workoutId = JsonPath.read(workout, "$.id");
+		String postId = JsonPath.read(workout, "$.postId");
+
+		entities.clear();
+		mvc.perform(get("/workouts/" + workoutId).header("Authorization", "Bearer " + token))
+			.andExpect(jsonPath("$.postId").value(postId));
+
+		mvc.perform(delete("/posts/" + postId).header("Authorization", "Bearer " + token)).andExpect(status().isNoContent());
+		entities.clear();
+		mvc.perform(get("/workouts/" + workoutId).header("Authorization", "Bearer " + token))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.postId").isEmpty());
 	}
 
 	@Test

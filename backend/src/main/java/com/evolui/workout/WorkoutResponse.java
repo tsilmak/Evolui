@@ -7,7 +7,7 @@ import java.util.UUID;
 
 import com.evolui.exercise.ExerciseImages;
 
-public record WorkoutResponse(UUID id, UUID routineId, String name, Instant startedAt, Instant finishedAt,
+public record WorkoutResponse(UUID id, UUID routineId, UUID postId, String name, Instant startedAt, Instant finishedAt,
 	List<ExerciseItem> exercises) {
 
 	public record ExerciseItem(UUID id, String catalogId, String name, String imgURL, int restSeconds, List<SetItem> sets) {
@@ -18,8 +18,8 @@ public record WorkoutResponse(UUID id, UUID routineId, String name, Instant star
 
 	public static WorkoutResponse from(WorkoutSession session, ExerciseImages images) {
 		var exercises = session.getExercises().stream().map(exercise -> toExerciseItem(exercise, images)).toList();
-		return new WorkoutResponse(session.getId(), session.getRoutineId(), session.getName(), session.getStartedAt(),
-			session.getFinishedAt(), exercises);
+		return new WorkoutResponse(session.getId(), session.getRoutineId(), session.getPostId(), session.getName(),
+			session.getStartedAt(), session.getFinishedAt(), exercises);
 	}
 
 	private static ExerciseItem toExerciseItem(SessionExercise exercise, ExerciseImages images) {
