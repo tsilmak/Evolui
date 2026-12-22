@@ -60,8 +60,12 @@ export const startRoutine = (routine: Routine) => {
   if (activeId === routine.id) return openWorkout();
   if (activeId === null) return startNew();
 
-  chooseAction('Treino ativo', 'Já tens um treino a decorrer. O que queres fazer?', [
-    { text: 'Continuar o atual', onPress: openWorkout },
-    { text: 'Começar novo', onPress: startNew, destructive: true },
-  ]);
+  chooseAction(
+    'Treino ativo',
+    'Já tens um treino a decorrer. Se começares outro, as séries feitas não ficam guardadas.',
+    [
+      { text: 'Continuar o atual', onPress: openWorkout },
+      { text: 'Começar novo', onPress: startNew, destructive: true },
+    ]
+  );
 };

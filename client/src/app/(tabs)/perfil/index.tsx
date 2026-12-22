@@ -19,6 +19,7 @@ import { confirmAction, showError } from '@/lib/confirm';
 import { plural } from '@/lib/format';
 import { centered, PAGE_WIDTH } from '@/lib/layout';
 import { openHistory } from '@/lib/navigation';
+import { useActiveWorkoutStore } from '@/store/activeWorkout/store';
 import { signOut, useAuthStore } from '@/store/auth';
 import { useMyProfile, type Post, type Profile } from '@/store/posts';
 import type { UserProfile } from '@/store/users';
@@ -142,7 +143,16 @@ function FollowRequests({ requests, onAnswer }: FollowRequestsProps) {
 }
 
 function confirmSignOut() {
-  confirmAction('Terminar sessão', 'Queres terminar a sessão?', 'Terminar sessão', signOut);
+  const isTraining = useActiveWorkoutStore.getState().startedAt !== null;
+
+  confirmAction(
+    'Terminar sessão',
+    isTraining
+      ? 'Tens um treino a decorrer. As séries feitas não ficam guardadas.'
+      : 'Queres terminar a sessão?',
+    'Terminar sessão',
+    signOut
+  );
 }
 
 type ProfileWorkoutsProps = {

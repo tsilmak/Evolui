@@ -72,11 +72,11 @@ function CollapsedWorkoutContent({ startedAt }: { startedAt: number }) {
     ? `${current.done} de ${current.total} séries`
     : hasDoneSets && 'Todas as séries concluídas';
 
-  const handleStopWorkout = () =>
+  const handleDiscard = () =>
     confirmAction(
-      'Parar treino',
-      'Tens a certeza que desejas parar o treino atual?',
-      'Parar',
+      'Descartar treino',
+      'As séries feitas não ficam guardadas.',
+      'Descartar',
       finishWorkout
     );
 
@@ -120,8 +120,8 @@ function CollapsedWorkoutContent({ startedAt }: { startedAt: number }) {
       <Pressable
         className="size-10 items-center justify-center rounded-full bg-destructive/20 active:bg-destructive/30"
         accessibilityRole="button"
-        accessibilityLabel="Parar treino"
-        onPress={handleStopWorkout}>
+        accessibilityLabel="Descartar treino"
+        onPress={handleDiscard}>
         <Ionicons name="close" size={22} className="text-destructive" />
       </Pressable>
     </View>
