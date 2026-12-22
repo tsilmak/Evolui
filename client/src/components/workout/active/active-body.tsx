@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
+import { useShallow } from 'zustand/react/shallow';
 
 import Ionicons from '@/components/common/ionicons';
 import { ExerciseReorder } from '@/components/exercise/exercise-reorder';
@@ -14,6 +15,7 @@ import { useActiveWorkoutStore } from '@/store/activeWorkout/store';
 
 export function ActiveBody() {
   const exercises = useActiveWorkoutStore((s) => s.exercises);
+  const exerciseIds = useActiveWorkoutStore(useShallow((s) => s.exercises.map((e) => e.id)));
 
   return (
     <View className="flex-1">
@@ -24,9 +26,9 @@ export function ActiveBody() {
             exerciseListRef.current?.scrollToOffset({ offset: index * averageItemLength })
           }
           style={{ flex: 1 }}
-          data={exercises}
-          keyExtractor={(exercise) => exercise.id}
-          renderItem={({ item, index }) => <ExerciseCard exercise={item} index={index} />}
+          data={exerciseIds}
+          keyExtractor={(id) => id}
+          renderItem={({ item, index }) => <ExerciseCard id={item} index={index} />}
           initialNumToRender={2}
           maxToRenderPerBatch={2}
           windowSize={5}
@@ -42,7 +44,7 @@ export function ActiveBody() {
           automaticallyAdjustKeyboardInsets
           ListEmptyComponent={EmptyWorkout}
           ListFooterComponent={
-            exercises.length > 0 ? (
+            exerciseIds.length > 0 ? (
               <View className="mt-8 border-t border-border px-4 pt-6">
                 <AddExerciseButton />
               </View>

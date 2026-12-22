@@ -1,54 +1,50 @@
 import { moveItem, updateById } from '@/lib/list';
-import { emptyWorkout, useActiveWorkoutStore, type WorkoutSet } from '@/store/activeWorkout/store';
+import {
+  emptyWorkout,
+  useActiveWorkoutStore,
+  type WorkoutExercise,
+  type WorkoutSet,
+} from '@/store/activeWorkout/store';
 import { blankSet, exerciseFromCatalog, newId } from '@/store/defaults';
 import { fetchExerciseHistory } from '@/store/exercises';
-import type { CatalogRef, Exercise, Routine, SetValues } from '@/store/types';
+import type { CatalogRef, Routine, SetValues } from '@/store/types';
 
 const { setState } = useActiveWorkoutStore;
 
 export const MAX_WORKOUT_SETS = 50;
 
-export const startWorkout = (routine: Routine) => {
-  const exercises: Exercise[] = [];
-  const exerciseSets: Record<string, WorkoutSet[]> = {};
-
-  for (const { sets, ...exercise } of routine.exercises) {
-    exercises.push(exercise);
-    exerciseSets[exercise.id] = sets.map((set) => ({ ...set, done: false }));
-  }
-
+export const startWorkout = (routine: Routine) =>
   setState({
     ...emptyWorkout,
     routineId: routine.id,
     workoutName: routine.name,
     startedAt: Date.now(),
-    exercises,
-    exerciseSets,
+    exercises: routine.exercises.map((exercise) => ({
+      ...exercise,
+      sets: exercise.sets.map((set) => ({ ...set, done: false })),
+    })),
   });
-};
 
 export const clearWorkout = () => setState(emptyWorkout);
 
 export const toggleSet = (exerciseId: string, setId: string) =>
   setState((state) => {
-    const sets = state.exerciseSets[exerciseId] ?? [];
-    const wasDone = sets.find((s) => s.id === setId)?.done ?? false;
-    const done = !wasDone;
-    const exerciseSets = { ...state.exerciseSets, [exerciseId]: updateById(sets, setId, { done }) };
+    const exercise = state.exercises.find((e) => e.id === exerciseId);
+    const set = exercise?.sets.find((s) => s.id === setId);
+    if (!exercise || !set) return {};
 
-    if (!done) return { exerciseSets };
+    const done = !set.done;
+    const sets = updateById(exercise.sets, setId, { done });
+    const exercises = updateById(state.exercises, exerciseId, { sets });
+    if (!done) return { exercises };
 
-    const allDone = Object.values(exerciseSets)
-      .flat()
-      .every((set) => set.done);
-    if (allDone) return { exerciseSets, lastExerciseId: exerciseId, rest: null };
+    const allDone = exercises.every((e) => e.sets.every((s) => s.done));
+    if (allDone) return { exercises, lastExerciseId: exerciseId, rest: null };
+    if (exercise.restSeconds <= 0) return { exercises, lastExerciseId: exerciseId };
 
-    const restSeconds = state.exercises.find((e) => e.id === exerciseId)?.restSeconds ?? 0;
-    if (restSeconds <= 0) return { exerciseSets, lastExerciseId: exerciseId };
-
-    const duration = restSeconds * 1000;
+    const duration = exercise.restSeconds * 1000;
     const rest = { endsAt: Date.now() + duration, duration };
-    return { exerciseSets, lastExerciseId: exerciseId, rest };
+    return { exercises, lastExerciseId: exerciseId, rest };
   });
 
 export const addSet = (exerciseId: string) =>
@@ -64,44 +60,30 @@ export const removeSet = (exerciseId: string, setId: string) =>
   updateSets(exerciseId, (sets) => sets.filter((s) => s.id !== setId));
 
 export const addExercises = (added: CatalogRef[]) => {
-  const created = added.map(exerciseFromCatalog);
+  const created = added.map((exercise) => ({
+    ...exerciseFromCatalog(exercise),
+    sets: [newWorkoutSet()],
+  }));
 
-  setState(({ exercises, exerciseSets }) => {
-    const nextSets = { ...exerciseSets };
-    for (const exercise of created) {
-      nextSets[exercise.id] = [newWorkoutSet()];
-    }
-
-    return { exercises: [...exercises, ...created], exerciseSets: nextSets };
-  });
-
+  setState(({ exercises }) => ({ exercises: [...exercises, ...created] }));
   created.forEach((exercise) => fillFromLastSession(exercise).catch(console.warn));
 };
 
 export const duplicateExercise = (exerciseId: string) =>
-  setState(({ exercises, exerciseSets }) => {
+  setState(({ exercises }) => {
     const index = exercises.findIndex((e) => e.id === exerciseId);
     if (index === -1) return {};
 
-    const id = newId();
-
-    return {
-      exercises: exercises.toSpliced(index + 1, 0, { ...exercises[index], id }),
-      exerciseSets: {
-        ...exerciseSets,
-        [id]: (exerciseSets[exerciseId] ?? []).map((s) => ({ ...s, id: newId(), done: false })),
-      },
-    };
+    const sets = exercises[index].sets.map((set) => ({ ...set, id: newId(), done: false }));
+    const copy = { ...exercises[index], id: newId(), sets };
+    return { exercises: exercises.toSpliced(index + 1, 0, copy) };
   });
 
 export const moveExercise = (from: number, to: number) =>
   setState(({ exercises }) => ({ exercises: moveItem(exercises, from, to) }));
 
 export const removeExercise = (exerciseId: string) =>
-  setState((state) => {
-    const { [exerciseId]: _sets, ...exerciseSets } = state.exerciseSets;
-    return { exercises: state.exercises.filter((e) => e.id !== exerciseId), exerciseSets };
-  });
+  setState(({ exercises }) => ({ exercises: exercises.filter((e) => e.id !== exerciseId) }));
 
 export const setRestTime = (exerciseId: string, restSeconds: number) =>
   setState(({ exercises }) => ({
@@ -119,7 +101,7 @@ export const adjustRest = (seconds: number) =>
 
 export const skipRest = () => setState({ rest: null });
 
-async function fillFromLastSession({ id, catalogId }: Exercise) {
+async function fillFromLastSession({ id, catalogId }: WorkoutExercise) {
   const [last] = await fetchExerciseHistory(catalogId);
   if (!last) return;
 
@@ -134,7 +116,7 @@ function newWorkoutSet(values?: SetValues): WorkoutSet {
 }
 
 function updateSets(exerciseId: string, update: (sets: WorkoutSet[]) => WorkoutSet[]) {
-  setState(({ exerciseSets }) => ({
-    exerciseSets: { ...exerciseSets, [exerciseId]: update(exerciseSets[exerciseId] ?? []) },
+  setState(({ exercises }) => ({
+    exercises: exercises.map((e) => (e.id === exerciseId ? { ...e, sets: update(e.sets) } : e)),
   }));
 }

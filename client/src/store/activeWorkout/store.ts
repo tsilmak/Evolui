@@ -7,14 +7,15 @@ import type { BaseSet, Exercise } from '@/store/types';
 
 export type WorkoutSet = BaseSet & { done: boolean };
 
+export type WorkoutExercise = Exercise & { sets: WorkoutSet[] };
+
 export type Rest = { endsAt: number; duration: number };
 
 type ActiveWorkout = {
   routineId: string | null;
   workoutName: string | null;
   startedAt: number | null;
-  exercises: Exercise[];
-  exerciseSets: Record<string, WorkoutSet[]>;
+  exercises: WorkoutExercise[];
   lastExerciseId: string | null;
   rest: Rest | null;
 };
@@ -24,7 +25,6 @@ export const emptyWorkout: ActiveWorkout = {
   workoutName: null,
   startedAt: null,
   exercises: [],
-  exerciseSets: {},
   lastExerciseId: null,
   rest: null,
 };
@@ -64,13 +64,13 @@ export const useActiveWorkoutStore = create<ActiveWorkout>()(
   persist(() => emptyWorkout, {
     name: STORAGE_KEY,
     storage: debouncedStorage,
-    version: 3,
+    version: 4,
     migrate: () => emptyWorkout,
   })
 );
 
 export const selectTotals = (s: ActiveWorkout) => {
-  const allSets = Object.values(s.exerciseSets).flat();
+  const allSets = s.exercises.flatMap((exercise) => exercise.sets);
   const doneSets = allSets.filter((set) => set.done);
 
   return {
@@ -85,16 +85,14 @@ export const selectCurrentExercise = (s: ActiveWorkout) => {
   if (lastIndex === -1) lastIndex = 0;
 
   const startingAtLast = [...s.exercises.slice(lastIndex), ...s.exercises.slice(0, lastIndex)];
-  const exercise = startingAtLast.find((e) => s.exerciseSets[e.id]?.some((set) => !set.done));
+  const exercise = startingAtLast.find((e) => e.sets.some((set) => !set.done));
 
   if (!exercise) return null;
-
-  const sets = s.exerciseSets[exercise.id];
 
   return {
     name: exercise.name,
     imgURL: exercise.imgURL,
-    done: sets.filter((set) => set.done).length,
-    total: sets.length,
+    done: exercise.sets.filter((set) => set.done).length,
+    total: exercise.sets.length,
   };
 };

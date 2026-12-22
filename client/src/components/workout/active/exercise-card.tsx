@@ -1,5 +1,4 @@
 import { View } from 'react-native';
-import { useShallow } from 'zustand/react/shallow';
 
 import { ExerciseHeader } from '@/components/exercise/exercise-header';
 import { RestTimePicker } from '@/components/workout/rest-time-picker';
@@ -13,13 +12,13 @@ import {
   setRestTime,
 } from '@/store/activeWorkout/actions';
 import { useActiveWorkoutStore } from '@/store/activeWorkout/store';
-import type { Exercise } from '@/store/types';
 
-export function ExerciseCard({ exercise, index }: { exercise: Exercise; index: number }) {
-  const { id } = exercise;
-  const setIds = useActiveWorkoutStore(
-    useShallow((s) => (s.exerciseSets[id] ?? []).map((set) => set.id))
-  );
+export function ExerciseCard({ id, index }: { id: string; index: number }) {
+  const exercise = useActiveWorkoutStore((s) => s.exercises.find((e) => e.id === id));
+
+  if (!exercise) return null;
+
+  const { restSeconds, sets } = exercise;
 
   return (
     <View className="gap-3">
@@ -31,19 +30,16 @@ export function ExerciseCard({ exercise, index }: { exercise: Exercise; index: n
         onRemove={() => removeExercise(id)}
       />
 
-      <RestTimePicker
-        value={exercise.restSeconds}
-        onChange={(seconds) => setRestTime(id, seconds)}
-      />
+      <RestTimePicker value={restSeconds} onChange={(seconds) => setRestTime(id, seconds)} />
 
       <View>
         <SetsTableHeader />
-        {setIds.map((setId, index) => (
-          <SetRow key={setId} exerciseId={id} setId={setId} number={index + 1} />
+        {sets.map((set, index) => (
+          <SetRow key={set.id} exerciseId={id} set={set} number={index + 1} />
         ))}
       </View>
 
-      <AddSetButton disabled={setIds.length >= MAX_WORKOUT_SETS} onPress={() => addSet(id)} />
+      <AddSetButton disabled={sets.length >= MAX_WORKOUT_SETS} onPress={() => addSet(id)} />
     </View>
   );
 }

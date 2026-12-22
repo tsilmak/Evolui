@@ -11,11 +11,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { useActiveWorkoutStore } from '@/store/activeWorkout/store';
-import type { Exercise } from '@/store/types';
 
 export const SET_KEYBOARD_ID = 'set-keyboard';
 
-export const exerciseListRef: { current: FlatList<Exercise> | null } = { current: null };
+export const exerciseListRef: { current: FlatList<string> | null } = { current: null };
 
 type InputRef = ComponentRef<typeof TextInput>;
 
@@ -43,9 +42,9 @@ export const setFocusedInput = (id: string) => {
 };
 
 export const focusNextSetInput = () => {
-  const { exercises, exerciseSets } = useActiveWorkoutStore.getState();
+  const { exercises } = useActiveWorkoutStore.getState();
   const order = exercises.flatMap((e, exerciseIndex) =>
-    (exerciseSets[e.id] ?? []).flatMap((s) => [
+    e.sets.flatMap((s) => [
       { id: setInputId(s.id, 'kg'), exerciseIndex },
       { id: setInputId(s.id, 'reps'), exerciseIndex },
     ])

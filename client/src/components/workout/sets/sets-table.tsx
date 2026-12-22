@@ -18,7 +18,7 @@ import {
 import { formatSet } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { removeSet, toggleSet, updateSet } from '@/store/activeWorkout/actions';
-import { useActiveWorkoutStore } from '@/store/activeWorkout/store';
+import type { WorkoutSet } from '@/store/activeWorkout/store';
 
 const COLUMNS = {
   set: 'w-10',
@@ -54,30 +54,26 @@ export function SetsTableHeader() {
 
 type SetRowProps = {
   exerciseId: string;
-  setId: string;
+  set: WorkoutSet;
   number: number;
 };
 
-export function SetRow({ exerciseId, setId, number }: SetRowProps) {
-  const set = useActiveWorkoutStore((s) => s.exerciseSets[exerciseId]?.find((x) => x.id === setId));
-
-  if (!set) return null;
-
-  const { done, previous } = set;
+export function SetRow({ exerciseId, set, number }: SetRowProps) {
+  const { id, done, previous } = set;
 
   const handleUsePrevious = () => {
     if (!previous) return;
     Haptics.selectionAsync();
-    updateSet(exerciseId, setId, { kg: previous.kg, reps: previous.reps });
+    updateSet(exerciseId, id, { kg: previous.kg, reps: previous.reps });
   };
 
   const handleToggle = () => {
     if (!done) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    toggleSet(exerciseId, setId);
+    toggleSet(exerciseId, id);
   };
 
   return (
-    <SwipeToDelete enabled={Platform.OS !== 'web'} onDelete={() => removeSet(exerciseId, setId)}>
+    <SwipeToDelete enabled={Platform.OS !== 'web'} onDelete={() => removeSet(exerciseId, id)}>
       <View
         className={cn(
           'h-14 flex-row items-center px-4',
@@ -101,21 +97,21 @@ export function SetRow({ exerciseId, setId, number }: SetRowProps) {
         </Cell>
         <Cell col="kg">
           <SetInput
-            inputId={setInputId(setId, 'kg')}
+            inputId={setInputId(id, 'kg')}
             value={set.kg}
             decimal
             done={done}
             label={`Kg da série ${number}`}
-            onChange={(kg) => updateSet(exerciseId, setId, { kg })}
+            onChange={(kg) => updateSet(exerciseId, id, { kg })}
           />
         </Cell>
         <Cell col="reps">
           <SetInput
-            inputId={setInputId(setId, 'reps')}
+            inputId={setInputId(id, 'reps')}
             value={set.reps}
             done={done}
             label={`Repetições da série ${number}`}
-            onChange={(reps) => updateSet(exerciseId, setId, { reps })}
+            onChange={(reps) => updateSet(exerciseId, id, { reps })}
           />
         </Cell>
         <Cell col="done">
@@ -137,7 +133,7 @@ export function SetRow({ exerciseId, setId, number }: SetRowProps) {
         </Cell>
         <WebDeleteButton
           label={`Remover série ${number}`}
-          onPress={() => removeSet(exerciseId, setId)}
+          onPress={() => removeSet(exerciseId, id)}
         />
       </View>
     </SwipeToDelete>

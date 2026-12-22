@@ -52,8 +52,7 @@ async function uploadOnce(photo: PickedImage) {
 }
 
 function toWorkoutRequest(finishedAt: number) {
-  const { routineId, workoutName, startedAt, exercises, exerciseSets } =
-    useActiveWorkoutStore.getState();
+  const { routineId, workoutName, startedAt, exercises } = useActiveWorkoutStore.getState();
   const isRoutine = useRoutinesStore.getState().routines.some((r) => r.id === routineId);
 
   return {
@@ -62,13 +61,11 @@ function toWorkoutRequest(finishedAt: number) {
     startedAt: new Date(startedAt ?? finishedAt).toISOString(),
     finishedAt: new Date(finishedAt).toISOString(),
     exercises: exercises
-      .map(({ id, catalogId, restSeconds }) => ({
+      .map(({ id, catalogId, restSeconds, sets }) => ({
         routineExerciseId: id,
         exerciseId: catalogId,
         restSeconds,
-        sets: (exerciseSets[id] ?? [])
-          .filter((set) => set.done)
-          .map(({ kg, reps }) => ({ kg, reps })),
+        sets: sets.filter((set) => set.done).map(({ kg, reps }) => ({ kg, reps })),
       }))
       .filter((exercise) => exercise.sets.length > 0),
   };
