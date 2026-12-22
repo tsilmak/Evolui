@@ -67,7 +67,7 @@ export default function EditRoutineScreen() {
           autoFocus={!id}
           maxLength={40}
           returnKeyType="done"
-          className="mx-4 p-0 text-[28px] font-bold text-foreground placeholder:text-muted-foreground/40 web:outline-none"
+          className="mx-4 rounded p-0 text-[28px] font-bold text-foreground placeholder:text-muted-foreground/40 web:outline-offset-4"
         />
 
         {exercises.length > 0 ? (

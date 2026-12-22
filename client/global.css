@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  :where(input, textarea):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+  }
+
   :root {
     --background: 40 9% 94.5%;
     --foreground: 30 6% 10%;
@@ -22,7 +26,7 @@
     --destructive-foreground: 0 0% 100%;
     --border: 40 6% 85%;
     --input: 40 6% 85%;
-    --ring: 223.8136 0% 63.0163%;
+    --ring: 223.8136 0% 50%;
     --chart-1: 211.788 101.9718% 78.6759%;
     --chart-2: 217.4076 91.3672% 59.5787%;
     --chart-3: 221.4336 86.3731% 54.0624%;
@@ -190,7 +194,7 @@
     --destructive-foreground: 0 0% 100%;
     --border: 40 6% 85%;
     --input: 40 6% 85%;
-    --ring: 223.8136 0% 63.0163%;
+    --ring: 223.8136 0% 50%;
     --chart-1: 211.788 101.9718% 78.6759%;
     --chart-2: 217.4076 91.3672% 59.5787%;
     --chart-3: 221.4336 86.3731% 54.0624%;

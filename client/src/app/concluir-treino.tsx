@@ -90,7 +90,7 @@ export default function FinishWorkoutScreen() {
           accessibilityLabel="Título do treino"
           maxLength={100}
           returnKeyType="done"
-          className="p-0 text-[28px] font-bold text-foreground placeholder:text-muted-foreground/40 web:outline-none"
+          className="rounded p-0 text-[28px] font-bold text-foreground placeholder:text-muted-foreground/40 web:outline-offset-4"
         />
       </View>
 
@@ -104,7 +104,7 @@ export default function FinishWorkoutScreen() {
           multiline
           rows={2}
           maxLength={2000}
-          className="p-0 text-[16px] text-foreground placeholder:text-muted-foreground/50 web:outline-none"
+          className="rounded p-0 text-[16px] text-foreground placeholder:text-muted-foreground/50 web:outline-offset-4"
         />
       </View>
 

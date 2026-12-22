@@ -182,7 +182,7 @@ function SetInput({ inputId, value, decimal, done, label, onChange }: SetInputPr
         onSubmitEditing={focusNextSetInput}
         accessibilityLabel={label}
         className={cn(
-          'h-14 p-0 text-center text-[18px] font-medium placeholder:text-muted-foreground/50 web:outline-none',
+          'h-14 rounded-md p-0 text-center text-[18px] font-medium placeholder:text-muted-foreground/50',
           done ? 'text-foreground' : 'text-muted-foreground'
         )}
       />

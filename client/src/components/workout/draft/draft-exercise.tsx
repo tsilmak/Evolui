@@ -19,7 +19,7 @@ import {
 import type { ExerciseInput } from '@/store/types';
 
 const inputClassName =
-  'h-10 w-20 rounded-lg bg-muted p-0 text-center text-[18px] font-medium text-foreground placeholder:text-muted-foreground/50 web:outline-none';
+  'h-10 w-20 rounded-lg bg-muted p-0 text-center text-[18px] font-medium text-foreground placeholder:text-muted-foreground/50';
 
 export function DraftExercise({ exercise, index }: { exercise: ExerciseInput; index: number }) {
   const { id, name, sets } = exercise;

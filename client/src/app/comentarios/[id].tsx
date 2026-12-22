@@ -108,7 +108,7 @@ export default function CommentsScreen() {
             rows={1}
             maxLength={MAX_LENGTH}
             autoFocus={escrever === '1'}
-            className="max-h-32 min-h-11 flex-1 rounded-3xl border border-input bg-background px-4 py-2.5 text-[16px] text-foreground placeholder:text-muted-foreground/50 web:outline-none dark:bg-input/30"
+            className="max-h-32 min-h-11 flex-1 rounded-3xl border border-input bg-background px-4 py-2.5 text-[16px] text-foreground placeholder:text-muted-foreground/50 dark:bg-input/30"
           />
           <Button
             size="icon"

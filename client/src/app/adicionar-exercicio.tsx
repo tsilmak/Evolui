@@ -69,7 +69,7 @@ export default function AddExerciseScreen() {
           autoCorrect={false}
           returnKeyType="search"
           clearButtonMode="while-editing"
-          className="h-11 rounded-xl border border-input bg-background py-1 pl-10 pr-3 text-[16px] text-foreground shadow-sm shadow-black/5 placeholder:text-muted-foreground/50 web:outline-none dark:bg-input/30"
+          className="h-11 rounded-xl border border-input bg-background py-1 pl-10 pr-3 text-[16px] text-foreground shadow-sm shadow-black/5 placeholder:text-muted-foreground/50 dark:bg-input/30"
         />
         <Ionicons
           name="search"

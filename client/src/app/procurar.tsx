@@ -45,7 +45,7 @@ export default function SearchScreen() {
       className="flex-1 bg-background"
       style={{ paddingTop: headerHeight, paddingBottom: keyboardPadding }}>
       <View className="px-4 pb-2 pt-3 md:pt-6" style={centered(PAGE_WIDTH.feed)}>
-        <View className="h-11 flex-row items-center gap-2 rounded-xl bg-muted px-3">
+        <View className="h-11 flex-row items-center gap-2 rounded-xl bg-muted px-3 web:focus-within:ring-2 web:focus-within:ring-ring">
           <Ionicons name="search" size={18} className="text-muted-foreground" />
           <TextInput
             value={text}
