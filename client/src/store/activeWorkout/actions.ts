@@ -1,6 +1,7 @@
 import { moveItem, updateById } from '@/lib/list';
 import { emptyWorkout, useActiveWorkoutStore, type WorkoutSet } from '@/store/activeWorkout/store';
 import { blankSet, exerciseFromCatalog, newId } from '@/store/defaults';
+import { fetchExerciseHistory } from '@/store/exercises';
 import type { CatalogRef, Exercise, Routine, SetValues } from '@/store/types';
 
 const { setState } = useActiveWorkoutStore;
@@ -57,9 +58,10 @@ export const updateSet = (exerciseId: string, setId: string, values: Partial<Set
 export const removeSet = (exerciseId: string, setId: string) =>
   updateSets(exerciseId, (sets) => sets.filter((s) => s.id !== setId));
 
-export const addExercises = (added: CatalogRef[]) =>
+export const addExercises = (added: CatalogRef[]) => {
+  const created = added.map(exerciseFromCatalog);
+
   setState(({ exercises, exerciseSets }) => {
-    const created = added.map(exerciseFromCatalog);
     const nextSets = { ...exerciseSets };
     for (const exercise of created) {
       nextSets[exercise.id] = [newWorkoutSet()];
@@ -67,6 +69,9 @@ export const addExercises = (added: CatalogRef[]) =>
 
     return { exercises: [...exercises, ...created], exerciseSets: nextSets };
   });
+
+  created.forEach((exercise) => fillFromLastSession(exercise).catch(console.warn));
+};
 
 export const duplicateExercise = (exerciseId: string) =>
   setState(({ exercises, exerciseSets }) => {
@@ -108,6 +113,16 @@ export const adjustRest = (seconds: number) =>
   });
 
 export const skipRest = () => setState({ rest: null });
+
+async function fillFromLastSession({ id, catalogId }: Exercise) {
+  const [last] = await fetchExerciseHistory(catalogId);
+  if (!last) return;
+
+  updateSets(id, (sets) => {
+    const untouched = sets.length === 1 && !sets[0].kg && !sets[0].reps && !sets[0].done;
+    return untouched ? last.sets.map((set) => ({ ...newWorkoutSet(set), previous: set })) : sets;
+  });
+}
 
 function newWorkoutSet(values?: SetValues): WorkoutSet {
   return { ...blankSet(), ...values, done: false };
