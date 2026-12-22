@@ -16,21 +16,15 @@ export function SwitchRow({ icon, title, description, value, onChange }: SwitchR
   return (
     <Pressable
       className="flex-row items-center gap-3 rounded-xl border border-border bg-card p-4 active:opacity-70"
-      role="switch"
-      accessibilityLabel={title}
-      aria-checked={value}
+      accessible={false}
+      tabIndex={-1}
       onPress={() => onChange(!value)}>
       <Ionicons name={icon} size={22} className="text-foreground" />
       <View className="flex-1">
         <Text className="font-semibold">{title}</Text>
         <Text className="text-sm text-muted-foreground">{description}</Text>
       </View>
-      <View
-        pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants">
-        <Switch value={value} />
-      </View>
+      <Switch value={value} accessibilityLabel={title} onValueChange={onChange} />
     </Pressable>
   );
 }
