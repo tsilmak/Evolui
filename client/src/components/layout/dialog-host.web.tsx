@@ -7,11 +7,12 @@ import { closeDialog, useDialogStore } from '@/store/dialog';
 
 export function DialogHost() {
   const dialog = useDialogStore((s) => s.dialog);
-  const stacked = (dialog?.choices.length ?? 0) > 1;
+  const choices = dialog?.choices ?? [];
+  const stacked = choices.length > 1;
 
   const cancel = (
     <Button variant="outline" className={cn(stacked && 'w-full')} onPress={closeDialog}>
-      <Text>Cancelar</Text>
+      <Text>{choices.length > 0 ? 'Cancelar' : 'OK'}</Text>
     </Button>
   );
 
@@ -36,7 +37,7 @@ export function DialogHost() {
 
             <View className={stacked ? 'gap-2' : 'flex-row justify-end gap-2'}>
               {!stacked && cancel}
-              {dialog.choices.map(({ text, onPress, destructive }) => (
+              {choices.map(({ text, onPress, destructive }) => (
                 <Button
                   key={text}
                   variant={destructive ? 'destructive' : 'default'}
