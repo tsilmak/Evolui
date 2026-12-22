@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { create } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 
 import { useRequest } from '@/hooks/use-request';
-import { errorMessage, mediaUrl } from '@/lib/api';
+import { mediaUrl } from '@/lib/api';
 import { uploadImage, type PickedImage } from '@/lib/upload';
 import { authRequest, fetchPage, refreshUser, useAuthStore, type User } from '@/store/auth';
 import type { WeekSummary } from '@/store/history';
@@ -100,13 +100,9 @@ export function useFeed() {
 
 export function usePost(postId: string) {
   const post = usePostsStore((s) => findPost(s, postId));
-  const [error, setError] = useState<string | null>(null);
+  const { error, reload } = useRequest(postId, ensurePost);
 
-  useEffect(() => {
-    ensurePost(postId).catch((e) => setError(errorMessage(e)));
-  }, [postId]);
-
-  return { post, error };
+  return { post, error, reload };
 }
 
 export const usePostByWorkout = (workoutId: string) =>

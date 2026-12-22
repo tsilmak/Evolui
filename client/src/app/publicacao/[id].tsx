@@ -14,7 +14,7 @@ export default function PostScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const headerHeight = useStableHeaderHeight();
   const { bottom } = useSafeAreaInsets();
-  const { post, error } = usePost(id);
+  const { post, error, reload } = usePost(id);
   const shown = useRef(false);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export default function PostScreen() {
     else if (shown.current) closeScreen();
   }, [post]);
 
-  if (!post) return <ScreenStatus error={error} />;
+  if (!post) return <ScreenStatus error={error} onRetry={reload} />;
 
   return (
     <ScrollView
