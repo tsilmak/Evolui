@@ -19,7 +19,7 @@ export function NumberInput({ value, decimal, onChangeValue, ...props }: NumberI
   const text = draft !== null && parseNumber(draft) === value ? draft : formatDecimal(value);
 
   const handleChange = (next: string) => {
-    if (!(decimal ? /^\d*[.,]?\d{0,2}$/ : /^\d*$/).test(next)) return;
+    if (!(decimal ? /^\d{0,4}([.,]\d{0,2})?$/ : /^\d*$/).test(next)) return;
     setDraft(next);
     onChangeValue(parseNumber(next));
   };
@@ -29,7 +29,7 @@ export function NumberInput({ value, decimal, onChangeValue, ...props }: NumberI
       value={text}
       onChangeText={handleChange}
       keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
-      maxLength={decimal ? 5 : 3}
+      maxLength={decimal ? 7 : 3}
       selectTextOnFocus
       placeholder="0"
       {...props}
