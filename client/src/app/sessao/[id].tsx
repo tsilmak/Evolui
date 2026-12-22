@@ -1,161 +1,173 @@
+import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Fragment } from 'react';
+import { Pressable, View } from 'react-native';
 
-import Ionicons from '@/components/common/ionicons';
-import { ScreenStatus } from '@/components/old/screen-status';
-import { Stat } from '@/components/old/stat';
+import { EmptyState } from '@/components/common/empty-state';
+import { SkeletonRows } from '@/components/common/skeleton-rows';
+import { Stats } from '@/components/common/stats';
 import { ExerciseImage } from '@/components/exercise/exercise-image';
-import { CommentPrompt } from '@/components/feed/comment-prompt';
-import { ImageCarousel } from '@/components/feed/image-carousel';
-import { Text } from '@/components/ui/text';
+import { BackButton } from '@/components/layout/header';
+import { ScrollScreen } from '@/components/layout/scroll-screen';
+import { Card, Separator, Skeleton } from '@/components/ui/card';
+import { Chevron, Icon } from '@/components/ui/icon';
+import { Heading, Text } from '@/components/ui/text';
 import { useRequest } from '@/hooks/use-request';
-import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
 import {
   formatDecimal,
   formatDuration,
   formatLongDate,
-  formatNumber,
+  formatSets,
   formatVolume,
-  plural,
 } from '@/lib/format';
-import { centered, PAGE_WIDTH } from '@/lib/layout';
-import { openExercise } from '@/lib/navigation';
-import { cn } from '@/lib/utils';
-import { durationOf, fetchWorkoutSession, volumeOf, type SessionExercise } from '@/store/history';
-import { useLoadedPost } from '@/store/posts';
-
-const BIG_STAT = {
-  className: 'flex-1 items-center gap-1 py-4',
-  valueClassName: 'text-2xl font-bold',
-};
+import { openComments, openExercise } from '@/lib/navigation';
+import {
+  durationOf,
+  fetchWorkoutSession,
+  volumeOf,
+  type SessionExercise,
+  type WorkoutSession,
+} from '@/store/history';
+import { useLoadedPost, type Post } from '@/store/posts';
 
 export default function WorkoutSessionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const headerHeight = useStableHeaderHeight();
-  const { bottom } = useSafeAreaInsets();
   const { data: session, error, reload } = useRequest(id, fetchWorkoutSession);
   const post = useLoadedPost(session?.postId);
-
-  if (!session) return <ScreenStatus error={error} onRetry={reload} />;
-
-  const { exercises } = session;
-  const sets = exercises.flatMap((exercise) => exercise.sets);
-  const durationSeconds = durationOf(session);
-  const volume = volumeOf(sets);
-  const title = post?.title ?? session.name;
-  const byline = [post?.author.displayName, formatLongDate(session.finishedAt)]
-    .filter(Boolean)
-    .join(' · ');
+  const photo = post?.images[0];
 
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerClassName="gap-6 px-4"
-      contentContainerStyle={[
-        centered(PAGE_WIDTH.form),
-        { paddingTop: headerHeight + 16, paddingBottom: bottom + 32 },
-      ]}
-      scrollIndicatorInsets={{ top: headerHeight }}>
-      {post && post.images.length > 0 && (
-        <View className="overflow-hidden rounded-2xl bg-muted">
-          <ImageCarousel images={post.images} className="aspect-[4/3]" />
-        </View>
+    <ScrollScreen
+      title={session?.name ?? ''}
+      titleOnScroll
+      left={<BackButton />}
+      cover={photo && <Cover photo={photo} />}
+      className="gap-5 pt-[18px]">
+      {session && <SessionDetails session={session} post={post} />}
+      {!session && !error && <SessionSkeleton />}
+      {!session && error && (
+        <EmptyState
+          className="pt-56"
+          title="Não foi possível carregar o treino"
+          action={{ label: 'Tentar novamente', onPress: reload }}
+        />
       )}
+    </ScrollScreen>
+  );
+}
 
-      <View className="gap-2">
-        <Text className="text-muted-foreground text-sm">{byline}</Text>
-        <Text className="text-3xl font-bold">{title}</Text>
-        {title !== session.name && (
-          <View className="flex-row items-center gap-1.5 self-start rounded-full bg-muted px-3 py-1">
-            <Ionicons name="barbell-outline" size={14} className="text-muted-foreground" />
-            <Text className="text-muted-foreground text-sm font-medium">{session.name}</Text>
-          </View>
-        )}
+function Cover({ photo }: { photo: Post['images'][number] }) {
+  return (
+    <Image
+      source={photo.uri}
+      className="aspect-[1.06] max-h-[480px] w-full bg-track"
+      contentFit="cover"
+      contentPosition={{ top: '30%', left: '50%' }}
+      transition={150}
+      accessibilityLabel={photo.alt}
+    />
+  );
+}
+
+type SessionDetailsProps = { session: WorkoutSession; post: Post | undefined };
+
+function SessionDetails({ session, post }: SessionDetailsProps) {
+  const { name, finishedAt, exercises } = session;
+  const sets = exercises.flatMap((exercise) => exercise.sets);
+  const volume = volumeOf(sets);
+
+  return (
+    <>
+      <View className="gap-0.5">
+        <Heading className="text-4xl" aria-level={1}>
+          {name}
+        </Heading>
+        <View className="flex-row items-center gap-1.5">
+          <Text className="text-muted">{formatLongDate(finishedAt)}</Text>
+          {session.postId === null && (
+            <View accessible accessibilityRole="image" accessibilityLabel="Só eu">
+              <Icon name="lock" size={16} color="muted" />
+            </View>
+          )}
+        </View>
       </View>
 
-      <View className="border-border flex-row rounded-2xl border bg-card">
-        <Stat label="Tempo" value={formatDuration(durationSeconds)} {...BIG_STAT} />
-        <StatDivider />
-        {volume > 0 && (
-          <>
-            <Stat label="Volume" value={formatVolume(volume)} {...BIG_STAT} />
-            <StatDivider />
-          </>
-        )}
-        <Stat label="Séries" value={formatNumber(sets.length)} {...BIG_STAT} />
-      </View>
+      <Card className="pb-[15px] pt-3.5">
+        <Stats
+          items={[
+            { label: 'Tempo', value: formatDuration(durationOf(session)) },
+            ...(volume > 0 ? [{ label: 'Volume', value: formatVolume(volume) }] : []),
+            { label: 'Séries', value: sets.length },
+          ]}
+        />
+      </Card>
 
-      <View className="gap-3">
-        <Text className="text-xl font-semibold">
-          {plural(exercises.length, 'exercício', 'exercícios')}
-        </Text>
-        {exercises.map((exercise) => (
-          <ExerciseCard key={exercise.id} exercise={exercise} />
-        ))}
+      <View className="gap-2.5">
+        <Heading>Exercícios</Heading>
+        <Card>
+          {exercises.map((exercise, index) => (
+            <Fragment key={exercise.id}>
+              {index > 0 && <Separator inset={76} />}
+              <ExerciseRow exercise={exercise} />
+            </Fragment>
+          ))}
+        </Card>
       </View>
 
       {post && (
-        <View className="gap-3">
-          <Text className="text-xl font-semibold">Comentários</Text>
-          <CommentPrompt postId={post.id} count={post.commentCount} />
-        </View>
+        <Card>
+          <Pressable
+            className="h-14 flex-row items-center gap-3 pl-4 pr-3.5 active:bg-fill"
+            accessibilityRole="link"
+            accessibilityLabel={`Comentários: ${post.commentCount}`}
+            onPress={() => openComments(post.id)}>
+            <Icon name="comment" />
+            <Text className="flex-1">Comentários</Text>
+            <Text className="text-muted">{post.commentCount}</Text>
+            <Chevron />
+          </Pressable>
+        </Card>
       )}
-    </ScrollView>
+    </>
   );
 }
 
-function StatDivider() {
-  return <View className="bg-border my-4 w-px" />;
-}
+function ExerciseRow({
+  exercise: { catalogId, name, imgURL, sets },
+}: {
+  exercise: SessionExercise;
+}) {
+  const heaviest = Math.max(...sets.map((set) => set.kg));
 
-function SetsHeader() {
-  const label = 'text-sm font-semibold uppercase tracking-wider text-muted-foreground';
   return (
-    <View className="flex-row bg-muted px-4 py-2">
-      <Text className={cn('w-16', label)}>Série</Text>
-      <Text className={cn('flex-1', label)}>Kg</Text>
-      <Text className={cn('flex-1', label)}>Reps</Text>
-    </View>
+    <Pressable
+      className="h-[68px] flex-row items-center gap-3 pl-4 pr-3.5 active:bg-fill"
+      accessibilityRole="link"
+      onPress={() => openExercise(catalogId)}>
+      <ExerciseImage uri={imgURL} />
+      <View className="flex-1">
+        <Text className="font-semibold" numberOfLines={1}>
+          {name}
+        </Text>
+        <Text className="text-base text-muted" numberOfLines={1}>
+          {formatSets(sets)}
+        </Text>
+      </View>
+      {heaviest > 0 && <Text className="text-muted">{formatDecimal(heaviest)} kg</Text>}
+      <Chevron />
+    </Pressable>
   );
 }
 
-function ExerciseCard({ exercise }: { exercise: SessionExercise }) {
-  const { sets } = exercise;
-  const volume = volumeOf(sets);
-
+function SessionSkeleton() {
   return (
-    <View className="border-border overflow-hidden rounded-2xl border bg-card">
-      <Pressable
-        className="flex-row items-center gap-3 p-4 active:opacity-60 web:hover:bg-muted"
-        accessibilityRole="button"
-        accessibilityLabel={`Ver ${exercise.name}`}
-        onPress={() => openExercise(exercise.catalogId)}>
-        <ExerciseImage uri={exercise.imgURL} />
-        <View className="flex-1">
-          <Text className="text-lg font-semibold" numberOfLines={1}>
-            {exercise.name}
-          </Text>
-          <Text className="text-muted-foreground text-sm">
-            {plural(sets.length, 'série', 'séries')}
-            {volume > 0 && ` · ${formatVolume(volume)}`}
-          </Text>
-        </View>
-        <Ionicons name="chevron-forward" size={18} className="text-muted-foreground" />
-      </Pressable>
-
-      <SetsHeader />
-      {sets.map((set, index) => (
-        <View
-          key={set.id}
-          className={cn('flex-row items-center px-4 py-3', index > 0 && 'border-border border-t')}>
-          <Text className="text-muted-foreground w-16 font-semibold">{index + 1}</Text>
-          <Text className="flex-1 text-base font-medium">
-            {set.kg ? formatDecimal(set.kg) : '—'}
-          </Text>
-          <Text className="flex-1 text-base font-medium">{set.reps}</Text>
-        </View>
-      ))}
-    </View>
+    <>
+      <View className="gap-3">
+        <Skeleton className="h-8 w-52" />
+        <Skeleton className="w-40" />
+      </View>
+      <Card className="h-[70px]" />
+      <SkeletonRows label="A carregar o treino" count={6} />
+    </>
   );
 }

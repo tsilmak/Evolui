@@ -30,18 +30,18 @@ const SCREENS = [
   { name: 'editar-perfil', animation: 'slide_from_bottom' },
   { name: 'editar-rotina', animation: 'slide_from_bottom' },
   { name: 'exercicio/[id]', animation: 'default' },
+  { name: 'historico', animation: 'default' },
   { name: 'mudar-password', animation: 'slide_from_bottom' },
   { name: 'reordenar', animation: 'slide_from_bottom' },
+  { name: 'sessao/[id]', animation: 'default' },
 ] as const;
 
 const MODALS = [
   { name: 'publicacao/[id]', title: 'Publicação' },
   { name: 'comentarios/[id]', title: 'Comentários' },
   { name: 'utilizador/[id]', title: '' },
-  { name: 'historico', title: 'Histórico de treinos' },
   { name: 'procurar', title: 'Procurar' },
   { name: 'ligacoes/[id]', title: '' },
-  { name: 'sessao/[id]', title: 'Treino' },
 ];
 
 const LightTheme = {

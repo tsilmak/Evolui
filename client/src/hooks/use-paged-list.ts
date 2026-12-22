@@ -50,6 +50,7 @@ export function usePagedList<T extends { id: string }>(
 
   return {
     items: list?.items,
+    hasMore: list?.hasMore ?? false,
     error,
     reload,
     refreshControl,
