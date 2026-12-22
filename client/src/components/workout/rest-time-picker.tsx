@@ -5,12 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ITEM_HEIGHT, WheelPicker } from '@/components/common/wheel-picker';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { setRestTime } from '@/store/activeWorkout/actions';
 
 const MINUTES = Array.from({ length: 11 }, (_, i) => String(i));
 const SECONDS = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
 
-export function RestTimePicker({ exerciseId, value }: { exerciseId: string; value: number }) {
+type RestTimePickerProps = { value: number; onChange: (seconds: number) => void };
+
+export function RestTimePicker({ value, onChange }: RestTimePickerProps) {
   const [open, setOpen] = useState(false);
   const [total, setTotal] = useState(value);
   const { bottom } = useSafeAreaInsets();
@@ -21,12 +22,12 @@ export function RestTimePicker({ exerciseId, value }: { exerciseId: string; valu
   };
 
   const close = () => {
-    setRestTime(exerciseId, total);
+    onChange(total);
     setOpen(false);
   };
 
   return (
-    <>
+    <View className="items-start px-4">
       <Button variant="ghost" size="sm" className="-ml-3" onPress={show}>
         <Text className="text-[15px] text-primary">Tempo de descanso: {formatRestTime(value)}</Text>
       </Button>
@@ -77,7 +78,7 @@ export function RestTimePicker({ exerciseId, value }: { exerciseId: string; valu
           </View>
         </View>
       </Modal>
-    </>
+    </View>
   );
 }
 

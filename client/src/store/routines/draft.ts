@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { moveItem } from '@/lib/list';
+import { moveItem, updateById } from '@/lib/list';
 import { blankSet, exerciseFromCatalog } from '@/store/defaults';
 import { saveRoutine } from '@/store/routines/store';
 import type { BaseSet, CatalogRef, ExerciseInput, Routine } from '@/store/types';
@@ -36,6 +36,11 @@ export const removeDraftExercise = (exerciseId: string) =>
 
 export const moveDraftExercise = (from: number, to: number) =>
   setState(({ exercises }) => ({ exercises: moveItem(exercises, from, to) }));
+
+export const setDraftRestTime = (exerciseId: string, restSeconds: number) =>
+  setState(({ exercises }) => ({
+    exercises: updateById(exercises, exerciseId, { restSeconds }),
+  }));
 
 export const addDraftSet = (exerciseId: string) =>
   updateSets(exerciseId, (sets) => {

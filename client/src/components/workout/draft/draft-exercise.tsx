@@ -4,6 +4,7 @@ import { NumberInput } from '@/components/common/number-input';
 import { SwipeToDelete } from '@/components/common/swipe-to-delete';
 import { ExerciseHeader } from '@/components/exercise/exercise-header';
 import { Text } from '@/components/ui/text';
+import { RestTimePicker } from '@/components/workout/rest-time-picker';
 import { AddSetButton } from '@/components/workout/sets/add-set-button';
 import { RemoveSetButton, RemoveSetSpacer } from '@/components/workout/sets/remove-set-button';
 import { useCatalogExercise } from '@/store/exercises';
@@ -12,6 +13,7 @@ import {
   MAX_SETS,
   removeDraftExercise,
   removeDraftSet,
+  setDraftRestTime,
   updateDraftSet,
 } from '@/store/routines/draft';
 import type { ExerciseInput } from '@/store/types';
@@ -30,6 +32,11 @@ export function DraftExercise({ exercise, index }: { exercise: ExerciseInput; in
         index={index}
         subtitle={muscle}
         onRemove={() => removeDraftExercise(id)}
+      />
+
+      <RestTimePicker
+        value={exercise.restSeconds}
+        onChange={(seconds) => setDraftRestTime(id, seconds)}
       />
 
       <View>
