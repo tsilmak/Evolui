@@ -1,15 +1,16 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, type ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
 
-import { Message, ScreenStatus } from '@/components/old/screen-status';
-import { ExerciseDemo } from '@/components/exercise/exercise-demo';
-import { ExerciseHistory } from '@/components/exercise/exercise-history';
-import { Text } from '@/components/ui/text';
+import { EmptyState } from '@/components/common/empty-state';
+import { ExerciseGuide } from '@/components/exercise/exercise-guide';
+import { ExerciseImage } from '@/components/exercise/exercise-image';
+import { ExerciseProgress, ProgressSkeleton } from '@/components/exercise/exercise-progress';
+import { BackButton } from '@/components/layout/header';
+import { ScrollScreen } from '@/components/layout/scroll-screen';
+import { SegmentedControl } from '@/components/ui/segmented-control';
+import { Heading, Text } from '@/components/ui/text';
 import { useRequest } from '@/hooks/use-request';
-import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
-import { centered, PAGE_WIDTH } from '@/lib/layout';
 import {
   ensureExercises,
   fetchExerciseHistory,
@@ -18,72 +19,62 @@ import {
   useExercisesStore,
 } from '@/store/exercises';
 
+const TABS = [
+  { value: 'progress', label: 'Progresso' },
+  { value: 'guide', label: 'Como fazer' },
+] as const;
+
+type Tab = (typeof TABS)[number]['value'];
+
 export default function ExerciseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const headerHeight = useStableHeaderHeight();
-  const { bottom } = useSafeAreaInsets();
-
+  const [tab, setTab] = useState<Tab>('progress');
   const exercise = useCatalogExercise(id);
-  const { loaded, error: loadError } = useExercisesStore();
+  const { loaded, error: catalogError } = useExercisesStore();
   const { data: sessions, error, reload } = useRequest(id, fetchExerciseHistory);
 
   useEffect(ensureExercises, []);
 
-  if (!exercise && loaded) return <ScreenStatus error="Exercício não encontrado." />;
-  if (!exercise) return <ScreenStatus error={loadError} onRetry={loadExercises} />;
+  if (!exercise) {
+    return (
+      <ScrollScreen title="Exercício" left={<BackButton />}>
+        {loaded && <EmptyState title="Exercício não encontrado" />}
+        {catalogError && (
+          <EmptyState
+            title="Não foi possível carregar o exercício"
+            action={{ label: 'Tentar novamente', onPress: loadExercises }}
+          />
+        )}
+        {!loaded && !catalogError && <ProgressSkeleton />}
+      </ScrollScreen>
+    );
+  }
 
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerClassName="gap-8 px-4"
-      contentContainerStyle={[
-        centered(PAGE_WIDTH.form),
-        { paddingTop: headerHeight + 8, paddingBottom: bottom + 24 },
-      ]}
-      scrollIndicatorInsets={{ top: headerHeight }}>
-      <Stack.Screen options={{ title: exercise.name }} />
-
-      <View className="gap-4">
-        <ExerciseDemo frames={exercise.frames} name={exercise.name} />
-        <View className="flex-row gap-2">
-          <Chip>{exercise.muscle}</Chip>
-          <Chip>{exercise.equipment}</Chip>
+    <ScrollScreen
+      title={exercise.name}
+      titleOnScroll
+      left={<BackButton />}
+      className="gap-[18px] pt-3">
+      <View className="flex-row items-center gap-3">
+        <View className="flex-1">
+          <Heading className="text-4xl" aria-level={1}>
+            {exercise.name}
+          </Heading>
+          <Text className="text-muted">
+            {exercise.muscle} · {exercise.equipment}
+          </Text>
         </View>
+        <ExerciseImage uri={exercise.imgURL} className="size-[72px] rounded-[18px]" />
       </View>
 
-      <Section title="Como fazer">
-        {exercise.steps.map((step, index) => (
-          <View key={step} className="flex-row gap-3">
-            <View className="size-7 items-center justify-center rounded-full bg-primary">
-              <Text className="text-primary-foreground text-sm font-semibold">{index + 1}</Text>
-            </View>
-            <Text className="flex-1">{step}</Text>
-          </View>
-        ))}
-      </Section>
+      <SegmentedControl options={TABS} value={tab} onChange={setTab} />
 
-      <Section title="Histórico">
-        {sessions && <ExerciseHistory sessions={sessions} />}
-        {!sessions && error && <Message text={error} onRetry={reload} />}
-        {!sessions && !error && <ActivityIndicator className="self-start" />}
-      </Section>
-    </ScrollView>
-  );
-}
-
-function Chip({ children }: { children: string }) {
-  return (
-    <View className="rounded-full bg-muted px-3 py-1">
-      <Text className="text-sm font-medium">{children}</Text>
-    </View>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <View className="gap-4">
-      <Text className="text-xl font-semibold">{title}</Text>
-      {children}
-    </View>
+      {tab === 'progress' ? (
+        <ExerciseProgress sessions={sessions} error={error} onRetry={reload} />
+      ) : (
+        <ExerciseGuide exercise={exercise} />
+      )}
+    </ScrollScreen>
   );
 }

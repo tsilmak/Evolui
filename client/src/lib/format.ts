@@ -8,6 +8,18 @@ export const formatSet = ({ kg, reps }: SetValues, unit = ' kg') =>
 export const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
 
+export const formatSets = (sets: SetValues[]) => {
+  const [first] = sets;
+  if (sets.some((set) => set.kg !== first.kg)) {
+    return sets.map(({ kg, reps }) => `${formatDecimal(kg)} × ${reps}`).join(' · ');
+  }
+  if (sets.some((set) => set.reps !== first.reps)) {
+    return `${sets.map((set) => set.reps).join(' · ')} reps`;
+  }
+  const count = plural(sets.length, 'série', 'séries');
+  return first.reps ? `${count} de ${first.reps}` : count;
+};
+
 export const formatNumber = (value: number) =>
   String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
@@ -47,6 +59,20 @@ export const formatDayMonth = (iso: string) => {
 export const formatShortDate = (iso: string) => {
   const year = new Date(iso).getFullYear();
   return year === new Date().getFullYear() ? formatDayMonth(iso) : `${formatDayMonth(iso)} ${year}`;
+};
+
+export const formatShortMonth = (iso: string) => {
+  const month = MONTHS[new Date(iso).getMonth()];
+  return month.charAt(0).toUpperCase() + month.slice(1);
+};
+
+export const formatMonth = (iso: string) => {
+  const date = new Date(iso);
+  const isThisYear = date.getFullYear() === new Date().getFullYear();
+  return date.toLocaleDateString('pt-PT', {
+    month: 'long',
+    year: isThisYear ? undefined : 'numeric',
+  });
 };
 
 export const formatLongDate = (iso: string) => {

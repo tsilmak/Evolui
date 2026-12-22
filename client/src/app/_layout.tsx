@@ -26,11 +26,11 @@ const SCREENS = [
   { name: 'adicionar-exercicio', animation: 'slide_from_bottom' },
   { name: 'concluir-treino', animation: 'slide_from_bottom' },
   { name: 'editar-rotina', animation: 'slide_from_bottom' },
+  { name: 'exercicio/[id]', animation: 'default' },
   { name: 'reordenar', animation: 'slide_from_bottom' },
 ] as const;
 
 const MODALS = [
-  { name: 'exercicio/[id]', title: '' },
   { name: 'publicacao/[id]', title: 'Publicação' },
   { name: 'comentarios/[id]', title: 'Comentários' },
   { name: 'utilizador/[id]', title: '' },

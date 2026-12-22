@@ -15,6 +15,7 @@ const FOOTER_SPACE = 70;
 type ScrollScreenProps = {
   title: string;
   largeTitle?: 'beside' | 'below';
+  titleOnScroll?: boolean;
   left?: ReactNode;
   right?: ReactNode;
   footer?: ReactNode;
@@ -27,6 +28,7 @@ type ScrollScreenProps = {
 export function ScrollScreen({
   title,
   largeTitle,
+  titleOnScroll = largeTitle !== undefined,
   left,
   right,
   footer,
@@ -75,7 +77,7 @@ export function ScrollScreen({
         left={left}
         right={right}
         scrollY={scrollY}
-        titleOnScroll={largeTitle !== undefined}
+        titleOnScroll={titleOnScroll}
       />
 
       {footer && (

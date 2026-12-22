@@ -16,7 +16,7 @@ export function EmptyState({ title, text, action, className }: EmptyStateProps) 
     <View className={cn('items-center px-5 pb-6 pt-[166px]', className)}>
       <Heading className="max-w-[330px] text-center web:text-balance">{title}</Heading>
       {text && (
-        <Text className="mt-1.5 max-w-[330px] text-center text-[16px] text-muted web:text-balance">
+        <Text className="mt-1.5 max-w-[330px] text-center text-md text-muted web:text-balance">
           {text}
         </Text>
       )}

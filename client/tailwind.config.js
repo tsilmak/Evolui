@@ -17,6 +17,7 @@ module.exports = {
         xs: ['12px', { lineHeight: '16px' }],
         sm: ['13px', { lineHeight: '17px', letterSpacing: '-0.05px' }],
         base: ['15px', { lineHeight: '19px', letterSpacing: '-0.18px' }],
+        md: ['16px', { lineHeight: '22px', letterSpacing: '-0.19px' }],
         lg: ['17px', { lineHeight: '22px', letterSpacing: '-0.2px' }],
         xl: ['20px', { lineHeight: '26px', letterSpacing: '-0.36px' }],
         '2xl': ['22px', { lineHeight: '28px', letterSpacing: '-0.4px' }],
