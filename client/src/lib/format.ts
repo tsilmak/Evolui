@@ -2,8 +2,8 @@ import type { SetValues } from '@/store/types';
 
 export const formatDecimal = (value: number) => String(value).replace('.', ',');
 
-export const formatSet = ({ kg, reps }: SetValues) =>
-  kg ? `${formatDecimal(kg)} kg × ${reps}` : `${reps} reps`;
+export const formatSet = ({ kg, reps }: SetValues, unit = ' kg') =>
+  kg ? `${formatDecimal(kg)}${unit} × ${reps}` : `${reps} reps`;
 
 export const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;

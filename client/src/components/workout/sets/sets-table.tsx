@@ -21,7 +21,7 @@ import { removeSet, toggleSet, updateSet } from '@/store/activeWorkout/actions';
 import { useActiveWorkoutStore } from '@/store/activeWorkout/store';
 
 const COLUMNS = {
-  set: 'w-12',
+  set: 'w-10',
   previous: 'flex-1',
   kg: 'w-16',
   reps: 'w-16',
@@ -88,14 +88,14 @@ export function SetRow({ exerciseId, setId, number }: SetRowProps) {
         </Cell>
         <Cell col="previous">
           <Pressable
-            className="active:opacity-50"
+            className="max-w-full active:opacity-50"
             hitSlop={8}
             disabled={!previous}
             accessibilityRole="button"
             accessibilityLabel="Usar valores anteriores"
             onPress={handleUsePrevious}>
-            <Text className="text-lg text-muted-foreground" numberOfLines={1}>
-              {previous ? formatSet(previous) : '-'}
+            <Text className="text-muted-foreground" numberOfLines={1}>
+              {previous ? formatSet(previous, '') : '-'}
             </Text>
           </Pressable>
         </Cell>
