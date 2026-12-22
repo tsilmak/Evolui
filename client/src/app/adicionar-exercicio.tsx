@@ -130,7 +130,7 @@ function ExerciseRow({ exercise, selected, onToggle }: ExerciseRowProps) {
     <Pressable
       className={cn('px-4 py-2.5', selected ? 'bg-primary/10' : 'hover:bg-muted active:bg-muted')}
       role="checkbox"
-      accessibilityState={{ checked: selected }}
+      aria-checked={selected}
       accessibilityLabel={exercise.name}
       onPress={onToggle}>
       <ExerciseListItem imgURL={exercise.imgURL} name={exercise.name} subtitle={exercise.muscle}>

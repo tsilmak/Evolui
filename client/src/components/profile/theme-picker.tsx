@@ -27,7 +27,7 @@ export function ThemePicker() {
             <Pressable
               key={value}
               accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
+              aria-checked={selected}
               className={cn(
                 'flex-1 flex-row items-center justify-center gap-1.5 rounded-lg py-2',
                 selected ? 'bg-background shadow-sm shadow-black/10' : 'shadow-none'

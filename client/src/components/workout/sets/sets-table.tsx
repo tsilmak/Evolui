@@ -126,7 +126,7 @@ export function SetRow({ exerciseId, setId, number }: SetRowProps) {
             hitSlop={8}
             role="checkbox"
             accessibilityLabel={`Série ${number} concluída`}
-            accessibilityState={{ checked: done }}
+            aria-checked={done}
             onPress={handleToggle}>
             <Ionicons
               name="checkmark"
