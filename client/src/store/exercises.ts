@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import { errorMessage } from '@/lib/api';
 import { authRequest } from '@/store/auth';
 import type { SetValues } from '@/store/types';
 
@@ -15,18 +16,27 @@ export type CatalogExercise = {
 
 export type ExerciseSession = { workoutId: string; date: string; sets: SetValues[] };
 
-export const useExercisesStore = create<{ exercises: CatalogExercise[]; loaded: boolean }>(() => ({
+type ExercisesState = { exercises: CatalogExercise[]; loaded: boolean; error: string | null };
+
+export const useExercisesStore = create<ExercisesState>(() => ({
   exercises: [],
   loaded: false,
+  error: null,
 }));
 
+const { setState, getState } = useExercisesStore;
+
 export const loadExercises = async () => {
-  const exercises = await authRequest<CatalogExercise[]>('/exercises');
-  useExercisesStore.setState({ exercises, loaded: true });
+  setState({ error: null });
+  try {
+    setState({ exercises: await authRequest<CatalogExercise[]>('/exercises'), loaded: true });
+  } catch (error) {
+    setState({ error: errorMessage(error) });
+  }
 };
 
 export const ensureExercises = () => {
-  if (!useExercisesStore.getState().loaded) loadExercises().catch(console.warn);
+  if (!getState().loaded) loadExercises();
 };
 
 export const fetchExerciseHistory = (id: string) =>

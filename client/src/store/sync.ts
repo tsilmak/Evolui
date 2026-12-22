@@ -14,7 +14,7 @@ useAuthStore.subscribe(({ status }, prev) => {
   }
 
   if (status === 'signedIn') {
-    loadExercises().catch(console.warn);
+    loadExercises();
     loadRoutines().catch(console.warn);
     reloadFeed();
   }

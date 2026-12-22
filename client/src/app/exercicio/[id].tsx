@@ -3,7 +3,7 @@ import { useEffect, type ReactNode } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ScreenStatus } from '@/components/common/screen-status';
+import { Message, ScreenStatus } from '@/components/common/screen-status';
 import { ExerciseDemo } from '@/components/exercise/exercise-demo';
 import { ExerciseHistory } from '@/components/exercise/exercise-history';
 import { Text } from '@/components/ui/text';
@@ -13,6 +13,7 @@ import { centered, PAGE_WIDTH } from '@/lib/layout';
 import {
   ensureExercises,
   fetchExerciseHistory,
+  loadExercises,
   useCatalogExercise,
   useExercisesStore,
 } from '@/store/exercises';
@@ -23,12 +24,13 @@ export default function ExerciseScreen() {
   const { bottom } = useSafeAreaInsets();
 
   const exercise = useCatalogExercise(id);
-  const loaded = useExercisesStore((s) => s.loaded);
-  const { data: sessions, error } = useRequest(id, fetchExerciseHistory);
+  const { loaded, error: loadError } = useExercisesStore();
+  const { data: sessions, error, reload } = useRequest(id, fetchExerciseHistory);
 
   useEffect(ensureExercises, []);
 
-  if (!exercise) return <ScreenStatus error={loaded ? 'Exercício não encontrado.' : null} />;
+  if (!exercise && loaded) return <ScreenStatus error="Exercício não encontrado." />;
+  if (!exercise) return <ScreenStatus error={loadError} onRetry={loadExercises} />;
 
   return (
     <ScrollView
@@ -62,7 +64,7 @@ export default function ExerciseScreen() {
 
       <Section title="Histórico">
         {sessions && <ExerciseHistory sessions={sessions} />}
-        {!sessions && error && <Text className="text-muted-foreground">{error}</Text>}
+        {!sessions && error && <Message text={error} onRetry={reload} />}
         {!sessions && !error && <ActivityIndicator className="self-start" />}
       </Section>
     </ScrollView>

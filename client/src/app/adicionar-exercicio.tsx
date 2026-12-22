@@ -5,8 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/common/floating-button';
 import Ionicons from '@/components/common/ionicons';
+import { Message } from '@/components/common/screen-status';
 import { ExerciseListItem } from '@/components/exercise/exercise-list-item';
-import { Text } from '@/components/ui/text';
 import { useKeyboardPadding } from '@/hooks/use-keyboard-height';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
 import { plural } from '@/lib/format';
@@ -14,7 +14,12 @@ import { centered, PAGE_WIDTH } from '@/lib/layout';
 import { goBackOr } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { addExercises } from '@/store/activeWorkout/actions';
-import { ensureExercises, useExercisesStore, type CatalogExercise } from '@/store/exercises';
+import {
+  ensureExercises,
+  loadExercises,
+  useExercisesStore,
+  type CatalogExercise,
+} from '@/store/exercises';
 import { addDraftExercises } from '@/store/routines/draft';
 
 export default function AddExerciseScreen() {
@@ -24,7 +29,7 @@ export default function AddExerciseScreen() {
   const { destino } = useLocalSearchParams<{ destino?: string }>();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<CatalogExercise[]>([]);
-  const { exercises, loaded } = useExercisesStore();
+  const { exercises, loaded, error } = useExercisesStore();
 
   useEffect(ensureExercises, []);
 
@@ -93,9 +98,11 @@ export default function AddExerciseScreen() {
         keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets
         ListEmptyComponent={
-          <Text className="mt-6 text-center text-muted-foreground">
-            {loaded ? 'Nenhum exercício encontrado.' : 'A carregar exercícios…'}
-          </Text>
+          <Message
+            className="mt-6"
+            text={error ?? (loaded ? 'Nenhum exercício encontrado.' : 'A carregar exercícios…')}
+            onRetry={error ? loadExercises : undefined}
+          />
         }
       />
 
