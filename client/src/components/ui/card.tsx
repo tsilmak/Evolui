@@ -39,13 +39,6 @@ function CardTitle({
   );
 }
 
-function CardDescription({
-  className,
-  ...props
-}: React.ComponentProps<typeof Text> & React.RefAttributes<typeof Text>) {
-  return <Text className={cn('text-sm text-muted-foreground', className)} {...props} />;
-}
-
 function CardContent({
   className,
   ...props
@@ -60,4 +53,4 @@ function CardFooter({
   return <View className={cn('flex flex-row items-center px-6', className)} {...props} />;
 }
 
-export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle };
+export { Card, CardContent, CardFooter, CardHeader, CardTitle };
