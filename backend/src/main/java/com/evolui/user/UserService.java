@@ -77,12 +77,12 @@ public class UserService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<ProfileResponse> connections(UUID viewerId, UUID userId, boolean followers, int page, int size) {
+	public List<ProfileResponse> connections(UUID viewerId, UUID userId, boolean followers, int offset, int size) {
 		var user = find(userId);
 		if (user.isPrivateAccount() && !viewerId.equals(userId) && !users.isFollowing(viewerId, userId)) {
 			throw new ForbiddenException("Esta conta é privada");
 		}
-		return queries.connections(viewerId, userId, followers, page, size);
+		return queries.connections(viewerId, userId, followers, offset, size);
 	}
 
 	@Transactional(readOnly = true)

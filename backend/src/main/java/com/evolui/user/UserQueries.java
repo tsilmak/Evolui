@@ -52,7 +52,7 @@ public class UserQueries {
 			.optional();
 	}
 
-	public List<ProfileResponse> connections(UUID viewerId, UUID userId, boolean followers, int page, int size) {
+	public List<ProfileResponse> connections(UUID viewerId, UUID userId, boolean followers, int offset, int size) {
 		var join = followers
 			? "join follows f on f.follower_id = u.id where f.followee_id = :userId"
 			: "join follows f on f.followee_id = u.id where f.follower_id = :userId";
@@ -60,7 +60,7 @@ public class UserQueries {
 			.param("viewerId", viewerId)
 			.param("userId", userId)
 			.param("size", size)
-			.param("offset", (long) page * size)
+			.param("offset", offset)
 			.query(UserQueries::mapProfile)
 			.list();
 	}

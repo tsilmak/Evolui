@@ -1,13 +1,17 @@
 package com.evolui;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.persistence.EntityManager;
@@ -171,6 +175,27 @@ class ApiTests {
 		mvc.perform(get("/workouts/" + workoutId).header("Authorization", "Bearer " + token))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.postId").isEmpty());
+	}
+
+	@Test
+	void listsContinueFromTheOffset() throws Exception {
+		var token = token(register());
+		var me = userId(token);
+		var workoutIds = new ArrayList<String>();
+		for (int day = 1; day <= 3; day++) {
+			var body = workoutBody(false, null).replace("2026-01-01", "2026-01-0" + day);
+			var workout = mvc.perform(json(post("/workouts"), token, body)).andReturn().getResponse().getContentAsString();
+			workoutIds.add(JsonPath.read(workout, "$.id"));
+			mvc.perform(post("/users/" + userId(token(register())) + "/follow").header("Authorization", "Bearer " + token));
+		}
+
+		for (var list : List.of("/workouts?", "/posts?feed=amigos&", "/users/" + me + "/posts?")) {
+			mvc.perform(get(list + "offset=1&size=1").header("Authorization", "Bearer " + token))
+				.andExpect(jsonPath("$.length()").value(1))
+				.andExpect(content().string(containsString(workoutIds.get(1))));
+		}
+		mvc.perform(get("/users/" + me + "/following?offset=1").header("Authorization", "Bearer " + token))
+			.andExpect(jsonPath("$.length()").value(2));
 	}
 
 	@Test

@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -75,8 +74,8 @@ public class WorkoutService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<WorkoutResponse> list(UUID userId, int page, int size) {
-		return workouts.findByUserIdOrderByFinishedAtDesc(userId, PageRequest.of(page, size)).stream()
+	public List<WorkoutResponse> list(UUID userId, int offset, int size) {
+		return workouts.findHistory(userId, offset, size).stream()
 			.map(session -> WorkoutResponse.from(session, images))
 			.toList();
 	}

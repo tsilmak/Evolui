@@ -5,12 +5,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 public interface WorkoutRepository extends JpaRepository<WorkoutSession, UUID> {
 
-	List<WorkoutSession> findByUserIdOrderByFinishedAtDesc(UUID userId, Pageable pageable);
+	@Query("from WorkoutSession where userId = :userId order by finishedAt desc, id desc limit :size offset :offset")
+	List<WorkoutSession> findHistory(UUID userId, int offset, int size);
 
 	Optional<WorkoutSession> findByIdAndUserId(UUID id, UUID userId);
 

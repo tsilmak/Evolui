@@ -99,9 +99,13 @@ export const authRequest = async <T>(path: string, options: Omit<RequestOptions,
 
 export type Page<T> = { items: T[]; hasMore: boolean };
 
-export const fetchPage = async <T>(path: string, page: number, size: number): Promise<Page<T>> => {
+export const fetchPage = async <T>(
+  path: string,
+  offset: number,
+  size: number
+): Promise<Page<T>> => {
   const separator = path.includes('?') ? '&' : '?';
-  const items = await authRequest<T[]>(`${path}${separator}page=${page}&size=${size}`);
+  const items = await authRequest<T[]>(`${path}${separator}offset=${offset}&size=${size}`);
   return { items, hasMore: items.length === size };
 };
 

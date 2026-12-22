@@ -86,7 +86,6 @@ const usePostsStore = create<PostsState>(() => initialState);
 
 const { setState, getState } = usePostsStore;
 
-let feedPage = 0;
 let loadingMore = false;
 
 export function useFeed() {
@@ -158,9 +157,8 @@ export const loadFeed = async () => {
   const feed = getState().activeFeed;
   setState({ feedStatus: 'loading' });
   try {
-    const { ids, hasMore } = await fetchFeed(feed, 0);
+    const { ids, hasMore } = await fetchFeed(feed);
     if (getState().activeFeed !== feed) return;
-    feedPage = 0;
     setState({ feedIds: ids, feedStatus: 'ready', feedHasMore: hasMore });
   } catch {
     if (getState().activeFeed === feed) setState({ feedStatus: 'error' });
@@ -173,10 +171,8 @@ const loadMoreFeed = async () => {
 
   loadingMore = true;
   try {
-    const { ids, hasMore } = await fetchFeed(activeFeed, feedPage + 1);
-    if (getState().feedIds !== feedIds) return;
-    feedPage += 1;
-    setState({ feedIds: mergeIds(feedIds, ids), feedHasMore: hasMore });
+    const { ids, hasMore } = await fetchFeed(activeFeed, feedIds);
+    if (getState().feedIds === feedIds) setState({ feedIds: ids, feedHasMore: hasMore });
   } finally {
     loadingMore = false;
   }
@@ -191,7 +187,7 @@ const loadProfile = async (userId: string) => {
   const [user, stats, { ids: postIds, hasMore }] = await Promise.all([
     authRequest<UserProfile>(`/users/${userId}`),
     authRequest<UserStats>(`/users/${userId}/stats`),
-    fetchAuthorPosts(userId, 0),
+    fetchAuthorPosts(userId),
   ]);
 
   rememberFollows([user]);
@@ -202,11 +198,9 @@ const loadProfile = async (userId: string) => {
 
 const loadMoreProfilePosts = async (userId: string) => {
   const profile = getState().profiles[userId];
-  const nextPage = Math.ceil(profile.postIds.length / PROFILE_PAGE_SIZE);
-  const { ids, hasMore } = await fetchAuthorPosts(userId, nextPage);
+  const { ids: postIds, hasMore } = await fetchAuthorPosts(userId, profile.postIds);
   if (getState().profiles[userId] !== profile) return;
 
-  const postIds = mergeIds(profile.postIds, ids);
   setState(({ profiles }) => ({
     profiles: { ...profiles, [userId]: { ...profile, postIds, hasMore } },
   }));
@@ -223,7 +217,6 @@ export const ensurePost = async (postId: string) => {
 };
 
 export const resetPosts = () => {
-  feedPage = 0;
   setState(initialState);
 };
 
@@ -308,17 +301,19 @@ export const saveProfile = async (
   );
 };
 
-const fetchFeed = (feed: HomeFeed, page: number) =>
-  fetchPosts(`/posts?feed=${FEED_PARAM[feed]}`, page, PAGE_SIZE);
+const fetchFeed = (feed: HomeFeed, loadedIds?: string[]) =>
+  fetchPosts(`/posts?feed=${FEED_PARAM[feed]}`, PAGE_SIZE, loadedIds);
 
-const fetchAuthorPosts = (userId: string, page: number) =>
-  fetchPosts(`/users/${userId}/posts`, page, PROFILE_PAGE_SIZE);
+const fetchAuthorPosts = (userId: string, loadedIds?: string[]) =>
+  fetchPosts(`/users/${userId}/posts`, PROFILE_PAGE_SIZE, loadedIds);
 
-async function fetchPosts(path: string, page: number, size: number) {
-  const { items, hasMore } = await fetchPage<Post>(path, page, size);
+async function fetchPosts(path: string, size: number, loadedIds: string[] = []) {
+  const { posts } = getState();
+  const existingIds = loadedIds.filter((id) => posts[id]);
+  const { items, hasMore } = await fetchPage<Post>(path, existingIds.length, size);
   rememberFollows(items.map(authorOf));
   savePosts(items);
-  return { ids: items.map((post) => post.id), hasMore };
+  return { ids: [...new Set([...existingIds, ...items.map((post) => post.id)])], hasMore };
 }
 
 function savePosts(loaded: Post[]) {
@@ -327,10 +322,6 @@ function savePosts(loaded: Post[]) {
     return [post.id, { ...post, images }];
   });
   setState(({ posts }) => ({ posts: { ...posts, ...Object.fromEntries(entries) } }));
-}
-
-function mergeIds(current: string[], loaded: string[]) {
-  return [...new Set([...current, ...loaded])];
 }
 
 function updatePosts(update: (post: Post) => Post) {

@@ -83,15 +83,15 @@ public class UserController {
 	}
 
 	@GetMapping("/{id}/posts")
-	List<PostResponse> posts(@CurrentUser UUID userId, @PathVariable UUID id, @RequestParam(defaultValue = "0") int page,
+	List<PostResponse> posts(@CurrentUser UUID userId, @PathVariable UUID id, @RequestParam(defaultValue = "0") int offset,
 		@RequestParam(defaultValue = "30") int size) {
-		return posts.byAuthor(userId, id, Math.max(page, 0), Math.clamp(size, 1, 50));
+		return posts.byAuthor(userId, id, Math.max(offset, 0), Math.clamp(size, 1, 50));
 	}
 
 	@GetMapping("/{id}/{list:followers|following}")
 	List<ProfileResponse> connections(@CurrentUser UUID userId, @PathVariable UUID id, @PathVariable String list,
-		@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "30") int size) {
-		return users.connections(userId, id, list.equals("followers"), Math.max(page, 0), Math.clamp(size, 1, 50));
+		@RequestParam(defaultValue = "0") int offset, @RequestParam(defaultValue = "30") int size) {
+		return users.connections(userId, id, list.equals("followers"), Math.max(offset, 0), Math.clamp(size, 1, 50));
 	}
 
 	@PostMapping("/{id}/follow")

@@ -37,9 +37,9 @@ public class WorkoutController {
 	}
 
 	@GetMapping
-	List<WorkoutResponse> list(@CurrentUser UUID userId, @RequestParam(defaultValue = "0") int page,
+	List<WorkoutResponse> list(@CurrentUser UUID userId, @RequestParam(defaultValue = "0") int offset,
 		@RequestParam(defaultValue = "20") int size) {
-		return workouts.list(userId, Math.max(page, 0), Math.clamp(size, 1, 50));
+		return workouts.list(userId, Math.max(offset, 0), Math.clamp(size, 1, 50));
 	}
 
 	@GetMapping("/weekly")

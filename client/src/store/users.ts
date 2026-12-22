@@ -31,8 +31,8 @@ export const searchUsers = async (query: string) => {
   return users;
 };
 
-export const fetchConnections = async (userId: string, list: ConnectionList, page: number) => {
-  const result = await fetchPage<UserProfile>(`/users/${userId}/${list}`, page, 30);
+export const fetchConnections = async (userId: string, list: ConnectionList, offset: number) => {
+  const result = await fetchPage<UserProfile>(`/users/${userId}/${list}`, offset, 30);
   rememberFollows(result.items);
   return result;
 };

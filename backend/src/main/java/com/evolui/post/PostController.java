@@ -32,8 +32,8 @@ public class PostController {
 
 	@GetMapping
 	List<PostResponse> feed(@CurrentUser UUID userId, @RequestParam(defaultValue = "amigos") String feed,
-		@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-		return queries.feed(userId, Feed.parse(feed), Math.max(page, 0), Math.clamp(size, 1, 50));
+		@RequestParam(defaultValue = "0") int offset, @RequestParam(defaultValue = "20") int size) {
+		return queries.feed(userId, Feed.parse(feed), Math.max(offset, 0), Math.clamp(size, 1, 50));
 	}
 
 	@GetMapping("/{id}")

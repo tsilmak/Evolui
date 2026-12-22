@@ -22,7 +22,7 @@ export default function ConnectionsScreen() {
   const list: ConnectionList = lista === 'following' ? 'following' : 'followers';
   const headerHeight = useStableHeaderHeight();
   const { bottom } = useSafeAreaInsets();
-  const fetchPage = useCallback((page: number) => fetchConnections(id, list, page), [id, list]);
+  const fetchPage = useCallback((offset: number) => fetchConnections(id, list, offset), [id, list]);
   const { items, error, reload, refreshControl, loadingMore, loadMore } = usePagedList(fetchPage);
 
   return (

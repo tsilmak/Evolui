@@ -81,7 +81,7 @@ public class PostQueries {
 		this.exerciseImages = exerciseImages;
 	}
 
-	public List<PostResponse> feed(UUID userId, Feed feed, int page, int size) {
+	public List<PostResponse> feed(UUID userId, Feed feed, int offset, int size) {
 		var where = switch (feed) {
 			case AMIGOS -> "where (p.author_id = :userId or " + I_FOLLOW_AUTHOR + ") and " + VISIBLE;
 			case GINASIO -> "where p.shared_with_gym and not u.private_account ";
@@ -89,19 +89,19 @@ public class PostQueries {
 		var rows = jdbc.sql(SELECT_POSTS + where + "order by p.created_at desc, p.id desc limit :limit offset :offset")
 			.param("userId", userId)
 			.param("limit", size)
-			.param("offset", (long) page * size)
+			.param("offset", offset)
 			.query(PostQueries::mapPost)
 			.list();
 		return addImagesAndWorkouts(rows);
 	}
 
-	public List<PostResponse> byAuthor(UUID userId, UUID authorId, int page, int size) {
+	public List<PostResponse> byAuthor(UUID userId, UUID authorId, int offset, int size) {
 		var rows = jdbc.sql(SELECT_POSTS + "where p.author_id = :authorId and " + VISIBLE
 			+ "order by p.created_at desc, p.id desc limit :limit offset :offset")
 			.param("userId", userId)
 			.param("authorId", authorId)
 			.param("limit", size)
-			.param("offset", (long) page * size)
+			.param("offset", offset)
 			.query(PostQueries::mapPost)
 			.list();
 		return addImagesAndWorkouts(rows);

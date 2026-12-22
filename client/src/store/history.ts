@@ -41,8 +41,8 @@ export const fetchWorkoutSession = async (id: string) => {
   return session;
 };
 
-export const fetchWorkoutHistory = (page: number) =>
-  fetchPage<WorkoutSession>('/workouts', page, 20);
+export const fetchWorkoutHistory = (offset: number) =>
+  fetchPage<WorkoutSession>('/workouts', offset, 20);
 
 export const deleteWorkoutSession = async (id: string) => {
   await authRequest(`/workouts/${id}`, { method: 'DELETE' });

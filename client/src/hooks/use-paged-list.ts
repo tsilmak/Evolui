@@ -5,9 +5,9 @@ import { errorMessage } from '@/lib/api';
 import type { Page } from '@/store/auth';
 
 export function usePagedList<T extends { id: string }>(
-  fetchPage: (page: number) => Promise<Page<T>>
+  fetchPage: (offset: number) => Promise<Page<T>>
 ) {
-  const [list, setList] = useState<(Page<T> & { page: number }) | null>(null);
+  const [list, setList] = useState<Page<T> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -15,7 +15,7 @@ export function usePagedList<T extends { id: string }>(
     () =>
       fetchPage(0)
         .then((first) => {
-          setList({ ...first, page: 0 });
+          setList(first);
           setError(null);
         })
         .catch((e) => setError(errorMessage(e))),
@@ -32,10 +32,9 @@ export function usePagedList<T extends { id: string }>(
     if (!list?.hasMore || loadingMore) return;
     setLoadingMore(true);
     try {
-      const page = list.page + 1;
-      const { items, hasMore } = await fetchPage(page);
+      const { items, hasMore } = await fetchPage(list.items.length);
       const newItems = items.filter((item) => !list.items.some((old) => old.id === item.id));
-      const longerList = { items: [...list.items, ...newItems], hasMore, page };
+      const longerList = { items: [...list.items, ...newItems], hasMore };
       setList((current) => (current === list ? longerList : current));
     } catch (e) {
       console.warn(e);
