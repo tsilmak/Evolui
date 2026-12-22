@@ -48,6 +48,11 @@ public class WorkoutService {
 			throw new BadRequestException("O treino não pode terminar antes de começar");
 		}
 
+		var alreadySaved = workouts.findFirstByUserIdAndStartedAt(userId, request.startedAt());
+		if (alreadySaved.isPresent()) {
+			return WorkoutResponse.from(alreadySaved.get(), images);
+		}
+
 		var routine = Optional.ofNullable(request.routineId()).flatMap(id -> routines.findByIdAndUserId(id, userId));
 		routine.ifPresent(r -> saveRestTimes(r, request));
 

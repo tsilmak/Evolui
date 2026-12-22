@@ -302,6 +302,20 @@ class ApiTests {
 	}
 
 	@Test
+	void repeatedRequestDoesNotDuplicateTheWorkout() throws Exception {
+		var token = token(register());
+
+		for (int i = 0; i < 2; i++) {
+			mvc.perform(json(post("/workouts"), token, workoutBody(false, null))).andExpect(status().isCreated());
+		}
+
+		mvc.perform(get("/workouts").header("Authorization", "Bearer " + token))
+			.andExpect(jsonPath("$.length()").value(1));
+		mvc.perform(get("/posts?feed=amigos").header("Authorization", "Bearer " + token))
+			.andExpect(jsonPath("$.length()").value(1));
+	}
+
+	@Test
 	void workoutExerciseNeedsAtLeastOneSet() throws Exception {
 		var token = token(register());
 		mvc.perform(json(post("/workouts"), token, """
