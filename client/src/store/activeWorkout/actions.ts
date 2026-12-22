@@ -46,7 +46,10 @@ export const toggleSet = (exerciseId: string, setId: string) =>
   });
 
 export const addSet = (exerciseId: string) =>
-  updateSets(exerciseId, (sets) => [...sets, newWorkoutSet()]);
+  updateSets(exerciseId, (sets) => {
+    const { kg = 0, reps = 0 } = sets.at(-1) ?? {};
+    return [...sets, newWorkoutSet({ kg, reps })];
+  });
 
 export const updateSet = (exerciseId: string, setId: string, values: Partial<SetValues>) =>
   updateSets(exerciseId, (sets) => updateById<WorkoutSet>(sets, setId, values));
@@ -106,8 +109,8 @@ export const adjustRest = (seconds: number) =>
 
 export const skipRest = () => setState({ rest: null });
 
-function newWorkoutSet(): WorkoutSet {
-  return { ...blankSet(), done: false };
+function newWorkoutSet(values?: SetValues): WorkoutSet {
+  return { ...blankSet(), ...values, done: false };
 }
 
 function updateSets(exerciseId: string, update: (sets: WorkoutSet[]) => WorkoutSet[]) {
