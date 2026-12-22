@@ -8,7 +8,7 @@ import { centered, PAGE_WIDTH } from '@/lib/layout';
 import { useFeed, type Post } from '@/store/posts';
 
 export default function HomeScreen() {
-  const { posts, hasMore, reload, loadMore } = useFeed();
+  const { posts, status, hasMore, reload, loadMore } = useFeed();
   const barSpace = useMiniBarSpace();
   const refreshControl = useRefreshControl(reload);
 
@@ -27,6 +27,7 @@ export default function HomeScreen() {
       contentContainerClassName="web:pt-4"
       contentContainerStyle={[centered(PAGE_WIDTH.feed), { paddingBottom: 24 + barSpace }]}
       ItemSeparatorComponent={PostSeparator}
+      ListHeaderComponent={status === 'error' ? FeedError : undefined}
       ListEmptyComponent={FeedEmpty}
       ListFooterComponent={hasMore ? <ActivityIndicator className="py-6" /> : undefined}
     />
@@ -41,20 +42,23 @@ function PostSeparator() {
   return <View className="h-5 md:h-6" />;
 }
 
+function FeedError() {
+  const { reload } = useFeed();
+
+  return (
+    <Message
+      className="my-10"
+      text="Não foi possível carregar o feed."
+      onRetry={() => reload().catch(console.warn)}
+    />
+  );
+}
+
 function FeedEmpty() {
-  const { activeFeed, status, reload } = useFeed();
+  const { activeFeed, status } = useFeed();
 
+  if (status === 'error') return null;
   if (status === 'loading') return <ActivityIndicator className="mt-10" />;
-
-  if (status === 'error') {
-    return (
-      <Message
-        className="mt-10"
-        text="Não foi possível carregar o feed."
-        onRetry={() => reload().catch(console.warn)}
-      />
-    );
-  }
 
   return (
     <Message
