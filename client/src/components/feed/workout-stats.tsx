@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Stat } from '@/components/common/stat';
+import { Stat } from '@/components/old/stat';
 import { formatDuration, formatVolume } from '@/lib/format';
 import { cn } from '@/lib/utils';
 

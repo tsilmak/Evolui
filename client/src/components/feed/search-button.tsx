@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 
 import Ionicons from '@/components/common/ionicons';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/old/button';
 
 export function SearchButton() {
   return (

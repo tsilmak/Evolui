@@ -9,8 +9,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import Ionicons from '@/components/common/ionicons';
 import { DialogHost } from '@/components/layout/dialog-host';
-import { WebHeader } from '@/components/layout/web-header';
-import { Button } from '@/components/ui/button';
+import { WebHeader } from '@/components/old/web-header';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { closeScreen, minimizeWorkout } from '@/lib/navigation';

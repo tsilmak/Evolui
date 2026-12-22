@@ -1,5 +1,5 @@
 import Ionicons from '@/components/common/ionicons';
-import { OptionsMenu } from '@/components/common/options-menu';
+import { OptionsMenu } from '@/components/old/options-menu';
 import { ExerciseListItem } from '@/components/exercise/exercise-list-item';
 import { useOpenReorder } from '@/components/exercise/exercise-reorder';
 import { confirmAction } from '@/lib/confirm';

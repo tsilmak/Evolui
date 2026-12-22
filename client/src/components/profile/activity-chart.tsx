@@ -82,17 +82,17 @@ export function ActivityChart({ weeks }: { weeks: WeekSummary[] }) {
     .filter(({ index }) => (weeks.length - 1 - index) % LABEL_EVERY === 0);
 
   return (
-    <View className="gap-4 rounded-2xl border border-border bg-card p-4">
+    <View className="border-border gap-4 rounded-2xl border bg-card p-4">
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1 gap-0.5">
-          <Text className="text-sm text-muted-foreground">
+          <Text className="text-muted-foreground text-sm">
             {selected === weeks.length - 1
               ? 'Esta semana'
               : `Semana de ${formatDayMonth(week.weekStart)}`}
           </Text>
           <Text className="text-3xl font-bold">{metric.format(week)}</Text>
         </View>
-        <Text className="text-sm text-muted-foreground">Últimas {weeks.length} semanas</Text>
+        <Text className="text-muted-foreground text-sm">Últimas {weeks.length} semanas</Text>
       </View>
 
       <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ minHeight: 190 }}>
@@ -129,7 +129,7 @@ export function ActivityChart({ weeks }: { weeks: WeekSummary[] }) {
               {labels.map(({ index, text }) => (
                 <Text
                   key={index}
-                  className="absolute top-1 w-14 text-center text-sm text-muted-foreground"
+                  className="text-muted-foreground absolute top-1 w-14 text-center text-sm"
                   style={{ left: Y_AXIS_WIDTH + (index + 0.5) * slot - 28 }}>
                   {text}
                 </Text>
@@ -145,7 +145,7 @@ export function ActivityChart({ weeks }: { weeks: WeekSummary[] }) {
             key={name}
             className={cn(
               'flex-1 items-center rounded-full py-2 active:opacity-70',
-              name === metricName ? 'bg-primary' : 'bg-muted web:hover:bg-accent'
+              name === metricName ? 'bg-primary' : 'web:hover:bg-accent bg-muted'
             )}
             accessibilityRole="tab"
             aria-selected={name === metricName}

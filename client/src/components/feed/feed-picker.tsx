@@ -1,5 +1,5 @@
 import Ionicons from '@/components/common/ionicons';
-import { OptionsMenu } from '@/components/common/options-menu';
+import { OptionsMenu } from '@/components/old/options-menu';
 import { Text } from '@/components/ui/text';
 import { HOME_FEEDS, setActiveFeed, useFeed } from '@/store/posts';
 

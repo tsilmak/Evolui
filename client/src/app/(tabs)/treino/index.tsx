@@ -1,78 +1,107 @@
-import { ActivityIndicator, Platform, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Fragment } from 'react';
+import { Pressable, View } from 'react-native';
 
 import { EmptyState } from '@/components/common/empty-state';
-import Ionicons from '@/components/common/ionicons';
-import { Message } from '@/components/common/screen-status';
-import { Button } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
-import { useMiniBarSpace } from '@/components/workout/active/active-mini-bar';
-import { RoutineCard } from '@/components/workout/routine-card';
+import { ScrollScreen } from '@/components/layout/scroll-screen';
+import { Card, Separator, Skeleton } from '@/components/ui/card';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
+import { Heading, Text } from '@/components/ui/text';
+import { useMiniBarSpace } from '@/components/workout/active/mini-bar';
+import { RoutineRow } from '@/components/workout/routine-row';
 import { useRefreshControl } from '@/hooks/use-refresh-control';
-import { centered, PAGE_WIDTH } from '@/lib/layout';
+import { showError } from '@/lib/confirm';
 import { openRoutineEditor, startRoutine } from '@/lib/navigation';
 import { newId } from '@/store/defaults';
-import { loadRoutines, useRoutinesStore } from '@/store/routines/store';
+import { loadRoutines, MAX_ROUTINES, useRoutinesStore } from '@/store/routines/store';
 
-export default function RoutinesScreen() {
+export default function WorkoutScreen() {
   const { routines, status } = useRoutinesStore();
-  const barSpace = useMiniBarSpace();
+  const miniBarSpace = useMiniBarSpace();
   const refreshControl = useRefreshControl(loadRoutines);
+  const isFull = routines.length >= MAX_ROUTINES;
+
+  const createRoutine = () =>
+    isFull
+      ? showError(`Já tens ${MAX_ROUTINES} rotinas`, 'Elimina uma para poderes criar outra.')
+      : openRoutineEditor();
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-background">
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="gap-8 p-4 md:p-8"
-        contentContainerStyle={[centered(PAGE_WIDTH.grid), { paddingBottom: 16 + barSpace }]}
-        refreshControl={refreshControl}>
-        {Platform.OS === 'web' && <Text className="text-3xl font-bold">Treino</Text>}
+    <ScrollScreen
+      title="Treino"
+      largeTitle="beside"
+      right={
+        <IconButton icon="plus" strokeWidth={2.3} label="Criar rotina" onPress={createRoutine} />
+      }
+      bottomSpace={miniBarSpace}
+      refreshControl={refreshControl}>
+      <Card>
+        <Pressable
+          className="h-14 flex-row items-center gap-3 px-4 active:bg-fill"
+          accessibilityRole="button"
+          onPress={startEmptyWorkout}>
+          <View className="size-[30px] items-center justify-center rounded-full bg-button">
+            <Icon name="plus" size={17} strokeWidth={2.8} color="white" />
+          </View>
+          <Text className="text-primary">Iniciar treino vazio</Text>
+        </Pressable>
+      </Card>
 
-        <Button variant="outline" size="lg" onPress={startEmptyWorkout}>
-          <Ionicons name="add" size={20} className="text-foreground" />
-          <Text className="text-base">Iniciar Treino Vazio</Text>
-        </Button>
+      {status === 'error' && (
+        <EmptyState
+          title="Não foi possível carregar as rotinas"
+          action={{ label: 'Tentar novamente', onPress: loadRoutines }}
+        />
+      )}
 
-        <View className="gap-3">
-          <View className="flex-row items-center justify-between">
-            <Text className="font-medium text-muted-foreground">
-              As Minhas Rotinas ({routines.length})
-            </Text>
+      {status === 'ready' && routines.length === 0 && (
+        <EmptyState
+          title="Ainda não tens rotinas"
+          text="Cria uma rotina com os exercícios que costumas fazer."
+          action={{ label: 'Criar rotina', onPress: createRoutine }}
+        />
+      )}
 
-            <Button variant="ghost" onPress={() => openRoutineEditor()}>
-              <Ionicons name="add" size={16} className="text-foreground" />
-              <Text>Criar Rotina</Text>
-            </Button>
+      {status !== 'error' && (routines.length > 0 || status === 'loading') && (
+        <View className="gap-2.5">
+          <View className="flex-row items-baseline justify-between">
+            <Heading>Rotinas</Heading>
+            {isFull && (
+              <Text className="text-base text-muted">
+                {routines.length} de {MAX_ROUTINES}
+              </Text>
+            )}
           </View>
 
-          {status === 'loading' && routines.length === 0 && <ActivityIndicator className="py-8" />}
-
-          {status === 'error' && (
-            <Message
-              className="py-6"
-              text="Não foi possível carregar as rotinas."
-              onRetry={loadRoutines}
-            />
-          )}
-
-          {status === 'ready' && routines.length === 0 && (
-            <EmptyState
-              icon="barbell-outline"
-              text="Ainda não tens rotinas. Cria uma para começares o treino com os exercícios já prontos."
-            />
-          )}
-
-          <View className="flex-row flex-wrap gap-3 xl:-mx-2 xl:gap-0">
-            {routines.map((routine) => (
-              <View key={routine.id} className="w-full xl:w-1/2 xl:p-2">
-                <RoutineCard routine={routine} />
-              </View>
+          <Card>
+            {routines.length === 0 && <RoutinesSkeleton />}
+            {routines.map((routine, index) => (
+              <Fragment key={routine.id}>
+                {index > 0 && <Separator inset={76} />}
+                <RoutineRow routine={routine} />
+              </Fragment>
             ))}
-          </View>
+          </Card>
         </View>
-      </ScrollView>
-    </SafeAreaView>
+      )}
+    </ScrollScreen>
   );
+}
+
+function RoutinesSkeleton() {
+  return ['w-32', 'w-36', 'w-[84px]'].map((width, index) => (
+    <Fragment key={width}>
+      {index > 0 && <Separator inset={76} />}
+      <View className="h-[76px] flex-row items-center gap-3 pl-4 pr-3.5">
+        <Skeleton className="size-12 rounded-xl" />
+        <View className="flex-1 gap-2">
+          <Skeleton className={width} />
+          <Skeleton className="h-3 w-[76px]" />
+        </View>
+        <Skeleton className="h-9 w-[78px] rounded-full" />
+      </View>
+    </Fragment>
+  ));
 }
 
 function startEmptyWorkout() {

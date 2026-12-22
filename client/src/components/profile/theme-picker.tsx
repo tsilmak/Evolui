@@ -15,8 +15,8 @@ export function ThemePicker() {
   const preference = useThemeStore((s) => s.preference);
 
   return (
-    <View className="gap-3 rounded-xl border border-border bg-card p-5">
-      <Text className="font-medium text-muted-foreground">Tema</Text>
+    <View className="border-border gap-3 rounded-xl border bg-card p-5">
+      <Text className="text-muted-foreground font-medium">Tema</Text>
 
       <View accessibilityRole="radiogroup" className="flex-row rounded-xl bg-muted p-1">
         {THEME_OPTIONS.map(({ value, label, icon }) => {

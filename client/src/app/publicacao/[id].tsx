@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ScreenStatus } from '@/components/common/screen-status';
+import { ScreenStatus } from '@/components/old/screen-status';
 import { PostCard } from '@/components/feed/post-card';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
 import { centered, PAGE_WIDTH } from '@/lib/layout';

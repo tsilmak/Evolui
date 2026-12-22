@@ -3,7 +3,7 @@ import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ITEM_HEIGHT, WheelPicker } from '@/components/common/wheel-picker';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
 import { formatRestTime } from '@/lib/format';
 
@@ -49,11 +49,11 @@ export function RestTimePicker({ value, onChange }: RestTimePickerProps) {
           />
 
           <View
-            className="gap-6 rounded-t-3xl border-t border-border bg-card px-6 pt-6"
+            className="border-border gap-6 rounded-t-3xl border-t bg-card px-6 pt-6"
             style={{ paddingBottom: bottom + 16 }}>
             <View className="items-center gap-1">
               <Text className="text-xl font-semibold">Tempo de descanso</Text>
-              <Text className="text-lg text-muted-foreground">{formatRestTime(total)}</Text>
+              <Text className="text-muted-foreground text-lg">{formatRestTime(total)}</Text>
             </View>
 
             <View className="flex-row items-center justify-center">
@@ -86,5 +86,5 @@ export function RestTimePicker({ value, onChange }: RestTimePickerProps) {
 }
 
 function Unit({ children }: { children: string }) {
-  return <Text className="w-12 text-lg font-medium text-muted-foreground">{children}</Text>;
+  return <Text className="text-muted-foreground w-12 text-lg font-medium">{children}</Text>;
 }

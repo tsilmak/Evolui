@@ -2,8 +2,8 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EmptyState } from '@/components/common/empty-state';
-import { ScreenStatus } from '@/components/common/screen-status';
+import { EmptyState } from '@/components/old/empty-state';
+import { ScreenStatus } from '@/components/old/screen-status';
 import { FollowButton } from '@/components/profile/follow-button';
 import { ProfileCard } from '@/components/profile/profile-card';
 import { WorkoutGrid } from '@/components/profile/workout-grid';

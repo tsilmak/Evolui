@@ -1,34 +1,132 @@
-import { MenuView, type MenuAction } from '@expo/ui/community/menu';
-import type { ReactNode } from 'react';
-import { Platform } from 'react-native';
+import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
 
-import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/card';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { Surface } from '@/components/ui/surface';
+import { Text } from '@/components/ui/text';
+import { cn } from '@/lib/utils';
 
-type OptionsMenuProps = {
+export type MenuOption = {
+  title: string;
+  icon?: IconName;
+  selected?: boolean;
+  destructive?: boolean;
+  onPress: () => void;
+};
+
+export type OptionsMenuProps = {
   label: string;
-  title?: string;
-  align?: 'start' | 'end';
-  size?: 'icon' | 'sm';
-  actions: (MenuAction & { id: string; onPress: () => void })[];
+  options: MenuOption[];
+  align?: 'start' | 'center' | 'end';
+  width?: number;
+  className?: string;
   children: ReactNode;
 };
 
-export function OptionsMenu({ label, title, size = 'icon', actions, children }: OptionsMenuProps) {
+type Anchor = { x: number; y: number; width: number; height: number };
+
+const ITEM_HEIGHT = 48;
+const PADDING = 8;
+const SEPARATOR_HEIGHT = 13;
+const GAP = 4;
+const EDGE = 24;
+
+export function OptionsMenu({
+  label,
+  options,
+  align = 'end',
+  width = 250,
+  className,
+  children,
+}: OptionsMenuProps) {
+  const triggerRef = useRef<ComponentRef<typeof View>>(null);
+  const [anchor, setAnchor] = useState<Anchor | null>(null);
+  const window = useWindowDimensions();
+
+  const open = () =>
+    triggerRef.current?.measureInWindow((x, y, width, height) =>
+      setAnchor({ x, y, width, height })
+    );
+  const close = () => setAnchor(null);
+
+  const hasSeparator = options.some((option) => option.destructive);
+  const menuHeight =
+    options.length * ITEM_HEIGHT + PADDING * 2 + (hasSeparator ? SEPARATOR_HEIGHT : 0);
+
+  const place = (trigger: Anchor) => {
+    const below = trigger.y + trigger.height + GAP;
+    const fitsBelow = below + menuHeight + EDGE <= window.height;
+    const left = {
+      start: trigger.x,
+      center: trigger.x + (trigger.width - width) / 2,
+      end: window.width - EDGE - width,
+    };
+
+    return {
+      width,
+      left: left[align],
+      top: fitsBelow ? below : Math.max(EDGE, trigger.y - GAP - menuHeight),
+    };
+  };
+
   return (
-    <MenuView
-      title={title}
-      actions={actions.map(({ onPress, ...action }) => action)}
-      onPressAction={({ nativeEvent }) =>
-        actions.find((action) => action.id === nativeEvent.event)?.onPress()
-      }>
-      <Button
-        variant="ghost"
-        size={size}
-        className={size === 'icon' ? 'rounded-full' : undefined}
+    <>
+      <Pressable
+        ref={triggerRef}
+        className={cn('active:opacity-60', className)}
+        accessibilityRole="button"
         accessibilityLabel={label}
-        pointerEvents={Platform.OS === 'android' ? 'none' : undefined}>
+        onPress={open}>
         {children}
-      </Button>
-    </MenuView>
+      </Pressable>
+
+      <Modal
+        transparent
+        statusBarTranslucent
+        navigationBarTranslucent
+        visible={anchor !== null}
+        animationType="fade"
+        onRequestClose={close}>
+        <Pressable
+          className="absolute inset-0 bg-black/[0.08]"
+          accessibilityLabel="Fechar menu"
+          onPress={close}
+        />
+
+        {anchor && (
+          <Surface
+            role="menu"
+            aria-label={label}
+            className="absolute rounded-[20px]"
+            style={[{ paddingVertical: PADDING }, place(anchor)]}>
+            {options.map(({ title, icon, selected, destructive, onPress }) => (
+              <View key={title}>
+                {destructive && (
+                  <View className="mx-[18px] my-1.5">
+                    <Separator />
+                  </View>
+                )}
+                <Pressable
+                  role="menuitem"
+                  className="flex-row items-center gap-3.5 px-[18px] hover:bg-fill active:bg-fill"
+                  style={{ height: ITEM_HEIGHT }}
+                  onPress={() => {
+                    close();
+                    onPress();
+                  }}>
+                  {icon && <Icon name={icon} color={destructive ? 'destructive' : 'foreground'} />}
+                  {selected && <Icon name="check" />}
+                  {selected === false && <View className="w-[22px]" />}
+                  <Text className={cn(destructive && 'text-destructive')} numberOfLines={1}>
+                    {title}
+                  </Text>
+                </Pressable>
+              </View>
+            ))}
+          </Surface>
+        )}
+      </Modal>
+    </>
   );
 }

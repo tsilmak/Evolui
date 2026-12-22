@@ -4,9 +4,9 @@ import { Platform, Pressable, View } from 'react-native';
 
 import Ionicons from '@/components/common/ionicons';
 import { NumberInput } from '@/components/common/number-input';
-import { SwipeToDelete } from '@/components/common/swipe-to-delete';
+import { SwipeToDelete } from '@/components/old/swipe-to-delete';
 import { WebDeleteButton, WebDeleteSpacer } from '@/components/common/web-delete-button';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
 import {
   focusNextSetInput,
@@ -118,7 +118,7 @@ export function SetRow({ exerciseId, set, number }: SetRowProps) {
           <Button
             variant="secondary"
             size="icon"
-            className={cn('h-8 w-9 shadow-none', done && 'bg-success active:bg-success/90')}
+            className={cn('h-8 w-9 shadow-none', done && 'active:bg-success/90 bg-success')}
             hitSlop={8}
             role="checkbox"
             accessibilityLabel={`Série ${number} concluída`}
@@ -151,7 +151,7 @@ function Cell({ col, className, children }: CellProps) {
 }
 
 function HeaderLabel({ children }: { children: string }) {
-  return <Text className="font-medium text-muted-foreground">{children}</Text>;
+  return <Text className="text-muted-foreground font-medium">{children}</Text>;
 }
 
 type SetInputProps = {
@@ -178,7 +178,7 @@ function SetInput({ inputId, value, decimal, done, label, onChange }: SetInputPr
         onSubmitEditing={focusNextSetInput}
         accessibilityLabel={label}
         className={cn(
-          'h-14 rounded-md p-0 text-center text-[18px] font-medium placeholder:text-muted-foreground/50',
+          'placeholder:text-muted-foreground/50 h-14 rounded-md p-0 text-center text-[18px] font-medium',
           done ? 'text-foreground' : 'text-muted-foreground'
         )}
       />

@@ -5,10 +5,10 @@ import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
 import Ionicons from '@/components/common/ionicons';
-import { SwitchRow } from '@/components/common/switch-row';
+import { SwitchRow } from '@/components/old/switch-row';
 import { WorkoutStats } from '@/components/feed/workout-stats';
-import { FormScreen } from '@/components/layout/form-screen';
-import { Button } from '@/components/ui/button';
+import { FormScreen } from '@/components/old/form-screen';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
 import { errorMessage } from '@/lib/api';
 import { chooseAction, showError } from '@/lib/confirm';
@@ -83,7 +83,7 @@ export default function FinishWorkoutScreen() {
         onPress: handlePublish,
       }}>
       <View className="gap-2">
-        <Text className="font-medium text-muted-foreground">Título</Text>
+        <Text className="text-muted-foreground font-medium">Título</Text>
         <TextInput
           value={title}
           onChangeText={setTitle}
@@ -91,12 +91,12 @@ export default function FinishWorkoutScreen() {
           accessibilityLabel="Título do treino"
           maxLength={100}
           returnKeyType="done"
-          className="rounded p-0 text-[28px] font-bold text-foreground placeholder:text-muted-foreground/40 web:outline-offset-4"
+          className="placeholder:text-muted-foreground/40 rounded p-0 text-[28px] font-bold text-foreground web:outline-offset-4"
         />
       </View>
 
       <View className="gap-2">
-        <Text className="font-medium text-muted-foreground">Descrição</Text>
+        <Text className="text-muted-foreground font-medium">Descrição</Text>
         <TextInput
           value={caption}
           onChangeText={setCaption}
@@ -105,14 +105,14 @@ export default function FinishWorkoutScreen() {
           multiline
           rows={2}
           maxLength={2000}
-          className="rounded p-0 text-[16px] text-foreground placeholder:text-muted-foreground/50 web:outline-offset-4"
+          className="placeholder:text-muted-foreground/50 rounded p-0 text-[16px] text-foreground web:outline-offset-4"
         />
       </View>
 
       <WorkoutStats workout={{ durationSeconds, volume, sets }} />
 
       <View className="gap-3">
-        <Text className="font-medium text-muted-foreground">
+        <Text className="text-muted-foreground font-medium">
           Fotos ({photos.length}/{MAX_PHOTOS})
         </Text>
         <ScrollView
@@ -128,12 +128,12 @@ export default function FinishWorkoutScreen() {
           ))}
           {remaining > 0 && (
             <Pressable
-              className="size-28 items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border active:opacity-60"
+              className="border-border size-28 items-center justify-center gap-1 rounded-xl border-2 border-dashed active:opacity-60"
               accessibilityRole="button"
               accessibilityLabel="Adicionar foto"
               onPress={handleAddPhoto}>
               <Ionicons name="camera-outline" size={28} className="text-muted-foreground" />
-              <Text className="text-sm text-muted-foreground">Adicionar</Text>
+              <Text className="text-muted-foreground text-sm">Adicionar</Text>
             </Pressable>
           )}
         </ScrollView>
@@ -159,7 +159,7 @@ export default function FinishWorkoutScreen() {
         </View>
       )}
 
-      <Text className="text-sm text-muted-foreground">
+      <Text className="text-muted-foreground text-sm">
         {publishHint(sets, sharedWithGym, privateAccount)}
       </Text>
 
@@ -167,7 +167,7 @@ export default function FinishWorkoutScreen() {
         <Button variant="outline" size="lg" disabled={!canSave} onPress={handleSave}>
           <Text className="text-base">Guardar sem publicar</Text>
         </Button>
-        <Text className="text-center text-sm text-muted-foreground">
+        <Text className="text-muted-foreground text-center text-sm">
           Fica só no teu histórico, sem fotos nem descrição.
         </Text>
       </View>

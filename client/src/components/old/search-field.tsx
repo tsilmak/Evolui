@@ -11,7 +11,7 @@ type SearchFieldProps = {
 
 export function SearchField({ value, onChangeText, placeholder, autoFocus }: SearchFieldProps) {
   return (
-    <View className="h-11 flex-row items-center gap-2 rounded-xl bg-muted px-3 web:focus-within:ring-2 web:focus-within:ring-ring">
+    <View className="web:focus-within:ring-ring h-11 flex-row items-center gap-2 rounded-xl bg-muted px-3 web:focus-within:ring-2">
       <Ionicons name="search" size={18} className="text-muted-foreground" />
       <TextInput
         value={value}
@@ -22,7 +22,7 @@ export function SearchField({ value, onChangeText, placeholder, autoFocus }: Sea
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
-        className="h-full flex-1 text-[16px] text-foreground placeholder:text-muted-foreground web:outline-none"
+        className="placeholder:text-muted-foreground h-full flex-1 text-[16px] text-foreground web:outline-none"
       />
       {value ? (
         <Pressable

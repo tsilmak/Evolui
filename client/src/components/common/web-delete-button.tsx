@@ -15,7 +15,7 @@ export function WebDeleteButton({ label, disabled = false, onPress }: WebDeleteB
   return (
     <Pressable
       className={cn(
-        'size-8 items-center justify-center rounded-full hover:bg-accent',
+        'hover:bg-accent size-8 items-center justify-center rounded-full',
         disabled && 'opacity-30'
       )}
       accessibilityRole="button"

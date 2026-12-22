@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import { ActivityIndicator, FlatList } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Message, ScreenStatus } from '@/components/common/screen-status';
+import { Message, ScreenStatus } from '@/components/old/screen-status';
 import { UserRow } from '@/components/profile/user-row';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';

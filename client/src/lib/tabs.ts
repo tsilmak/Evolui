@@ -1,17 +1,15 @@
 export const TABS = [
-  { name: 'home', label: 'Feed', sf: 'house.fill', md: 'home', icon: 'home' },
+  { name: 'home', label: 'Feed', icon: 'home', image: require('../../assets/tabs/home.png') },
   {
     name: 'treino',
     label: 'Treino',
-    sf: 'dumbbell.fill',
-    md: 'fitness_center',
-    icon: 'barbell',
+    icon: 'dumbbell',
+    image: require('../../assets/tabs/dumbbell.png'),
   },
   {
     name: 'perfil',
     label: 'Perfil',
-    sf: 'person.fill',
-    md: 'person',
     icon: 'person',
+    image: require('../../assets/tabs/person.png'),
   },
 ] as const;

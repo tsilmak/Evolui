@@ -8,8 +8,8 @@ import { ImageCarousel } from '@/components/feed/image-carousel';
 import { PostHeader } from '@/components/feed/post-header';
 import { WorkoutExercises, WorkoutExercisesSlide } from '@/components/feed/workout-exercises';
 import { WorkoutStats } from '@/components/feed/workout-stats';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Button } from '@/components/old/button';
+import { Card } from '@/components/old/card';
 import { Text } from '@/components/ui/text';
 import { openComments } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
@@ -25,7 +25,7 @@ export function PostCard({ post }: { post: Post }) {
   };
 
   return (
-    <Card className="gap-0 p-0 md:overflow-hidden md:rounded-2xl md:border md:border-border">
+    <Card className="md:border-border gap-0 p-0 md:overflow-hidden md:rounded-2xl md:border">
       <PostHeader post={post} />
 
       <View className="gap-1 px-4 pb-3">
@@ -42,7 +42,7 @@ export function PostCard({ post }: { post: Post }) {
 
       {workout && !hasImages && <WorkoutExercises workout={workout} className="px-4 py-3" />}
 
-      <View className="gap-2 border-t border-border px-4 pb-3 pt-2">
+      <View className="border-border gap-2 border-t px-4 pb-3 pt-2">
         <View className="-ml-2 flex-row gap-1.5">
           <ActionButton
             name={liked ? 'heart' : 'heart-outline'}

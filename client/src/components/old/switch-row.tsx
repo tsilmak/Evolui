@@ -15,14 +15,14 @@ type SwitchRowProps = {
 export function SwitchRow({ icon, title, description, value, onChange }: SwitchRowProps) {
   return (
     <Pressable
-      className="flex-row items-center gap-3 rounded-xl border border-border bg-card p-4 active:opacity-70"
+      className="border-border flex-row items-center gap-3 rounded-xl border bg-card p-4 active:opacity-70"
       accessible={false}
       tabIndex={-1}
       onPress={() => onChange(!value)}>
       <Ionicons name={icon} size={22} className="text-foreground" />
       <View className="flex-1">
         <Text className="font-semibold">{title}</Text>
-        <Text className="text-sm text-muted-foreground">{description}</Text>
+        <Text className="text-muted-foreground text-sm">{description}</Text>
       </View>
       <Switch value={value} accessibilityLabel={title} onValueChange={onChange} />
     </Pressable>

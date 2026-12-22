@@ -1,9 +1,9 @@
 import { Pressable, View } from 'react-native';
 
 import Ionicons from '@/components/common/ionicons';
-import { OptionsMenu } from '@/components/common/options-menu';
+import { OptionsMenu } from '@/components/old/options-menu';
 import { FollowButton } from '@/components/profile/follow-button';
-import { UserAvatar } from '@/components/profile/user-avatar';
+import { UserAvatar } from '@/components/old/user-avatar';
 import { Text } from '@/components/ui/text';
 import { errorMessage } from '@/lib/api';
 import { confirmAction, showError } from '@/lib/confirm';

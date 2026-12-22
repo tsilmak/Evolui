@@ -1,56 +1,20 @@
-import { Text, TextClassContext } from '@/components/ui/text';
+import { StyleSheet, View, type ViewProps } from 'react-native';
+
 import { cn } from '@/lib/utils';
-import { View } from 'react-native';
 
-function Card({
-  className,
-  ...props
-}: React.ComponentProps<typeof View> & React.RefAttributes<View>) {
-  return (
-    <TextClassContext.Provider value="text-card-foreground">
-      <View
-        className={cn('flex flex-col gap-6 bg-card py-6 shadow-sm shadow-black/5', className)}
-        {...props}
-      />
-    </TextClassContext.Provider>
-  );
+export function Card({ className, ...props }: ViewProps) {
+  return <View className={cn('overflow-hidden rounded-card bg-card', className)} {...props} />;
 }
 
-function CardHeader({
-  className,
-  ...props
-}: React.ComponentProps<typeof View> & React.RefAttributes<View>) {
-  return <View className={cn('flex flex-col gap-1.5 px-6', className)} {...props} />;
-}
-
-function CardTitle({
-  className,
-  ref,
-  ...props
-}: React.ComponentProps<typeof Text> & React.RefAttributes<typeof Text>) {
+export function Separator({ inset = 0 }: { inset?: number }) {
   return (
-    <Text
-      ref={ref}
-      role="heading"
-      aria-level={3}
-      className={cn('font-semibold leading-none', className)}
-      {...props}
+    <View
+      className="bg-separator"
+      style={{ height: StyleSheet.hairlineWidth, marginLeft: inset }}
     />
   );
 }
 
-function CardContent({
-  className,
-  ...props
-}: React.ComponentProps<typeof View> & React.RefAttributes<View>) {
-  return <View className={cn('px-6', className)} {...props} />;
+export function Skeleton({ className }: { className: string }) {
+  return <View className={cn('h-3.5 rounded-[7px] bg-track', className)} />;
 }
-
-function CardFooter({
-  className,
-  ...props
-}: React.ComponentProps<typeof View> & React.RefAttributes<View>) {
-  return <View className={cn('flex flex-row items-center px-6', className)} {...props} />;
-}
-
-export { Card, CardContent, CardFooter, CardHeader, CardTitle };

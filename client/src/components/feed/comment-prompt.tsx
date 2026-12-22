@@ -10,13 +10,13 @@ export function CommentPrompt({ postId, count }: CommentPromptProps) {
     <View className="gap-2">
       {count > 0 && (
         <Pressable className="py-1" accessibilityRole="button" onPress={() => openComments(postId)}>
-          <Text className="text-sm text-muted-foreground">
+          <Text className="text-muted-foreground text-sm">
             {count === 1 ? 'Ver o comentário' : `Ver os ${count} comentários`}
           </Text>
         </Pressable>
       )}
       <Pressable
-        className="h-10 justify-center rounded-full border border-input px-4 active:opacity-70 web:hover:bg-accent"
+        className="border-input web:hover:bg-accent h-10 justify-center rounded-full border px-4 active:opacity-70"
         accessibilityRole="button"
         accessibilityLabel="Adicionar comentário"
         onPress={() => openComments(postId, true)}>

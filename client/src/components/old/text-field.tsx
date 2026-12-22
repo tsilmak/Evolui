@@ -16,7 +16,7 @@ export function TextField({ label, error, className, ...props }: TextFieldProps)
       <TextInput
         accessibilityLabel={label}
         className={cn(
-          'h-11 rounded-xl border border-input bg-background px-3 text-[16px] text-foreground shadow-sm shadow-black/5 placeholder:text-muted-foreground/50 dark:bg-input/30',
+          'border-input placeholder:text-muted-foreground/50 dark:bg-input/30 h-11 rounded-xl border bg-background px-3 text-[16px] text-foreground shadow-sm shadow-black/5',
           error && 'border-destructive',
           className
         )}

@@ -3,7 +3,7 @@ import { useEffect, type ReactNode } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Message, ScreenStatus } from '@/components/common/screen-status';
+import { Message, ScreenStatus } from '@/components/old/screen-status';
 import { ExerciseDemo } from '@/components/exercise/exercise-demo';
 import { ExerciseHistory } from '@/components/exercise/exercise-history';
 import { Text } from '@/components/ui/text';
@@ -55,7 +55,7 @@ export default function ExerciseScreen() {
         {exercise.steps.map((step, index) => (
           <View key={step} className="flex-row gap-3">
             <View className="size-7 items-center justify-center rounded-full bg-primary">
-              <Text className="text-sm font-semibold text-primary-foreground">{index + 1}</Text>
+              <Text className="text-primary-foreground text-sm font-semibold">{index + 1}</Text>
             </View>
             <Text className="flex-1">{step}</Text>
           </View>

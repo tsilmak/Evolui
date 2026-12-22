@@ -3,7 +3,7 @@ import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
 
 import Ionicons from '@/components/common/ionicons';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 
@@ -73,7 +73,7 @@ export function OptionsMenu({
         {anchor && (
           <View
             role="menu"
-            className="absolute gap-0.5 rounded-xl border border-border bg-popover p-1 shadow-lg shadow-black/15"
+            className="border-border bg-popover absolute gap-0.5 rounded-xl border p-1 shadow-lg shadow-black/15"
             style={{ width: MENU_WIDTH, ...position(anchor) }}>
             {items.map((action) => {
               const destructive = action.attributes?.destructive;
@@ -82,7 +82,7 @@ export function OptionsMenu({
                 <Pressable
                   key={action.id}
                   role="menuitem"
-                  className="flex-row items-center gap-3 rounded-lg px-3 hover:bg-accent active:bg-accent"
+                  className="hover:bg-accent active:bg-accent flex-row items-center gap-3 rounded-lg px-3"
                   style={{ height: ITEM_HEIGHT }}
                   onPress={() => {
                     close();

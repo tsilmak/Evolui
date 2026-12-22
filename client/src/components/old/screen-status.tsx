@@ -1,6 +1,6 @@
 import { ActivityIndicator, View } from 'react-native';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 
@@ -19,7 +19,7 @@ type MessageProps = { text: string; onRetry?: () => void; className?: string };
 export function Message({ text, onRetry, className }: MessageProps) {
   return (
     <View className={cn('items-center gap-3 px-6', className)}>
-      <Text className="text-center text-muted-foreground">{text}</Text>
+      <Text className="text-muted-foreground text-center">{text}</Text>
       {onRetry && (
         <Button variant="outline" onPress={onRetry}>
           <Text>Tentar novamente</Text>

@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 import { FlatList, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/common/floating-button';
+import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/old/floating-button';
 import Ionicons from '@/components/common/ionicons';
-import { Message } from '@/components/common/screen-status';
-import { SearchField } from '@/components/common/search-field';
+import { Message } from '@/components/old/screen-status';
+import { SearchField } from '@/components/old/search-field';
 import { ExerciseListItem } from '@/components/exercise/exercise-list-item';
 import { useKeyboardPadding } from '@/hooks/use-keyboard-height';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';

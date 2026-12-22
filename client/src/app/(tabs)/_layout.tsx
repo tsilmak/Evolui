@@ -1,30 +1,50 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 import { Platform, View } from 'react-native';
 
-import { ActiveMiniBar } from '@/components/workout/active/active-mini-bar';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { hasLiquidGlass } from '@/components/ui/surface';
+import { FloatingMiniBar, MiniBar } from '@/components/workout/active/mini-bar';
+import { useColors } from '@/hooks/use-colors';
 import { TABS } from '@/lib/tabs';
-
-const ANDROID_COLORS = {
-  light: { background: '#f2f1f0', indicator: '#e2e0dc' },
-  dark: { background: '#0a0a0a', indicator: '#262626' },
-};
+import { useActiveWorkoutStore } from '@/store/activeWorkout/store';
 
 export default function RouteLayout() {
-  const colorScheme = useColorScheme();
-  const colors = Platform.OS === 'android' ? ANDROID_COLORS[colorScheme] : undefined;
+  const colors = useColors();
+  const hasWorkout = useActiveWorkoutStore((s) => s.startedAt !== null);
 
   return (
     <View className="flex-1">
-      <NativeTabs backgroundColor={colors?.background}>
-        {TABS.map(({ name, label, sf, md }) => (
-          <NativeTabs.Trigger key={name} name={name} indicatorColor={colors?.indicator}>
+      <NativeTabs
+        minimizeBehavior="onScrollDown"
+        backgroundColor={Platform.OS === 'android' ? colors.card : undefined}
+        iconColor={{ default: colors.foreground, selected: colors.primary }}
+        labelStyle={{
+          default: { color: colors.foreground, fontWeight: '600' },
+          selected: { color: colors.primary },
+        }}>
+        {TABS.map(({ name, label, image }) => (
+          <NativeTabs.Trigger
+            key={name}
+            name={name}
+            indicatorColor={colors.indicator}
+            disableAutomaticContentInsets>
             <NativeTabs.Trigger.Label>{label}</NativeTabs.Trigger.Label>
-            <NativeTabs.Trigger.Icon sf={sf} md={md} />
+            <NativeTabs.Trigger.Icon src={image} renderingMode="template" />
           </NativeTabs.Trigger>
         ))}
+        {hasLiquidGlass && hasWorkout && (
+          <NativeTabs.BottomAccessory>
+            <AccessoryMiniBar />
+          </NativeTabs.BottomAccessory>
+        )}
       </NativeTabs>
-      <ActiveMiniBar />
+
+      {!hasLiquidGlass && <FloatingMiniBar />}
     </View>
   );
+}
+
+function AccessoryMiniBar() {
+  const placement = NativeTabs.BottomAccessory.usePlacement();
+
+  return <MiniBar inline={placement === 'inline'} />;
 }

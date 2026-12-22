@@ -8,7 +8,7 @@ import {
   type TextInput,
 } from 'react-native';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
 import { useActiveWorkoutStore } from '@/store/activeWorkout/store';
 
@@ -72,7 +72,7 @@ export function SetKeyboardBar() {
 
   return (
     <InputAccessoryView nativeID={SET_KEYBOARD_ID}>
-      <View className="flex-row items-center justify-end gap-2 border-t border-border bg-card px-3 py-1.5">
+      <View className="border-border flex-row items-center justify-end gap-2 border-t bg-card px-3 py-1.5">
         <Button variant="ghost" size="sm" onPress={focusNextSetInput}>
           <Text className="text-base">Seguinte</Text>
         </Button>

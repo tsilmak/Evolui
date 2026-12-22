@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { ActivityIndicator, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { TextField } from '@/components/common/text-field';
-import { Button } from '@/components/ui/button';
+import { TextField } from '@/components/old/text-field';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
 import { useKeyboardPadding } from '@/hooks/use-keyboard-height';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';

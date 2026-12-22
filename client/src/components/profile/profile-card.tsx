@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { UserAvatar } from '@/components/profile/user-avatar';
+import { UserAvatar } from '@/components/old/user-avatar';
 import { Text } from '@/components/ui/text';
 import { openConnections } from '@/lib/navigation';
 import type { PostAuthor, UserStats } from '@/store/posts';
@@ -15,7 +15,7 @@ type ProfileCardProps = {
 
 export function ProfileCard({ person, stats, locked, children }: ProfileCardProps) {
   return (
-    <View className="items-center gap-4 rounded-xl border border-border bg-card p-6">
+    <View className="border-border items-center gap-4 rounded-xl border bg-card p-6">
       <UserAvatar
         name={person.displayName}
         url={person.avatarUrl}
@@ -30,7 +30,7 @@ export function ProfileCard({ person, stats, locked, children }: ProfileCardProp
 
       {children}
 
-      <View className="w-full flex-row border-t border-border pt-3">
+      <View className="border-border w-full flex-row border-t pt-3">
         <ProfileStat value={stats?.workouts} label="Treinos" />
         <ProfileStat
           value={stats?.followers}
@@ -52,13 +52,13 @@ type ProfileStatProps = { value: number | undefined; label: string; onPress?: ()
 function ProfileStat({ value, label, onPress }: ProfileStatProps) {
   return (
     <Pressable
-      className="flex-1 items-center gap-0.5 rounded-lg py-1 active:opacity-60 web:hover:bg-accent"
+      className="web:hover:bg-accent flex-1 items-center gap-0.5 rounded-lg py-1 active:opacity-60"
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={`${value ?? 0} ${label}`}
       onPress={onPress}>
       <Text className="text-xl font-bold">{value ?? '–'}</Text>
-      <Text className="text-sm text-muted-foreground">{label}</Text>
+      <Text className="text-muted-foreground text-sm">{label}</Text>
     </Pressable>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-import { TextField } from '@/components/common/text-field';
-import { FormScreen } from '@/components/layout/form-screen';
+import { TextField } from '@/components/old/text-field';
+import { FormScreen } from '@/components/old/form-screen';
 import { Text } from '@/components/ui/text';
 import { errorMessage } from '@/lib/api';
 import { PAGE_WIDTH } from '@/lib/layout';
@@ -70,7 +70,7 @@ export default function ChangePasswordScreen() {
         maxLength={MAX_LENGTH}
         error={mismatch ? 'As passwords não são iguais' : null}
       />
-      <Text className="text-sm text-muted-foreground">
+      <Text className="text-muted-foreground text-sm">
         Ao mudar a password, as sessões abertas noutros dispositivos são terminadas.
       </Text>
       {error && <Text className="text-sm text-destructive">{error}</Text>}

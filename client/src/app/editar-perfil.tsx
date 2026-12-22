@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
 import Ionicons from '@/components/common/ionicons';
-import { SwitchRow } from '@/components/common/switch-row';
-import { TextField } from '@/components/common/text-field';
-import { FormScreen } from '@/components/layout/form-screen';
-import { UserAvatar } from '@/components/profile/user-avatar';
-import { Button } from '@/components/ui/button';
+import { SwitchRow } from '@/components/old/switch-row';
+import { TextField } from '@/components/old/text-field';
+import { FormScreen } from '@/components/old/form-screen';
+import { UserAvatar } from '@/components/old/user-avatar';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
 import { errorMessage } from '@/lib/api';
 import { chooseAction, showError } from '@/lib/confirm';
@@ -113,7 +113,7 @@ function EditProfileForm({ user }: { user: User }) {
           returnKeyType="done"
           error={trimmed ? null : 'O nome não pode ficar vazio'}
         />
-        <Text className="text-sm text-muted-foreground">
+        <Text className="text-muted-foreground text-sm">
           O teu username é @{user.username} e não pode ser alterado.
         </Text>
       </View>

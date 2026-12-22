@@ -2,9 +2,9 @@ import { Pressable, View } from 'react-native';
 import { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GlassSurface, hasLiquidGlass } from '@/components/common/glass-surface';
+import { GlassSurface, hasLiquidGlass } from '@/components/old/glass-surface';
 import { TransitionView } from '@/components/common/transition-view';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { centered, PAGE_WIDTH } from '@/lib/layout';
@@ -47,7 +47,7 @@ export function FloatingButton({ label, onPress, disabled = false }: FloatingBut
               accessibilityState={{ disabled }}
               disabled={disabled}
               onPress={onPress}>
-              <Text className="text-lg font-semibold text-primary-foreground">{label}</Text>
+              <Text className="text-primary-foreground text-lg font-semibold">{label}</Text>
             </Pressable>
           </GlassSurface>
         ) : (

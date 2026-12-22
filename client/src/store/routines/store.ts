@@ -3,6 +3,8 @@ import { create } from 'zustand';
 import { authRequest } from '@/store/auth';
 import type { ExerciseInput, Routine } from '@/store/types';
 
+export const MAX_ROUTINES = 10;
+
 type RoutinesStatus = 'loading' | 'ready' | 'error';
 
 export const useRoutinesStore = create<{ routines: Routine[]; status: RoutinesStatus }>(() => ({

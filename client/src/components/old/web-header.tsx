@@ -8,7 +8,7 @@ export function WebHeader({ options }: NativeStackHeaderProps) {
   const { title, headerLeft: Left, headerRight: Right } = options;
 
   return (
-    <View className="border-b border-border bg-background">
+    <View className="border-border border-b bg-background">
       <View className="h-14 flex-row items-center gap-2 px-2" style={centered(PAGE_WIDTH.form)}>
         {Left && <Left canGoBack={false} />}
 

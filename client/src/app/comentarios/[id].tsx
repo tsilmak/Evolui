@@ -4,9 +4,9 @@ import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Ionicons from '@/components/common/ionicons';
-import { Message, ScreenStatus } from '@/components/common/screen-status';
-import { UserAvatar } from '@/components/profile/user-avatar';
-import { Button } from '@/components/ui/button';
+import { Message, ScreenStatus } from '@/components/old/screen-status';
+import { UserAvatar } from '@/components/old/user-avatar';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useRequest } from '@/hooks/use-request';
@@ -96,7 +96,7 @@ export default function CommentsScreen() {
       )}
 
       <View
-        className="border-t border-border bg-background"
+        className="border-border border-t bg-background"
         style={{ paddingBottom: keyboardHeight ? 8 : bottom + 8 }}>
         <View className="flex-row items-end gap-2 px-4 pt-2" style={centered(PAGE_WIDTH.feed)}>
           <TextInput
@@ -108,7 +108,7 @@ export default function CommentsScreen() {
             rows={1}
             maxLength={MAX_LENGTH}
             autoFocus={escrever === '1'}
-            className="max-h-32 min-h-11 flex-1 rounded-3xl border border-input bg-background px-4 py-2.5 text-[16px] text-foreground placeholder:text-muted-foreground/50 dark:bg-input/30"
+            className="border-input placeholder:text-muted-foreground/50 dark:bg-input/30 max-h-32 min-h-11 flex-1 rounded-3xl border bg-background px-4 py-2.5 text-[16px] text-foreground"
           />
           <Button
             size="icon"
@@ -151,7 +151,7 @@ function CommentRow({ comment, canDelete, onDelete }: CommentRowProps) {
             onPress={() => openProfile(author.id)}>
             {author.displayName}
           </Text>
-          <Text className="text-sm text-muted-foreground">{formatTimeAgo(comment.createdAt)}</Text>
+          <Text className="text-muted-foreground text-sm">{formatTimeAgo(comment.createdAt)}</Text>
         </View>
         <Text>{comment.text}</Text>
       </View>

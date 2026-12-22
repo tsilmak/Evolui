@@ -9,8 +9,8 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Ionicons from '@/components/common/ionicons';
-import { tabularNums } from '@/components/common/stat';
-import { Button } from '@/components/ui/button';
+import { tabularNums } from '@/components/old/stat';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
 import { Countdown } from '@/components/workout/active/clock';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
@@ -40,7 +40,7 @@ function RestTimerBar({ endsAt, duration }: Rest) {
   return (
     <View
       className={cn(
-        'rounded-t-3xl border-t border-border bg-card px-4 shadow-lg shadow-black/10',
+        'border-border rounded-t-3xl border-t bg-card px-4 shadow-lg shadow-black/10',
         compact ? 'gap-3 pt-4' : 'gap-5 pt-6'
       )}
       style={[

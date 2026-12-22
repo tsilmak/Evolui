@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/old/avatar';
 import { Text } from '@/components/ui/text';
 import { mediaUrl } from '@/lib/api';
 import { getInitials } from '@/lib/format';

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/common/floating-button';
+import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/old/floating-button';
 import { useKeyboardPadding } from '@/hooks/use-keyboard-height';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
 import { centered, PAGE_WIDTH } from '@/lib/layout';

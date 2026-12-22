@@ -1,8 +1,8 @@
 import { router, type Href } from 'expo-router';
 
-import { chooseAction } from '@/lib/confirm';
-import { startWorkout } from '@/store/activeWorkout/actions';
-import { useActiveWorkoutStore } from '@/store/activeWorkout/store';
+import { chooseAction, confirmAction } from '@/lib/confirm';
+import { clearWorkout, startWorkout } from '@/store/activeWorkout/actions';
+import { selectTotals, useActiveWorkoutStore } from '@/store/activeWorkout/store';
 import { useAuthStore } from '@/store/auth';
 import { startDraft } from '@/store/routines/draft';
 import type { Routine } from '@/store/types';
@@ -61,11 +61,25 @@ export const startRoutine = (routine: Routine) => {
   if (activeId === null) return startNew();
 
   chooseAction(
-    'Treino ativo',
-    'Já tens um treino a decorrer. Se começares outro, as séries feitas não ficam guardadas.',
+    'Já tens um treino a decorrer',
+    hasDoneSets()
+      ? 'Se começares outro, as séries feitas não ficam guardadas.'
+      : 'O que queres fazer?',
     [
       { text: 'Continuar o atual', onPress: openWorkout },
       { text: 'Começar novo', onPress: startNew, destructive: true },
     ]
   );
 };
+
+export const stopWorkout = () =>
+  confirmAction(
+    'Parar treino',
+    hasDoneSets()
+      ? 'As séries feitas não ficam guardadas.'
+      : 'Tens a certeza que desejas parar o treino atual?',
+    'Parar',
+    clearWorkout
+  );
+
+const hasDoneSets = () => selectTotals(useActiveWorkoutStore.getState()).sets > 0;

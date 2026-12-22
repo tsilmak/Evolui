@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
-import { Stat } from '@/components/common/stat';
+import { Stat } from '@/components/old/stat';
 import { ElapsedTime } from '@/components/workout/active/clock';
 import { formatVolume } from '@/lib/format';
 import { centered, PAGE_WIDTH } from '@/lib/layout';
@@ -14,7 +14,7 @@ export function ActiveHeader() {
   if (startedAt === null) return null;
 
   return (
-    <View className="border-b-[0.5px] border-border">
+    <View className="border-border border-b-[0.5px]">
       <View className="flex-row py-1.5 pl-5 pr-9" style={centered(PAGE_WIDTH.form)}>
         <Stat
           label="Tempo"

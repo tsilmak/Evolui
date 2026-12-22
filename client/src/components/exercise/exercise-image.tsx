@@ -6,8 +6,9 @@ export function ExerciseImage({ uri, className }: { uri: string; className?: str
   return (
     <Image
       source={uri}
-      className={cn('size-12 rounded-full border border-border bg-muted', className)}
+      className={cn('size-12 rounded-xl bg-track', className)}
       contentFit="cover"
+      contentPosition={{ top: '30%', left: '50%' }}
       accessible={false}
     />
   );

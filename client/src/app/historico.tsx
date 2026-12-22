@@ -2,8 +2,8 @@ import { ActivityIndicator, FlatList, Platform, Pressable, View } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Ionicons from '@/components/common/ionicons';
-import { ScreenStatus } from '@/components/common/screen-status';
-import { SwipeToDelete } from '@/components/common/swipe-to-delete';
+import { ScreenStatus } from '@/components/old/screen-status';
+import { SwipeToDelete } from '@/components/old/swipe-to-delete';
 import { WebDeleteButton } from '@/components/common/web-delete-button';
 import { Text } from '@/components/ui/text';
 import { usePagedList } from '@/hooks/use-paged-list';
@@ -71,7 +71,7 @@ export default function HistoryScreen() {
       ListEmptyComponent={
         <View className="flex-1 items-center justify-center gap-3 px-6">
           <Ionicons name="time-outline" size={36} className="text-muted-foreground" />
-          <Text className="text-center text-muted-foreground">
+          <Text className="text-muted-foreground text-center">
             Ainda não concluíste nenhum treino. Quando concluíres, aparece aqui.
           </Text>
         </View>
@@ -86,8 +86,8 @@ function DateBadge({ iso }: { iso: string }) {
   return (
     <View className="min-h-14 w-14 items-center justify-center rounded-xl bg-muted py-1">
       <Text className="text-xl font-bold leading-6">{day}</Text>
-      <Text className="text-sm font-semibold uppercase text-muted-foreground">{month}</Text>
-      {year && <Text className="text-xs text-muted-foreground">{year}</Text>}
+      <Text className="text-muted-foreground text-sm font-semibold uppercase">{month}</Text>
+      {year && <Text className="text-muted-foreground text-xs">{year}</Text>}
     </View>
   );
 }
@@ -106,9 +106,9 @@ function HistoryRow({ session, onDelete }: { session: WorkoutSession; onDelete: 
 
   return (
     <SwipeToDelete enabled={Platform.OS !== 'web'} onDelete={onDelete}>
-      <View className="flex-row items-center border-b border-border bg-background web:pr-3">
+      <View className="border-border flex-row items-center border-b bg-background web:pr-3">
         <Pressable
-          className="flex-1 flex-row items-center gap-3 px-4 py-3.5 active:opacity-70 web:hover:bg-accent"
+          className="web:hover:bg-accent flex-1 flex-row items-center gap-3 px-4 py-3.5 active:opacity-70"
           accessibilityRole="button"
           accessibilityLabel={`Ver ${session.name}`}
           onPress={() => openWorkoutSession(session.id)}>
@@ -117,11 +117,11 @@ function HistoryRow({ session, onDelete }: { session: WorkoutSession; onDelete: 
             <Text className="text-lg font-semibold" numberOfLines={1}>
               {session.name}
             </Text>
-            <Text className="text-sm text-muted-foreground" numberOfLines={1}>
+            <Text className="text-muted-foreground text-sm" numberOfLines={1}>
               {summary}
             </Text>
             {names ? (
-              <Text className="text-sm text-muted-foreground" numberOfLines={1}>
+              <Text className="text-muted-foreground text-sm" numberOfLines={1}>
                 {names}
               </Text>
             ) : null}

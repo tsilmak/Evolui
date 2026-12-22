@@ -3,8 +3,8 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Ionicons from '@/components/common/ionicons';
-import { ScreenStatus } from '@/components/common/screen-status';
-import { Stat } from '@/components/common/stat';
+import { ScreenStatus } from '@/components/old/screen-status';
+import { Stat } from '@/components/old/stat';
 import { ExerciseImage } from '@/components/exercise/exercise-image';
 import { CommentPrompt } from '@/components/feed/comment-prompt';
 import { ImageCarousel } from '@/components/feed/image-carousel';
@@ -64,17 +64,17 @@ export default function WorkoutSessionScreen() {
       )}
 
       <View className="gap-2">
-        <Text className="text-sm text-muted-foreground">{byline}</Text>
+        <Text className="text-muted-foreground text-sm">{byline}</Text>
         <Text className="text-3xl font-bold">{title}</Text>
         {title !== session.name && (
           <View className="flex-row items-center gap-1.5 self-start rounded-full bg-muted px-3 py-1">
             <Ionicons name="barbell-outline" size={14} className="text-muted-foreground" />
-            <Text className="text-sm font-medium text-muted-foreground">{session.name}</Text>
+            <Text className="text-muted-foreground text-sm font-medium">{session.name}</Text>
           </View>
         )}
       </View>
 
-      <View className="flex-row rounded-2xl border border-border bg-card">
+      <View className="border-border flex-row rounded-2xl border bg-card">
         <Stat label="Tempo" value={formatDuration(durationSeconds)} {...BIG_STAT} />
         <StatDivider />
         {volume > 0 && (
@@ -106,7 +106,7 @@ export default function WorkoutSessionScreen() {
 }
 
 function StatDivider() {
-  return <View className="my-4 w-px bg-border" />;
+  return <View className="bg-border my-4 w-px" />;
 }
 
 function SetsHeader() {
@@ -125,7 +125,7 @@ function ExerciseCard({ exercise }: { exercise: SessionExercise }) {
   const volume = volumeOf(sets);
 
   return (
-    <View className="overflow-hidden rounded-2xl border border-border bg-card">
+    <View className="border-border overflow-hidden rounded-2xl border bg-card">
       <Pressable
         className="flex-row items-center gap-3 p-4 active:opacity-60 web:hover:bg-muted"
         accessibilityRole="button"
@@ -136,7 +136,7 @@ function ExerciseCard({ exercise }: { exercise: SessionExercise }) {
           <Text className="text-lg font-semibold" numberOfLines={1}>
             {exercise.name}
           </Text>
-          <Text className="text-sm text-muted-foreground">
+          <Text className="text-muted-foreground text-sm">
             {plural(sets.length, 'série', 'séries')}
             {volume > 0 && ` · ${formatVolume(volume)}`}
           </Text>
@@ -148,8 +148,8 @@ function ExerciseCard({ exercise }: { exercise: SessionExercise }) {
       {sets.map((set, index) => (
         <View
           key={set.id}
-          className={cn('flex-row items-center px-4 py-3', index > 0 && 'border-t border-border')}>
-          <Text className="w-16 font-semibold text-muted-foreground">{index + 1}</Text>
+          className={cn('flex-row items-center px-4 py-3', index > 0 && 'border-border border-t')}>
+          <Text className="text-muted-foreground w-16 font-semibold">{index + 1}</Text>
           <Text className="flex-1 text-base font-medium">
             {set.kg ? formatDecimal(set.kg) : '—'}
           </Text>

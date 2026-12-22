@@ -1,5 +1,5 @@
 import Ionicons from '@/components/common/ionicons';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
 
 export function AddSetButton({ disabled, onPress }: { disabled?: boolean; onPress: () => void }) {

@@ -4,7 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 import Ionicons from '@/components/common/ionicons';
 import { ExerciseReorder } from '@/components/exercise/exercise-reorder';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
 import { ExerciseCard } from '@/components/workout/active/exercise-card';
 import { exerciseListRef } from '@/components/workout/sets/set-keyboard';
@@ -45,7 +45,7 @@ export function ActiveBody() {
           ListEmptyComponent={EmptyWorkout}
           ListFooterComponent={
             exerciseIds.length > 0 ? (
-              <View className="mt-8 border-t border-border px-4 pt-6">
+              <View className="border-border mt-8 border-t px-4 pt-6">
                 <AddExerciseButton />
               </View>
             ) : undefined

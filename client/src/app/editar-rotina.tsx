@@ -4,7 +4,7 @@ import { Platform, Pressable, TextInput } from 'react-native';
 
 import Ionicons from '@/components/common/ionicons';
 import { ExerciseReorder } from '@/components/exercise/exercise-reorder';
-import { FormScreen } from '@/components/layout/form-screen';
+import { FormScreen } from '@/components/old/form-screen';
 import { Text } from '@/components/ui/text';
 import { DraftExercise } from '@/components/workout/draft/draft-exercise';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
@@ -67,7 +67,7 @@ export default function EditRoutineScreen() {
           autoFocus={!id}
           maxLength={40}
           returnKeyType="done"
-          className="mx-4 rounded p-0 text-[28px] font-bold text-foreground placeholder:text-muted-foreground/40 web:outline-offset-4"
+          className="placeholder:text-muted-foreground/40 mx-4 rounded p-0 text-[28px] font-bold text-foreground web:outline-offset-4"
         />
 
         {exercises.length > 0 ? (
@@ -75,7 +75,7 @@ export default function EditRoutineScreen() {
             {exercises.map((exercise, index) => (
               <DraftExercise key={exercise.id} exercise={exercise} index={index} />
             ))}
-            <Text className="-mt-4 px-4 text-sm text-muted-foreground">
+            <Text className="text-muted-foreground -mt-4 px-4 text-sm">
               Ao mudar uma série, as seguintes com o mesmo valor acompanham.{' '}
               {Platform.OS === 'web'
                 ? 'Usa o ícone do lixo para remover uma série e o menu de cada exercício para o reordenar.'
@@ -83,7 +83,7 @@ export default function EditRoutineScreen() {
             </Text>
           </>
         ) : (
-          <Text className="px-4 text-muted-foreground">Começa por adicionar exercícios.</Text>
+          <Text className="text-muted-foreground px-4">Começa por adicionar exercícios.</Text>
         )}
 
         <Pressable

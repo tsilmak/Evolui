@@ -1,0 +1,40 @@
+{
+  "light": {
+    "background": "#f2f2f7",
+    "card": "#ffffff",
+    "surface": "#ffffff",
+    "thumb": "#ffffff",
+    "foreground": "#000000",
+    "muted": "#66666b",
+    "primary": "#2563eb",
+    "button": "#2563eb",
+    "destructive": "#d70015",
+    "success": "#1f9d4d",
+    "done": "#e9f8ee",
+    "like": "#e0244e",
+    "bar": "#c3d7fd",
+    "separator": "rgba(60, 60, 67, 0.18)",
+    "fill": "rgba(118, 118, 128, 0.1)",
+    "track": "rgba(118, 118, 128, 0.14)",
+    "indicator": "rgba(118, 118, 128, 0.16)"
+  },
+  "dark": {
+    "background": "#000000",
+    "card": "#1c1c1e",
+    "surface": "#2c2c2e",
+    "thumb": "#636366",
+    "foreground": "#ffffff",
+    "muted": "#a2a2a9",
+    "primary": "#6fa7ff",
+    "button": "#2f6bea",
+    "destructive": "#ff928b",
+    "success": "#30d158",
+    "done": "#12281a",
+    "like": "#ff4f74",
+    "bar": "#24427f",
+    "separator": "rgba(110, 110, 116, 0.45)",
+    "fill": "rgba(118, 118, 128, 0.26)",
+    "track": "rgba(118, 118, 128, 0.28)",
+    "indicator": "rgba(120, 120, 128, 0.24)"
+  }
+}

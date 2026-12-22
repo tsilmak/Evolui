@@ -2,7 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import type { TextInput } from 'react-native';
 
 import { AuthScreen } from '@/components/auth/auth-screen';
-import { TextField } from '@/components/common/text-field';
+import { TextField } from '@/components/old/text-field';
 import { errorMessage } from '@/lib/api';
 import { signUp, type SignUpInput } from '@/store/auth';
 

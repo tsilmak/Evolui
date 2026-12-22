@@ -3,36 +3,20 @@ import { Alert, Platform } from 'react-native';
 import { showDialog, type DialogChoice } from '@/store/dialog';
 
 export const chooseAction = (title: string, message: string, choices: DialogChoice[]) => {
-  if (Platform.OS === 'web') {
-    showDialog({ title, message, choices });
-    return;
-  }
+  if (Platform.OS !== 'ios') return showDialog({ title, message, choices });
 
-  const fitsCancel = Platform.OS !== 'android' || choices.length < 3;
-
-  Alert.alert(
-    title,
-    message,
-    [
-      ...(fitsCancel ? [{ text: 'Cancelar', style: 'cancel' as const }] : []),
-      ...choices.map(({ text, onPress, destructive }) => ({
-        text,
-        onPress,
-        style: destructive ? ('destructive' as const) : ('default' as const),
-      })),
-    ],
-    { cancelable: true }
-  );
+  Alert.alert(title, message, [
+    ...choices.map(({ text, onPress, destructive }) => ({
+      text,
+      onPress,
+      style: destructive ? ('destructive' as const) : ('default' as const),
+      isPreferred: !destructive,
+    })),
+    { text: choices.length > 0 ? 'Cancelar' : 'OK', style: 'cancel' },
+  ]);
 };
 
-export const showError = (title: string, message: string) => {
-  if (Platform.OS === 'web') {
-    showDialog({ title, message, choices: [] });
-    return;
-  }
-
-  Alert.alert(title, message);
-};
+export const showError = (title: string, message: string) => chooseAction(title, message, []);
 
 export const confirmAction = (
   title: string,

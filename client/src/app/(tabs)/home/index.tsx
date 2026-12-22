@@ -1,8 +1,8 @@
 import { ActivityIndicator, FlatList, View } from 'react-native';
 
-import { Message } from '@/components/common/screen-status';
+import { Message } from '@/components/old/screen-status';
 import { PostCard } from '@/components/feed/post-card';
-import { useMiniBarSpace } from '@/components/workout/active/active-mini-bar';
+import { useMiniBarSpace } from '@/components/workout/active/mini-bar';
 import { useRefreshControl } from '@/hooks/use-refresh-control';
 import { centered, PAGE_WIDTH } from '@/lib/layout';
 import { useFeed, type Post } from '@/store/posts';

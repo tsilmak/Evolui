@@ -21,7 +21,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import Ionicons from '@/components/common/ionicons';
 import { TransitionView } from '@/components/common/transition-view';
 import { ExerciseImage } from '@/components/exercise/exercise-image';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
 import { centered, PAGE_WIDTH } from '@/lib/layout';
 import type { Exercise } from '@/store/types';
@@ -89,7 +89,7 @@ export function ExerciseReorder({ exercises, onMove, top = 0, children }: Exerci
           exiting={FadeOut.duration(150)}
           style={[StyleSheet.absoluteFill, { top }]}>
           <View className="flex-1 bg-background">
-            <View className="border-b border-border">
+            <View className="border-border border-b">
               <View
                 className="flex-row items-center justify-between py-2 pl-4 pr-3"
                 style={centered(PAGE_WIDTH.form)}>
@@ -317,7 +317,7 @@ function ReorderRow({
       <GestureDetector gesture={handle}>
         <View className="mx-2 flex-1 flex-row items-center gap-3 pl-2">
           {dragged && (
-            <View className="absolute inset-0 rounded-xl border border-border bg-card shadow-lg shadow-black/20" />
+            <View className="border-border absolute inset-0 rounded-xl border bg-card shadow-lg shadow-black/20" />
           )}
           <ExerciseImage uri={exercise.imgURL} />
           <Text className="flex-1 text-xl font-semibold text-primary" numberOfLines={1}>

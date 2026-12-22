@@ -11,7 +11,7 @@ type StatProps = { label: string; value: ReactNode; className?: string; valueCla
 export function Stat({ label, value, className, valueClassName }: StatProps) {
   return (
     <View className={cn('gap-0.5', className)}>
-      <Text className="text-sm text-muted-foreground">{label}</Text>
+      <Text className="text-muted-foreground text-sm">{label}</Text>
       <Text
         className={cn('text-base font-semibold', valueClassName)}
         style={tabularNums}

@@ -1,7 +1,7 @@
 import { Platform, View } from 'react-native';
 
 import { NumberInput } from '@/components/common/number-input';
-import { SwipeToDelete } from '@/components/common/swipe-to-delete';
+import { SwipeToDelete } from '@/components/old/swipe-to-delete';
 import { WebDeleteButton, WebDeleteSpacer } from '@/components/common/web-delete-button';
 import { ExerciseHeader } from '@/components/exercise/exercise-header';
 import { Text } from '@/components/ui/text';
@@ -41,9 +41,9 @@ export function DraftExercise({ exercise, index }: { exercise: ExerciseInput; in
 
       <View>
         <View className="flex-row px-4 py-1">
-          <Text className="w-12 text-center font-medium text-muted-foreground">Série</Text>
-          <Text className="flex-1 text-center font-medium text-muted-foreground">Kg</Text>
-          <Text className="flex-1 text-center font-medium text-muted-foreground">Reps</Text>
+          <Text className="text-muted-foreground w-12 text-center font-medium">Série</Text>
+          <Text className="text-muted-foreground flex-1 text-center font-medium">Kg</Text>
+          <Text className="text-muted-foreground flex-1 text-center font-medium">Reps</Text>
           <WebDeleteSpacer />
         </View>
 

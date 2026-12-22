@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Stat } from '@/components/common/stat';
+import { Stat } from '@/components/old/stat';
 import { Text } from '@/components/ui/text';
 import { formatSet, formatShortDate } from '@/lib/format';
 import type { ExerciseSession } from '@/store/exercises';
@@ -34,7 +34,7 @@ export function ExerciseHistory({ sessions }: { sessions: ExerciseSession[] }) {
       </View>
 
       {sessions.slice(0, SHOWN_SESSIONS).map((session, sessionIndex) => (
-        <View key={sessionIndex} className="gap-2 rounded-xl border border-border bg-card p-4">
+        <View key={sessionIndex} className="border-border gap-2 rounded-xl border bg-card p-4">
           <Text className="font-semibold">{formatShortDate(session.date)}</Text>
           {session.sets.map((set, index) => (
             <View key={index} className="flex-row justify-between">

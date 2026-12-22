@@ -1,17 +1,17 @@
 import { router } from 'expo-router';
 import { ActivityIndicator, Platform, Pressable, ScrollView, View } from 'react-native';
 
-import { EmptyState } from '@/components/common/empty-state';
+import { EmptyState } from '@/components/old/empty-state';
 import Ionicons from '@/components/common/ionicons';
-import { Message } from '@/components/common/screen-status';
+import { Message } from '@/components/old/screen-status';
 import { ActivityChart } from '@/components/profile/activity-chart';
 import { ProfileCard } from '@/components/profile/profile-card';
 import { ThemePicker } from '@/components/profile/theme-picker';
 import { UserRow } from '@/components/profile/user-row';
 import { WorkoutGrid } from '@/components/profile/workout-grid';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/old/button';
 import { Text } from '@/components/ui/text';
-import { useMiniBarSpace } from '@/components/workout/active/active-mini-bar';
+import { useMiniBarSpace } from '@/components/workout/active/mini-bar';
 import { useRefreshControl } from '@/hooks/use-refresh-control';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
 import { errorMessage } from '@/lib/api';
@@ -66,7 +66,7 @@ export default function ProfileScreen() {
             {weeks && <ActivityChart weeks={weeks} />}
 
             <Pressable
-              className="flex-row items-center gap-3 rounded-xl border border-border bg-card p-4 active:opacity-70 web:hover:bg-accent"
+              className="border-border web:hover:bg-accent flex-row items-center gap-3 rounded-xl border bg-card p-4 active:opacity-70"
               accessibilityRole="button"
               onPress={openHistory}>
               <View className="size-10 items-center justify-center rounded-full bg-muted">
@@ -74,7 +74,7 @@ export default function ProfileScreen() {
               </View>
               <View className="flex-1">
                 <Text className="font-semibold">Histórico de treinos</Text>
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-muted-foreground text-sm">
                   {stats ? plural(stats.workouts, 'treino concluído', 'treinos concluídos') : ' '}
                 </Text>
               </View>

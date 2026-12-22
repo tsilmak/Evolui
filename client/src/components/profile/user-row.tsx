@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { FollowButton } from '@/components/profile/follow-button';
-import { UserAvatar } from '@/components/profile/user-avatar';
+import { UserAvatar } from '@/components/old/user-avatar';
 import { Text } from '@/components/ui/text';
 import { openProfile } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
@@ -23,7 +23,7 @@ export function UserRow({ user, className, children }: UserRowProps) {
           <Text className="font-semibold" numberOfLines={1}>
             {user.displayName}
           </Text>
-          <Text className="text-sm text-muted-foreground" numberOfLines={1}>
+          <Text className="text-muted-foreground text-sm" numberOfLines={1}>
             @{user.username}
           </Text>
         </View>
