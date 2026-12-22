@@ -207,7 +207,7 @@ class DemoDataSeeder implements ApplicationRunner {
 			for (var set : exercise.sets()) {
 				sets.add(new WorkoutRequest.SetItem(heavier(set.kg(), progress), set.reps()));
 			}
-			exercises.add(new WorkoutRequest.ExerciseItem(exercise.exerciseId(), exercise.restSeconds(), sets));
+			exercises.add(new WorkoutRequest.ExerciseItem(null, exercise.exerciseId(), exercise.restSeconds(), sets));
 		}
 
 		return workouts.create(user.getId(),

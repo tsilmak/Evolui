@@ -1,9 +1,7 @@
 package com.evolui.workout;
 
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -104,21 +102,14 @@ public class WorkoutService {
 	}
 
 	@Transactional(readOnly = true)
-	public Map<String, List<SetValues>> lastSetsByExercise(UUID userId, Collection<String> exerciseIds) {
-		if (exerciseIds.isEmpty()) {
-			return Map.of();
-		}
-		var lastSets = new HashMap<String, List<SetValues>>();
-		for (var exercise : sessionExercises.findLatestPerExercise(userId, exerciseIds)) {
-			lastSets.put(exercise.getExercise().getId(), exercise.setValues());
-		}
-		return lastSets;
+	public List<SessionExercise> latestPerExercise(UUID userId, Collection<String> exerciseIds) {
+		return exerciseIds.isEmpty() ? List.of() : sessionExercises.findLatestPerExercise(userId, exerciseIds);
 	}
 
 	private static void saveRestTimes(Routine routine, WorkoutRequest request) {
 		for (var exercise : routine.getExercises()) {
 			for (var item : request.exercises()) {
-				if (item.exerciseId().equals(exercise.getExercise().getId())) {
+				if (exercise.getId().toString().equals(item.routineExerciseId())) {
 					exercise.setRestSeconds(item.restSeconds());
 				}
 			}

@@ -267,10 +267,9 @@ class ApiTests {
 	@Test
 	void workoutSavesRestTimesToItsRoutine() throws Exception {
 		var token = token(register());
-		var routine = mvc.perform(json(post("/routines"), token, """
-			{ "name": "Pernas", "exercises": [{ "exerciseId": "agachamento", "restSeconds": 90, "sets": [{ "kg": 60, "reps": 8 }] }] }
-			""")).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+		var routine = createRoutineWithRepeatedExercise(token);
 		String routineId = JsonPath.read(routine, "$.id");
+		String secondId = JsonPath.read(routine, "$.exercises[1].id");
 
 		mvc.perform(json(post("/workouts"), token, """
 			{
@@ -278,12 +277,41 @@ class ApiTests {
 			  "name": "Pernas",
 			  "startedAt": "2026-01-02T10:00:00Z",
 			  "finishedAt": "2026-01-02T11:00:00Z",
-			  "exercises": [{ "exerciseId": "agachamento", "restSeconds": 120, "sets": [{ "kg": 60, "reps": 8 }] }]
+			  "exercises": [
+			    { "routineExerciseId": "%s", "exerciseId": "agachamento", "restSeconds": 45, "sets": [{ "kg": 60, "reps": 8 }] },
+			    { "routineExerciseId": "1767348000000-1", "exerciseId": "agachamento", "restSeconds": 30, "sets": [{ "kg": 60, "reps": 8 }] }
+			  ]
 			}
-			""".formatted(routineId))).andExpect(status().isCreated());
+			""".formatted(routineId, secondId))).andExpect(status().isCreated());
 
 		mvc.perform(get("/routines").header("Authorization", "Bearer " + token))
-			.andExpect(jsonPath("$[0].exercises[0].restSeconds").value(120));
+			.andExpect(jsonPath("$[0].exercises[0].restSeconds").value(180))
+			.andExpect(jsonPath("$[0].exercises[1].restSeconds").value(45));
+	}
+
+	@Test
+	void repeatedExerciseShowsItsOwnPreviousSets() throws Exception {
+		var token = token(register());
+		createRoutineWithRepeatedExercise(token);
+
+		mvc.perform(json(post("/workouts"), token, """
+			{
+			  "name": "Pernas",
+			  "startedAt": "2026-01-02T10:00:00Z",
+			  "finishedAt": "2026-01-02T11:00:00Z",
+			  "exercises": [
+			    { "exerciseId": "agachamento", "restSeconds": 180, "sets": [{ "kg": 100, "reps": 5 }] },
+			    { "exerciseId": "agachamento", "restSeconds": 60, "sets": [{ "kg": 70, "reps": 12 }] }
+			  ]
+			}
+			""")).andExpect(status().isCreated());
+		mvc.perform(get("/routines").header("Authorization", "Bearer " + token))
+			.andExpect(jsonPath("$[0].exercises[0].sets[0].previous.kg").value(100))
+			.andExpect(jsonPath("$[0].exercises[1].sets[0].previous.kg").value(70));
+
+		mvc.perform(json(post("/workouts"), token, workoutBody(false, null))).andExpect(status().isCreated());
+		mvc.perform(get("/routines").header("Authorization", "Bearer " + token))
+			.andExpect(jsonPath("$[0].exercises[0].sets[0].previous.kg").value(100));
 	}
 
 	@Test
@@ -328,6 +356,18 @@ class ApiTests {
 			  "exercises": [{ "exerciseId": "agachamento", "restSeconds": 90, "sets": [] }]
 			}
 			""")).andExpect(status().isBadRequest());
+	}
+
+	private String createRoutineWithRepeatedExercise(String token) throws Exception {
+		return mvc.perform(json(post("/routines"), token, """
+			{
+			  "name": "Pernas",
+			  "exercises": [
+			    { "exerciseId": "agachamento", "restSeconds": 180, "sets": [{ "kg": 60, "reps": 8 }] },
+			    { "exerciseId": "agachamento", "restSeconds": 60, "sets": [{ "kg": 60, "reps": 8 }] }
+			  ]
+			}
+			""")).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
 	}
 
 	private String createPost(String token) throws Exception {

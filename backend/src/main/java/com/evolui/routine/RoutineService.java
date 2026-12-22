@@ -2,7 +2,6 @@ package com.evolui.routine;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -13,6 +12,7 @@ import com.evolui.error.BadRequestException;
 import com.evolui.error.NotFoundException;
 import com.evolui.exercise.ExerciseImages;
 import com.evolui.exercise.ExerciseService;
+import com.evolui.workout.SessionExercise;
 import com.evolui.workout.SetValues;
 import com.evolui.workout.WorkoutService;
 
@@ -112,15 +112,20 @@ public class RoutineService {
 			.flatMap(routine -> routine.getExercises().stream())
 			.map(exercise -> exercise.getExercise().getId())
 			.collect(Collectors.toSet());
-		var previousSets = workouts.lastSetsByExercise(userId, exerciseIds);
+		var latest = workouts.latestPerExercise(userId, exerciseIds);
 
-		return list.stream().map(routine -> mapRoutine(routine, previousSets)).toList();
+		return list.stream().map(routine -> mapRoutine(routine, latest)).toList();
 	}
 
-	private RoutineResponse mapRoutine(Routine routine, Map<String, List<SetValues>> previousSets) {
-		var items = routine.getExercises().stream()
-			.map(exercise -> mapExercise(exercise, previousSets.getOrDefault(exercise.getExercise().getId(), List.of())))
-			.toList();
+	private RoutineResponse mapRoutine(Routine routine, List<SessionExercise> latest) {
+		var unused = new ArrayList<>(latest);
+		var items = new ArrayList<RoutineResponse.ExerciseItem>();
+		for (var exercise : routine.getExercises()) {
+			var exerciseId = exercise.getExercise().getId();
+			var previous = unused.stream().filter(e -> e.getExercise().getId().equals(exerciseId)).findFirst();
+			previous.ifPresent(unused::remove);
+			items.add(mapExercise(exercise, previous.map(SessionExercise::setValues).orElse(List.of())));
+		}
 		return new RoutineResponse(routine.getId(), routine.getName(), items);
 	}
 

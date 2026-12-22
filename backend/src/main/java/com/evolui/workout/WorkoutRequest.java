@@ -25,6 +25,7 @@ public record WorkoutRequest(
 	@Valid PostRequests.WorkoutShare post) {
 
 	public record ExerciseItem(
+		String routineExerciseId,
 		@NotBlank String exerciseId,
 		@NotNull @PositiveOrZero Integer restSeconds,
 		@NotEmpty @Size(max = 50) List<@Valid @NotNull SetItem> sets) {

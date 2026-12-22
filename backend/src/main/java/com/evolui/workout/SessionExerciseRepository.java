@@ -18,11 +18,14 @@ public interface SessionExerciseRepository extends JpaRepository<SessionExercise
 	List<SessionExercise> findHistory(UUID userId, String exerciseId);
 
 	@Query(value = """
-		select distinct on (se.exercise_id) se.*
-		from session_exercises se
-		join workout_sessions s on s.id = se.session_id
-		where s.user_id = :userId and se.exercise_id in (:exerciseIds)
-		order by se.exercise_id, s.finished_at desc
+		select * from (
+			select se.*, rank() over (partition by se.exercise_id order by s.finished_at desc, s.id) as recency
+			from session_exercises se
+			join workout_sessions s on s.id = se.session_id
+			where s.user_id = :userId and se.exercise_id in (:exerciseIds)
+		) latest
+		where recency = 1
+		order by position
 		""", nativeQuery = true)
 	List<SessionExercise> findLatestPerExercise(UUID userId, Collection<String> exerciseIds);
 

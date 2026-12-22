@@ -57,6 +57,7 @@ function toWorkoutRequest(finishedAt: number) {
     finishedAt: new Date(finishedAt).toISOString(),
     exercises: exercises
       .map(({ id, catalogId, restSeconds }) => ({
+        routineExerciseId: id,
         exerciseId: catalogId,
         restSeconds,
         sets: (exerciseSets[id] ?? [])
