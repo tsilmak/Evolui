@@ -2,11 +2,11 @@ import { Platform, View } from 'react-native';
 
 import { NumberInput } from '@/components/common/number-input';
 import { SwipeToDelete } from '@/components/common/swipe-to-delete';
+import { WebDeleteButton, WebDeleteSpacer } from '@/components/common/web-delete-button';
 import { ExerciseHeader } from '@/components/exercise/exercise-header';
 import { Text } from '@/components/ui/text';
 import { RestTimePicker } from '@/components/workout/rest-time-picker';
 import { AddSetButton } from '@/components/workout/sets/add-set-button';
-import { RemoveSetButton, RemoveSetSpacer } from '@/components/workout/sets/remove-set-button';
 import { useCatalogExercise } from '@/store/exercises';
 import {
   addDraftSet,
@@ -44,7 +44,7 @@ export function DraftExercise({ exercise, index }: { exercise: ExerciseInput; in
           <Text className="w-12 text-center font-medium text-muted-foreground">Série</Text>
           <Text className="flex-1 text-center font-medium text-muted-foreground">Kg</Text>
           <Text className="flex-1 text-center font-medium text-muted-foreground">Reps</Text>
-          <RemoveSetSpacer />
+          <WebDeleteSpacer />
         </View>
 
         {sets.map((set, setIndex) => (
@@ -71,7 +71,7 @@ export function DraftExercise({ exercise, index }: { exercise: ExerciseInput; in
                   className={inputClassName}
                 />
               </View>
-              <RemoveSetButton
+              <WebDeleteButton
                 label={`Remover série ${setIndex + 1} de ${name}`}
                 disabled={sets.length <= 1}
                 onPress={() => removeDraftSet(id, set.id)}

@@ -5,9 +5,9 @@ import { Platform, Pressable, View } from 'react-native';
 import Ionicons from '@/components/common/ionicons';
 import { NumberInput } from '@/components/common/number-input';
 import { SwipeToDelete } from '@/components/common/swipe-to-delete';
+import { WebDeleteButton, WebDeleteSpacer } from '@/components/common/web-delete-button';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { RemoveSetButton, RemoveSetSpacer } from '@/components/workout/sets/remove-set-button';
 import {
   focusNextSetInput,
   registerSetInput,
@@ -47,7 +47,7 @@ export function SetsTableHeader() {
       <Cell col="done">
         <Ionicons name="checkmark" size={16} className="text-muted-foreground" />
       </Cell>
-      <RemoveSetSpacer />
+      <WebDeleteSpacer />
     </View>
   );
 }
@@ -135,7 +135,7 @@ export function SetRow({ exerciseId, setId, number }: SetRowProps) {
             />
           </Button>
         </Cell>
-        <RemoveSetButton
+        <WebDeleteButton
           label={`Remover série ${number}`}
           onPress={() => removeSet(exerciseId, setId)}
         />

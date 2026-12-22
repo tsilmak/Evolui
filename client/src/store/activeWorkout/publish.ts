@@ -1,6 +1,6 @@
 import { ApiError } from '@/lib/api';
 import { uploadImage, type PickedImage } from '@/lib/upload';
-import { finishWorkout } from '@/store/activeWorkout/actions';
+import { clearWorkout } from '@/store/activeWorkout/actions';
 import { useActiveWorkoutStore } from '@/store/activeWorkout/store';
 import { authRequest } from '@/store/auth';
 import { useRoutinesStore } from '@/store/routines/store';
@@ -41,7 +41,7 @@ export const publishWorkout = async ({
 
 async function sendWorkout(body: object) {
   await authRequest('/workouts', { method: 'POST', body });
-  finishWorkout();
+  clearWorkout();
   workoutsChanged();
 }
 
@@ -52,12 +52,12 @@ async function uploadOnce(photo: PickedImage) {
 }
 
 function toWorkoutRequest(finishedAt: number) {
-  const { workoutId, workoutName, startedAt, exercises, exerciseSets } =
+  const { routineId, workoutName, startedAt, exercises, exerciseSets } =
     useActiveWorkoutStore.getState();
-  const isRoutine = useRoutinesStore.getState().routines.some((r) => r.id === workoutId);
+  const isRoutine = useRoutinesStore.getState().routines.some((r) => r.id === routineId);
 
   return {
-    routineId: isRoutine ? workoutId : null,
+    routineId: isRoutine ? routineId : null,
     name: workoutName ?? 'Treino',
     startedAt: new Date(startedAt ?? finishedAt).toISOString(),
     finishedAt: new Date(finishedAt).toISOString(),

@@ -3,13 +3,13 @@ import { Platform, Pressable, View } from 'react-native';
 import Ionicons from '@/components/common/ionicons';
 import { cn } from '@/lib/utils';
 
-type RemoveSetButtonProps = {
+type WebDeleteButtonProps = {
   label: string;
   disabled?: boolean;
   onPress: () => void;
 };
 
-export function RemoveSetButton({ label, disabled = false, onPress }: RemoveSetButtonProps) {
+export function WebDeleteButton({ label, disabled = false, onPress }: WebDeleteButtonProps) {
   if (Platform.OS !== 'web') return null;
 
   return (
@@ -28,6 +28,6 @@ export function RemoveSetButton({ label, disabled = false, onPress }: RemoveSetB
   );
 }
 
-export function RemoveSetSpacer() {
+export function WebDeleteSpacer() {
   return Platform.OS === 'web' ? <View className="size-8" /> : null;
 }

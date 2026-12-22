@@ -10,7 +10,7 @@ export type WorkoutSet = BaseSet & { done: boolean };
 export type Rest = { endsAt: number; duration: number };
 
 type ActiveWorkout = {
-  workoutId: string | null;
+  routineId: string | null;
   workoutName: string | null;
   startedAt: number | null;
   exercises: Exercise[];
@@ -20,7 +20,7 @@ type ActiveWorkout = {
 };
 
 export const emptyWorkout: ActiveWorkout = {
-  workoutId: null,
+  routineId: null,
   workoutName: null,
   startedAt: null,
   exercises: [],
@@ -64,7 +64,7 @@ export const useActiveWorkoutStore = create<ActiveWorkout>()(
   persist(() => emptyWorkout, {
     name: STORAGE_KEY,
     storage: debouncedStorage,
-    version: 2,
+    version: 3,
     migrate: () => emptyWorkout,
   })
 );

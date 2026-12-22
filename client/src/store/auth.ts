@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 import { ApiError, request, type RequestOptions } from '@/lib/api';
 import { clearRefreshToken, loadRefreshToken, saveRefreshToken } from '@/lib/token-storage';
-import { finishWorkout } from '@/store/activeWorkout/actions';
+import { clearWorkout } from '@/store/activeWorkout/actions';
 
 export type User = {
   id: string;
@@ -79,7 +79,7 @@ export const signUp = async (input: SignUpInput) =>
 export const signOut = async () => {
   const refreshToken = await loadRefreshToken().catch(() => null);
   await endSession();
-  finishWorkout();
+  clearWorkout();
   if (refreshToken) {
     request('/auth/logout', { method: 'POST', body: { refreshToken } }).catch(console.warn);
   }
@@ -116,7 +116,7 @@ export const changePassword = async (currentPassword: string, newPassword: strin
 export const deleteAccount = async (password: string) => {
   await authRequest('/users/me', { method: 'DELETE', body: { password } });
   await endSession();
-  finishWorkout();
+  clearWorkout();
 };
 
 export const refreshUser = async () => {

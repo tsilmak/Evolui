@@ -4,8 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@/components/common/ionicons';
 import { ScreenStatus } from '@/components/common/screen-status';
 import { SwipeToDelete } from '@/components/common/swipe-to-delete';
+import { WebDeleteButton } from '@/components/common/web-delete-button';
 import { Text } from '@/components/ui/text';
-import { RemoveSetButton } from '@/components/workout/sets/remove-set-button';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
 import { errorMessage } from '@/lib/api';
@@ -128,7 +128,7 @@ function HistoryRow({ session, onDelete }: { session: WorkoutSession; onDelete: 
           </View>
           <Ionicons name="chevron-forward" size={18} className="text-muted-foreground" />
         </Pressable>
-        <RemoveSetButton label={`Eliminar ${session.name}`} onPress={onDelete} />
+        <WebDeleteButton label={`Eliminar ${session.name}`} onPress={onDelete} />
       </View>
     </SwipeToDelete>
   );

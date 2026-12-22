@@ -16,7 +16,7 @@ import { deleteRoutine, duplicateRoutine } from '@/store/routines/store';
 import type { Routine } from '@/store/types';
 
 export function RoutineCard({ routine }: { routine: Routine }) {
-  const isActive = useActiveWorkoutStore((s) => s.workoutId === routine.id);
+  const isActive = useActiveWorkoutStore((s) => s.routineId === routine.id);
   const isWide = useIsWide();
 
   const thumbnails = routine.exercises.map((exercise) => (

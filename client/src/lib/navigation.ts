@@ -50,7 +50,7 @@ export const openRoutineEditor = (routine?: Routine) => {
 };
 
 export const startRoutine = (routine: Routine) => {
-  const activeId = useActiveWorkoutStore.getState().workoutId;
+  const activeId = useActiveWorkoutStore.getState().routineId;
 
   const startNew = () => {
     startWorkout(routine);

@@ -13,7 +13,7 @@ import { Countdown, ElapsedTime } from '@/components/workout/active/clock';
 import { confirmAction } from '@/lib/confirm';
 import { centered, PAGE_WIDTH } from '@/lib/layout';
 import { openWorkout } from '@/lib/navigation';
-import { finishWorkout } from '@/store/activeWorkout/actions';
+import { clearWorkout } from '@/store/activeWorkout/actions';
 import {
   selectCurrentExercise,
   selectTotals,
@@ -33,7 +33,7 @@ const barStyle = {
 };
 
 export function useMiniBarSpace() {
-  return useActiveWorkoutStore((s) => (s.workoutId ? COLLAPSED_BAR_SPACE : 0));
+  return useActiveWorkoutStore((s) => (s.startedAt ? COLLAPSED_BAR_SPACE : 0));
 }
 
 export function ActiveMiniBar() {
@@ -78,7 +78,7 @@ function CollapsedWorkoutContent({ startedAt }: { startedAt: number }) {
       'Descartar treino',
       'As séries feitas não ficam guardadas.',
       'Descartar',
-      finishWorkout
+      clearWorkout
     );
 
   return (

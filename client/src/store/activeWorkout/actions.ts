@@ -19,7 +19,7 @@ export const startWorkout = (routine: Routine) => {
 
   setState({
     ...emptyWorkout,
-    workoutId: routine.id,
+    routineId: routine.id,
     workoutName: routine.name,
     startedAt: Date.now(),
     exercises,
@@ -27,7 +27,7 @@ export const startWorkout = (routine: Routine) => {
   });
 };
 
-export const finishWorkout = () => setState(emptyWorkout);
+export const clearWorkout = () => setState(emptyWorkout);
 
 export const toggleSet = (exerciseId: string, setId: string) =>
   setState((state) => {
