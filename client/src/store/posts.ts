@@ -7,7 +7,12 @@ import { errorMessage, mediaUrl } from '@/lib/api';
 import { uploadImage, type PickedImage } from '@/lib/upload';
 import { authRequest, fetchPage, refreshUser, useAuthStore, type User } from '@/store/auth';
 import type { WeekSummary } from '@/store/history';
-import { answerFollowRequest, fetchFollowRequests, type UserProfile } from '@/store/users';
+import {
+  answerFollowRequest,
+  fetchFollowRequests,
+  rememberFollows,
+  type UserProfile,
+} from '@/store/users';
 
 export const HOME_FEEDS = ['Amigos', 'Ginásio'] as const;
 
@@ -64,8 +69,6 @@ type PostsState = {
   feedHasMore: boolean;
   cached: Post[];
   profiles: Record<string, Profile>;
-  following: Record<string, boolean>;
-  requested: Record<string, boolean>;
   weeks: WeekSummary[] | null;
 };
 
@@ -76,8 +79,6 @@ const initialState: PostsState = {
   feedHasMore: false,
   cached: [],
   profiles: {},
-  following: {},
-  requested: {},
   weeks: null,
 };
 
@@ -149,11 +150,11 @@ export function useMyProfile() {
   return { ...profile, weeks, followRequests, answerRequest, reload };
 }
 
-export const useFollowing = (userId: string, initial: boolean) =>
-  usePostsStore((s) => s.following[userId] ?? initial);
-
-export const useRequested = (userId: string, initial: boolean) =>
-  usePostsStore((s) => s.requested[userId] ?? initial);
+export const authorOf = ({ author, following }: Post) => ({
+  ...author,
+  following,
+  requested: false,
+});
 
 const loadFeed = async () => {
   const feed = getState().activeFeed;
@@ -200,6 +201,7 @@ const loadProfile = async (userId: string) => {
   ]);
   const profile: Profile = { user, stats, postIds: posts.map((p) => p.id), hasMore };
 
+  rememberFollows([user]);
   cachePosts(posts);
   setState(({ profiles }) => ({ profiles: { ...profiles, [userId]: profile } }));
 };
@@ -260,24 +262,15 @@ export const toggleLike = async (postId: string) => {
   }
 };
 
-export const setFollowing = async (userId: string, following: boolean) => {
-  applyFollowing(userId, following);
-  try {
-    await authRequest(`/users/${userId}/follow`, { method: following ? 'POST' : 'DELETE' });
-  } catch (error) {
-    applyFollowing(userId, !following);
-    throw error;
-  }
-};
+export const setFollowing = async (userId: string, follow: boolean) => {
+  const method = follow ? 'POST' : 'DELETE';
+  const user = await authRequest<UserProfile>(`/users/${userId}/follow`, { method });
+  rememberFollows([user]);
 
-export const setRequested = async (userId: string, requested: boolean) => {
-  applyRequested(userId, requested);
-  try {
-    await authRequest(`/users/${userId}/follow`, { method: requested ? 'POST' : 'DELETE' });
-  } catch (error) {
-    applyRequested(userId, !requested);
-    throw error;
-  }
+  const { profiles } = getState();
+  const myId = useAuthStore.getState().user?.id;
+  if (profiles[userId]) loadProfile(userId).catch(console.warn);
+  if (myId && profiles[myId]) loadProfile(myId).catch(console.warn);
 };
 
 export const deletePost = async (postId: string) => {
@@ -341,6 +334,7 @@ function findPostByWorkout(state: PostsState, workoutId: string) {
 
 async function fetchFeed(feed: HomeFeed, page: number) {
   const result = await fetchPage<Post>(`/posts?feed=${FEED_PARAM[feed]}`, page, PAGE_SIZE);
+  rememberFollows(result.items.map(authorOf));
   return { ...result, items: withMediaUrls(result.items) };
 }
 
@@ -364,33 +358,6 @@ function cachePosts(posts: Post[]) {
 
 function updatePosts(update: (post: Post) => Post) {
   setState(({ feed, cached }) => ({ feed: feed.map(update), cached: cached.map(update) }));
-}
-
-function applyFollowing(userId: string, following: boolean) {
-  const change = following ? 1 : -1;
-  const myId = useAuthStore.getState().user?.id;
-
-  setState((s) => {
-    const profiles = { ...s.profiles };
-
-    const theirs = profiles[userId];
-    if (theirs) {
-      const stats = { ...theirs.stats, followers: theirs.stats.followers + change };
-      profiles[userId] = { ...theirs, stats };
-    }
-
-    const mine = myId ? profiles[myId] : undefined;
-    if (myId && mine) {
-      const stats = { ...mine.stats, following: mine.stats.following + change };
-      profiles[myId] = { ...mine, stats };
-    }
-
-    return { profiles, following: { ...s.following, [userId]: following } };
-  });
-}
-
-function applyRequested(userId: string, requested: boolean) {
-  setState((s) => ({ requested: { ...s.requested, [userId]: requested } }));
 }
 
 function setLiked(postId: string, liked: boolean) {

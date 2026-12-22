@@ -228,8 +228,6 @@ class ApiTests {
 			.andExpect(status().isForbidden());
 
 		mvc.perform(post("/users/" + ownerId + "/follow").header("Authorization", "Bearer " + viewer))
-			.andExpect(status().isNoContent());
-		mvc.perform(get("/users/" + ownerId).header("Authorization", "Bearer " + viewer))
 			.andExpect(jsonPath("$.following").value(false))
 			.andExpect(jsonPath("$.requested").value(true));
 
@@ -241,6 +239,10 @@ class ApiTests {
 
 		mvc.perform(get("/users/" + ownerId + "/posts").header("Authorization", "Bearer " + viewer))
 			.andExpect(jsonPath("$.length()").value(1));
+
+		mvc.perform(delete("/users/" + ownerId + "/follow").header("Authorization", "Bearer " + viewer))
+			.andExpect(jsonPath("$.following").value(false))
+			.andExpect(jsonPath("$.requested").value(false));
 	}
 
 	@Test

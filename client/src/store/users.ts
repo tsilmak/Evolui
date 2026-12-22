@@ -1,3 +1,5 @@
+import { create } from 'zustand';
+
 import { authRequest, fetchPage } from '@/store/auth';
 
 export type UserProfile = {
@@ -10,13 +12,30 @@ export type UserProfile = {
   requested: boolean;
 };
 
+export type FollowState = Pick<UserProfile, 'id' | 'following' | 'requested'>;
+
 export type ConnectionList = 'followers' | 'following';
 
-export const searchUsers = (query: string) =>
-  authRequest<UserProfile[]>(`/users?q=${encodeURIComponent(query)}`);
+const useFollowsStore = create<Record<string, FollowState>>(() => ({}));
 
-export const fetchConnections = (userId: string, list: ConnectionList, page: number) =>
-  fetchPage<UserProfile>(`/users/${userId}/${list}`, page, 30);
+export const useFollow = (user: FollowState) => useFollowsStore((s) => s[user.id] ?? user);
+
+export const rememberFollows = (users: FollowState[]) =>
+  useFollowsStore.setState(Object.fromEntries(users.map((user) => [user.id, user])));
+
+export const resetFollows = () => useFollowsStore.setState({}, true);
+
+export const searchUsers = async (query: string) => {
+  const users = await authRequest<UserProfile[]>(`/users?q=${encodeURIComponent(query)}`);
+  rememberFollows(users);
+  return users;
+};
+
+export const fetchConnections = async (userId: string, list: ConnectionList, page: number) => {
+  const result = await fetchPage<UserProfile>(`/users/${userId}/${list}`, page, 30);
+  rememberFollows(result.items);
+  return result;
+};
 
 export const fetchFollowRequests = () => authRequest<UserProfile[]>('/users/me/follow-requests');
 

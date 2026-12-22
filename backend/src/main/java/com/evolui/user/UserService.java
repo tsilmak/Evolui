@@ -94,7 +94,7 @@ public class UserService {
 	}
 
 	@Transactional
-	public void follow(UUID userId, UUID targetId) {
+	public ProfileResponse follow(UUID userId, UUID targetId) {
 		if (userId.equals(targetId)) {
 			throw new BadRequestException("Não te podes seguir a ti próprio");
 		}
@@ -104,12 +104,14 @@ public class UserService {
 		} else {
 			users.follow(userId, targetId);
 		}
+		return profile(userId, targetId);
 	}
 
 	@Transactional
-	public void unfollow(UUID userId, UUID targetId) {
+	public ProfileResponse unfollow(UUID userId, UUID targetId) {
 		users.unfollow(userId, targetId);
 		users.deleteFollowRequest(userId, targetId);
+		return profile(userId, targetId);
 	}
 
 	@Transactional(readOnly = true)

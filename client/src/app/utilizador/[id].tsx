@@ -11,7 +11,7 @@ import { Text } from '@/components/ui/text';
 import { useRefreshControl } from '@/hooks/use-refresh-control';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
 import { centered, PAGE_WIDTH } from '@/lib/layout';
-import { useFollowing, useProfile } from '@/store/posts';
+import { useProfile } from '@/store/posts';
 
 export default function UserScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -19,12 +19,11 @@ export default function UserScreen() {
   const { bottom } = useSafeAreaInsets();
   const { profile, posts, error, reload, loadMore } = useProfile(id);
   const refreshControl = useRefreshControl(reload);
-  const following = useFollowing(id, profile?.user.following ?? false);
 
   if (!profile) return <ScreenStatus error={error} onRetry={reload} />;
 
   const { user, stats } = profile;
-  const locked = user.privateAccount && !following;
+  const locked = user.privateAccount && !user.following;
 
   return (
     <ScrollView

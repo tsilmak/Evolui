@@ -95,15 +95,13 @@ public class UserController {
 	}
 
 	@PostMapping("/{id}/follow")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	void follow(@CurrentUser UUID userId, @PathVariable UUID id) {
-		users.follow(userId, id);
+	ProfileResponse follow(@CurrentUser UUID userId, @PathVariable UUID id) {
+		return users.follow(userId, id);
 	}
 
 	@DeleteMapping("/{id}/follow")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	void unfollow(@CurrentUser UUID userId, @PathVariable UUID id) {
-		users.unfollow(userId, id);
+	ProfileResponse unfollow(@CurrentUser UUID userId, @PathVariable UUID id) {
+		return users.unfollow(userId, id);
 	}
 
 }
