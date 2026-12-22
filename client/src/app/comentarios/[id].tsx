@@ -133,11 +133,7 @@ function CommentRow({ comment, canDelete, onDelete }: CommentRowProps) {
     confirmAction('Eliminar comentário', 'Queres eliminar este comentário?', 'Eliminar', onDelete);
 
   return (
-    <Pressable
-      className="flex-row gap-3 px-4 py-3"
-      disabled={!canDelete}
-      accessibilityHint={canDelete ? 'Mantém premido para eliminar' : undefined}
-      onLongPress={confirmDelete}>
+    <View className="flex-row gap-3 px-4 py-3">
       <Pressable accessible={false} onPress={() => openProfile(author.id)}>
         <UserAvatar
           name={author.displayName}
@@ -159,6 +155,16 @@ function CommentRow({ comment, canDelete, onDelete }: CommentRowProps) {
         </View>
         <Text>{comment.text}</Text>
       </View>
-    </Pressable>
+      {canDelete && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="-mr-2 rounded-full"
+          accessibilityLabel={`Eliminar comentário de ${author.displayName}`}
+          onPress={confirmDelete}>
+          <Ionicons name="trash-outline" size={17} className="text-muted-foreground" />
+        </Button>
+      )}
+    </View>
   );
 }
