@@ -1,3 +1,4 @@
+import { ApiError } from '@/lib/api';
 import { uploadImage, type PickedImage } from '@/lib/upload';
 import { finishWorkout } from '@/store/activeWorkout/actions';
 import { useActiveWorkoutStore } from '@/store/activeWorkout/store';
@@ -12,6 +13,8 @@ type PublishInput = {
   finishedAt: number;
 };
 
+const uploadedUrls = new WeakMap<PickedImage, string>();
+
 export const publishWorkout = async ({
   title,
   photos,
@@ -19,16 +22,28 @@ export const publishWorkout = async ({
   finishedAt,
 }: PublishInput) => {
   const workout = toWorkoutRequest(finishedAt);
-  const urls = await Promise.all(photos.map(uploadImage));
+  const urls = await Promise.all(photos.map(uploadOnce));
   const images = urls.map((uri) => ({ uri, alt: title }));
 
-  await authRequest('/workouts', {
-    method: 'POST',
-    body: { ...workout, post: { title, images, sharedWithGym } },
-  });
+  try {
+    await authRequest('/workouts', {
+      method: 'POST',
+      body: { ...workout, post: { title, images, sharedWithGym } },
+    });
+  } catch (error) {
+    const refused = error instanceof ApiError && error.status === 400;
+    if (refused) photos.forEach((photo) => uploadedUrls.delete(photo));
+    throw error;
+  }
   finishWorkout();
   workoutsChanged();
 };
+
+async function uploadOnce(photo: PickedImage) {
+  const url = uploadedUrls.get(photo) ?? (await uploadImage(photo));
+  uploadedUrls.set(photo, url);
+  return url;
+}
 
 function toWorkoutRequest(finishedAt: number) {
   const { workoutId, workoutName, startedAt, exercises, exerciseSets } =
