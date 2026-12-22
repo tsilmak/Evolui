@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, usePreventRemove } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, TextInput } from 'react-native';
 
@@ -9,7 +9,7 @@ import { Text } from '@/components/ui/text';
 import { DraftExercise } from '@/components/workout/draft/draft-exercise';
 import { useStableHeaderHeight } from '@/hooks/use-stable-header-height';
 import { errorMessage } from '@/lib/api';
-import { showError } from '@/lib/confirm';
+import { confirmAction, showError } from '@/lib/confirm';
 import { goBackOr, openExercisePicker } from '@/lib/navigation';
 import {
   moveDraftExercise,
@@ -22,9 +22,20 @@ export default function EditRoutineScreen() {
   const { id, name, exercises } = useRoutineDraft();
   const headerHeight = useStableHeaderHeight();
 
+  const [original] = useState(useRoutineDraft.getState);
   const [saving, setSaving] = useState(false);
 
   const canSave = name.trim().length > 0 && exercises.length > 0 && !saving;
+  const changed = name !== original.name || exercises !== original.exercises;
+
+  usePreventRemove(changed && !saving, ({ repeat }) =>
+    confirmAction(
+      'Descartar alterações',
+      'As alterações à rotina não ficam guardadas.',
+      'Descartar',
+      repeat
+    )
+  );
 
   const handleSave = async () => {
     setSaving(true);
