@@ -21,9 +21,11 @@ export function RestTimePicker({ value, onChange }: RestTimePickerProps) {
     setOpen(true);
   };
 
-  const close = () => {
+  const close = () => setOpen(false);
+
+  const save = () => {
     onChange(total);
-    setOpen(false);
+    close();
   };
 
   return (
@@ -72,7 +74,7 @@ export function RestTimePicker({ value, onChange }: RestTimePickerProps) {
               <Unit>s</Unit>
             </View>
 
-            <Button size="lg" onPress={close}>
+            <Button size="lg" onPress={save}>
               <Text className="text-lg">Guardar</Text>
             </Button>
           </View>
