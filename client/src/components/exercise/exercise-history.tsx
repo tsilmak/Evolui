@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { Stat } from '@/components/common/stat';
 import { Text } from '@/components/ui/text';
-import { formatSet } from '@/lib/format';
+import { formatSet, formatShortDate } from '@/lib/format';
 import type { ExerciseSession } from '@/store/exercises';
 import type { SetValues } from '@/store/types';
 
@@ -35,7 +35,7 @@ export function ExerciseHistory({ sessions }: { sessions: ExerciseSession[] }) {
 
       {sessions.slice(0, SHOWN_SESSIONS).map((session, sessionIndex) => (
         <View key={sessionIndex} className="gap-2 rounded-xl border border-border bg-card p-4">
-          <Text className="font-semibold capitalize">{formatDate(session.date)}</Text>
+          <Text className="font-semibold">{formatShortDate(session.date)}</Text>
           {session.sets.map((set, index) => (
             <View key={index} className="flex-row justify-between">
               <Text className="text-muted-foreground">Série {index + 1}</Text>
@@ -46,14 +46,6 @@ export function ExerciseHistory({ sessions }: { sessions: ExerciseSession[] }) {
       ))}
     </View>
   );
-}
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('pt-PT', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  });
 }
 
 function isBetter(a: SetValues, b: SetValues) {

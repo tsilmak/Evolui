@@ -22,9 +22,14 @@ export const formatDuration = (seconds: number) => {
 
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
-export const formatShortDate = (iso: string) => {
+export const formatDayMonth = (iso: string) => {
   const date = new Date(iso);
   return `${date.getDate()} ${MONTHS[date.getMonth()]}`;
+};
+
+export const formatShortDate = (iso: string) => {
+  const year = new Date(iso).getFullYear();
+  return year === new Date().getFullYear() ? formatDayMonth(iso) : `${formatDayMonth(iso)} ${year}`;
 };
 
 export const formatTimeAgo = (iso: string) => {

@@ -103,6 +103,7 @@ function formatLongDate(iso: string) {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
+    year: 'numeric',
   });
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

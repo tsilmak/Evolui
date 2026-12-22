@@ -81,12 +81,13 @@ export default function HistoryScreen() {
 }
 
 function DateBadge({ iso }: { iso: string }) {
-  const [day, month] = formatShortDate(iso).split(' ');
+  const [day, month, year] = formatShortDate(iso).split(' ');
 
   return (
-    <View className="size-14 items-center justify-center rounded-xl bg-muted">
+    <View className="min-h-14 w-14 items-center justify-center rounded-xl bg-muted py-1">
       <Text className="text-xl font-bold leading-6">{day}</Text>
       <Text className="text-sm font-semibold uppercase text-muted-foreground">{month}</Text>
+      {year && <Text className="text-xs text-muted-foreground">{year}</Text>}
     </View>
   );
 }

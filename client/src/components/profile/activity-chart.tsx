@@ -4,7 +4,7 @@ import { BarChart } from 'react-native-gifted-charts';
 
 import { Text } from '@/components/ui/text';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { formatDecimal, formatDuration, formatShortDate, formatVolume, plural } from '@/lib/format';
+import { formatDayMonth, formatDecimal, formatDuration, formatVolume, plural } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { WeekSummary } from '@/store/history';
 
@@ -78,7 +78,7 @@ export function ActivityChart({ weeks }: { weeks: WeekSummary[] }) {
     gradientColor: index === selected ? colors.gradient : colors.bar,
   }));
   const labels = weeks
-    .map((item, index) => ({ index, text: formatShortDate(item.weekStart) }))
+    .map((item, index) => ({ index, text: formatDayMonth(item.weekStart) }))
     .filter(({ index }) => (weeks.length - 1 - index) % LABEL_EVERY === 0);
 
   return (
@@ -88,7 +88,7 @@ export function ActivityChart({ weeks }: { weeks: WeekSummary[] }) {
           <Text className="text-sm text-muted-foreground">
             {selected === weeks.length - 1
               ? 'Esta semana'
-              : `Semana de ${formatShortDate(week.weekStart)}`}
+              : `Semana de ${formatDayMonth(week.weekStart)}`}
           </Text>
           <Text className="text-3xl font-bold">{metric.format(week)}</Text>
         </View>
