@@ -22,6 +22,27 @@ export function PostHeader({ post }: { post: Post }) {
 
   const showAuthor = () => openProfile(author.id);
 
+  const deleteAction = {
+    id: 'delete',
+    title: 'Eliminar publicação',
+    image: deleteIcon,
+    attributes: { destructive: true },
+    onPress: () =>
+      confirmAction(
+        'Eliminar publicação',
+        'O treino continua guardado no teu histórico.',
+        'Eliminar',
+        () => showErrorIfFails(deletePost(id), 'Não foi possível eliminar')
+      ),
+  };
+
+  const unfollowAction = {
+    id: 'unfollow',
+    title: 'Deixar de seguir',
+    image: unfollowIcon,
+    onPress: () => showErrorIfFails(setFollowing(author.id, false), 'Não foi possível atualizar'),
+  };
+
   return (
     <View className="flex-row items-center gap-3 px-4 py-3.5">
       <Pressable accessible={false} onPress={showAuthor}>
@@ -56,31 +77,7 @@ export function PostHeader({ post }: { post: Post }) {
       </View>
 
       {(isOwn || following) && (
-        <OptionsMenu
-          label="Mais opções"
-          actions={[
-            {
-              id: 'delete',
-              title: 'Eliminar publicação',
-              image: deleteIcon,
-              attributes: { destructive: true, hidden: !isOwn },
-              onPress: () =>
-                confirmAction(
-                  'Eliminar publicação',
-                  'O treino continua guardado no teu histórico.',
-                  'Eliminar',
-                  () => showErrorIfFails(deletePost(id), 'Não foi possível eliminar')
-                ),
-            },
-            {
-              id: 'unfollow',
-              title: 'Deixar de seguir',
-              image: unfollowIcon,
-              attributes: { hidden: isOwn || !following },
-              onPress: () =>
-                showErrorIfFails(setFollowing(author.id, false), 'Não foi possível atualizar'),
-            },
-          ]}>
+        <OptionsMenu label="Mais opções" actions={[isOwn ? deleteAction : unfollowAction]}>
           <Ionicons name="ellipsis-horizontal" size={24} className="text-foreground" />
         </OptionsMenu>
       )}
