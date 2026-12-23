@@ -14,7 +14,7 @@ export default function RouteLayout() {
   return (
     <Tabs>
       <View className="flex-1 bg-background">
-        <TabSlot />
+        <TabSlot style={{ flex: 1 }} />
       </View>
       <TabList asChild>
         <View className="h-20 border-t border-separator bg-card px-3 pt-1.5">
