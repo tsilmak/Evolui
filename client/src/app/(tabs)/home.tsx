@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useRef, type ComponentRef } from 'react';
+import { useEffect, useRef, type ComponentRef } from 'react';
 import { ActivityIndicator, View, type FlatList } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 
@@ -14,7 +14,7 @@ import { Text } from '@/components/ui/text';
 import { useMiniBarSpace } from '@/components/workout/active/mini-bar';
 import { useRefreshControl } from '@/hooks/use-refresh-control';
 import { useScreenInsets } from '@/hooks/use-screen-insets';
-import { HOME_FEEDS, setActiveFeed, useFeed, type HomeFeed, type Post } from '@/store/posts';
+import { HOME_FEEDS, setActiveFeed, useFeed, type Post } from '@/store/posts';
 
 const FEED_OPTIONS = HOME_FEEDS.map((feed) => ({ value: feed, label: feed }));
 
@@ -31,10 +31,11 @@ export default function FeedScreen() {
     scrollY.set(event.contentOffset.y);
   });
 
-  const changeFeed = (feed: HomeFeed) => {
+  const firstPostId = posts[0]?.id;
+
+  useEffect(() => {
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
-    setActiveFeed(feed);
-  };
+  }, [activeFeed, firstPostId]);
 
   return (
     <View className="flex-1 bg-background">
@@ -72,7 +73,7 @@ export default function FeedScreen() {
               floating
               options={FEED_OPTIONS}
               value={activeFeed}
-              onChange={changeFeed}
+              onChange={setActiveFeed}
             />
           </View>
         }

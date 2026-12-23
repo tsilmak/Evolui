@@ -10,7 +10,7 @@ import { rememberFollows, type UserProfile } from '@/store/users';
 
 export const HOME_FEEDS = ['Amigos', 'Ginásio'] as const;
 
-export type HomeFeed = (typeof HOME_FEEDS)[number];
+type HomeFeed = (typeof HOME_FEEDS)[number];
 
 const FEED_PARAM: Record<HomeFeed, string> = { Amigos: 'amigos', Ginásio: 'ginasio' };
 const PAGE_SIZE = 10;
