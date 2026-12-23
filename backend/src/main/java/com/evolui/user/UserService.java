@@ -68,7 +68,7 @@ public class UserService {
 		var fileUrls = uploads.urlsOf(userId);
 		users.delete(user);
 		users.flush();
-		uploads.deleteIfUnused(fileUrls);
+		uploads.deleteFiles(fileUrls);
 	}
 
 	@Transactional(readOnly = true)

@@ -116,6 +116,30 @@ class ApiTests {
 	}
 
 	@Test
+	void photosAreDeletedWithTheirPostAvatarOrAccount() throws Exception {
+		var token = token(register());
+		var postPhoto = uploadImage(token);
+		var oldAvatar = uploadImage(token);
+		var avatar = uploadImage(token);
+		mvc.perform(json(post("/workouts"), token, workoutBody(false, postPhoto))).andExpect(status().isCreated());
+		mvc.perform(json(put("/users/me"), token, avatarBody(oldAvatar))).andExpect(status().isOk());
+
+		mvc.perform(json(put("/users/me"), token, avatarBody(avatar))).andExpect(status().isOk());
+		mvc.perform(get(oldAvatar)).andExpect(status().isNotFound());
+		mvc.perform(get(postPhoto)).andExpect(status().isOk());
+
+		mvc.perform(delete("/posts/" + firstPostId(token)).header("Authorization", "Bearer " + token))
+			.andExpect(status().isNoContent());
+		mvc.perform(get(postPhoto)).andExpect(status().isNotFound());
+		mvc.perform(get(avatar)).andExpect(status().isOk());
+
+		mvc.perform(json(delete("/users/me"), token, """
+			{ "password": "%s" }
+			""".formatted(PASSWORD))).andExpect(status().isNoContent());
+		mvc.perform(get(avatar)).andExpect(status().isNotFound());
+	}
+
+	@Test
 	void unusedUploadsAreLimited() throws Exception {
 		var token = token(register());
 

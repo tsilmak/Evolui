@@ -86,38 +86,34 @@ public class UploadFiles {
 	}
 
 	public void deleteIfUnused(Collection<String> urls) {
-		var unused = urls.stream().filter(url -> !isUsed(url)).toList();
-		if (unused.isEmpty()) {
+		if (urls.isEmpty()) {
 			return;
 		}
 
-		jdbc.sql("delete from uploads where url in (:urls)").param("urls", unused).update();
-		unused.forEach(this::deleteFile);
+		jdbc.sql("delete from uploads u where u.url in (:urls) and " + UNUSED + " returning u.url")
+			.param("urls", urls)
+			.query(String.class)
+			.list()
+			.forEach(this::deleteFile);
+	}
+
+	public void deleteFiles(Collection<String> urls) {
+		urls.forEach(this::deleteFile);
 	}
 
 	@Scheduled(cron = "0 0 * * * *")
 	@Transactional
 	public void deleteAbandoned() {
-		var urls = jdbc.sql("select u.url from uploads u where u.created_at < now() - interval '1 hour' and " + UNUSED)
+		jdbc.sql("delete from uploads u where u.created_at < now() - interval '1 hour' and " + UNUSED + " returning u.url")
 			.query(String.class)
-			.list();
-		deleteIfUnused(urls);
+			.list()
+			.forEach(this::deleteFile);
 	}
 
 	private long countUnused(UUID userId) {
 		return jdbc.sql("select count(*) from uploads u where u.user_id = :userId and " + UNUSED)
 			.param("userId", userId)
 			.query(Long.class)
-			.single();
-	}
-
-	private boolean isUsed(String url) {
-		return jdbc.sql("""
-			select exists (select 1 from post_images where url = :url)
-			    or exists (select 1 from users where avatar_url = :url)
-			""")
-			.param("url", url)
-			.query(Boolean.class)
 			.single();
 	}
 
