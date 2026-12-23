@@ -30,7 +30,6 @@ type WorkoutSummary = {
   durationSeconds: number;
   volume: number;
   sets: number;
-  exercises: { catalogId: string; name: string; imgURL: string; sets: number }[];
 };
 
 export type Post = {

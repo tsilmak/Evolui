@@ -14,7 +14,6 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-import com.evolui.exercise.ExerciseImages;
 import com.evolui.user.AuthorResponse;
 
 @Repository
@@ -56,17 +55,6 @@ public class PostQueries {
 		group by p.id, w.id
 		""";
 
-	private static final String SELECT_EXERCISES = """
-		select p.id as post_id, x.id, x.name, x.image_path, count(s.id) as sets
-		from posts p
-		join session_exercises e on e.session_id = p.workout_id
-		join exercises x on x.id = e.exercise_id
-		join session_sets s on s.session_exercise_id = e.id
-		where p.id in (:postIds)
-		group by p.id, e.id, x.id
-		order by p.id, e.position
-		""";
-
 	private static final String SELECT_COMMENTS = """
 		select c.id, c.text, c.created_at, u.id as author_id, u.username, u.display_name, u.avatar_url
 		from comments c
@@ -74,11 +62,9 @@ public class PostQueries {
 		""";
 
 	private final JdbcClient jdbc;
-	private final ExerciseImages exerciseImages;
 
-	PostQueries(JdbcClient jdbc, ExerciseImages exerciseImages) {
+	PostQueries(JdbcClient jdbc) {
 		this.jdbc = jdbc;
-		this.exerciseImages = exerciseImages;
 	}
 
 	public List<PostResponse> feed(UUID userId, Feed feed, int offset, int size) {
@@ -160,37 +146,18 @@ public class PostQueries {
 	}
 
 	private Map<UUID, PostResponse.WorkoutSummary> workouts(Collection<UUID> postIds) {
-		var exercises = exercises(postIds);
 		var summaries = new HashMap<UUID, PostResponse.WorkoutSummary>();
 		jdbc.sql(SELECT_WORKOUTS)
 			.param("postIds", postIds)
 			.query(rs -> {
-				var postId = rs.getObject("post_id", UUID.class);
-				summaries.put(postId, new PostResponse.WorkoutSummary(
+				summaries.put(rs.getObject("post_id", UUID.class), new PostResponse.WorkoutSummary(
 					rs.getObject("id", UUID.class),
 					rs.getString("name"),
 					rs.getLong("duration_seconds"),
 					rs.getBigDecimal("volume"),
-					rs.getInt("sets"),
-					exercises.get(postId)));
+					rs.getInt("sets")));
 			});
 		return summaries;
-	}
-
-	private Map<UUID, List<PostResponse.ExerciseSummary>> exercises(Collection<UUID> postIds) {
-		var exercisesByPost = new HashMap<UUID, List<PostResponse.ExerciseSummary>>();
-		jdbc.sql(SELECT_EXERCISES)
-			.param("postIds", postIds)
-			.query(rs -> {
-				var postId = rs.getObject("post_id", UUID.class);
-				var exercise = new PostResponse.ExerciseSummary(
-					rs.getString("id"),
-					rs.getString("name"),
-					exerciseImages.imageUrl(rs.getString("image_path")),
-					rs.getInt("sets"));
-				exercisesByPost.computeIfAbsent(postId, id -> new ArrayList<>()).add(exercise);
-			});
-		return exercisesByPost;
 	}
 
 	private Map<UUID, List<PostResponse.Image>> images(Collection<UUID> postIds) {

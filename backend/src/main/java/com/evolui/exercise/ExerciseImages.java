@@ -15,11 +15,7 @@ public class ExerciseImages {
 	}
 
 	public String imageUrl(Exercise exercise) {
-		return imageUrl(exercise.getImagePath());
-	}
-
-	public String imageUrl(String imagePath) {
-		return frameUrl(imagePath, 0);
+		return frameUrl(exercise.getImagePath(), 0);
 	}
 
 	public List<String> frameUrls(Exercise exercise) {

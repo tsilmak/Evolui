@@ -14,11 +14,7 @@ public record PostResponse(UUID id, AuthorResponse author, String title, String 
 	public record Image(String uri, String alt) {
 	}
 
-	public record WorkoutSummary(UUID id, String name, long durationSeconds, BigDecimal volume, int sets,
-		List<ExerciseSummary> exercises) {
-	}
-
-	public record ExerciseSummary(String catalogId, String name, String imgURL, int sets) {
+	public record WorkoutSummary(UUID id, String name, long durationSeconds, BigDecimal volume, int sets) {
 	}
 
 	PostResponse with(List<Image> images, WorkoutSummary workout) {
