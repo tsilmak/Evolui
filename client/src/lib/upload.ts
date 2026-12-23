@@ -3,14 +3,13 @@ import { Platform } from 'react-native';
 
 import { authRequest } from '@/store/auth';
 
-export type PickedImage = { uri: string; mimeType?: string | null; fileName?: string | null };
+export type PickedImage = { uri: string };
 
-const toFormData = async ({ uri, mimeType, fileName }: PickedImage) => {
+const toFormData = async ({ uri }: PickedImage) => {
   const form = new FormData();
 
   if (Platform.OS === 'web') {
-    const type = mimeType ?? 'image/jpeg';
-    form.append('file', await (await fetch(uri)).blob(), fileName ?? `foto.${type.split('/')[1]}`);
+    form.append('file', await (await fetch(uri)).blob(), 'foto.jpg');
   } else {
     form.append('file', new File(uri) as unknown as Blob);
   }

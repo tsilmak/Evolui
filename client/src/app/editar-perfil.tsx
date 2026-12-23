@@ -18,7 +18,7 @@ import { useAuthStore, type User } from '@/store/auth';
 import { saveProfile, type AvatarChoice } from '@/store/posts';
 
 const MAX_NAME = 60;
-const SQUARE = { allowsEditing: true, aspect: [1, 1] as [number, number] };
+const AVATAR = { allowsEditing: true, aspect: [1, 1] as [number, number], maxSize: 512 };
 
 export default function EditProfileScreen() {
   const user = useAuthStore((s) => s.user);
@@ -68,8 +68,8 @@ function EditProfileForm({ user }: { user: User }) {
         label="Alterar foto de perfil"
         align="center"
         className="items-center gap-3 self-center px-4 py-1"
-        onTakePhoto={() => changeAvatar(takePhoto(SQUARE))}
-        onPickPhoto={() => changeAvatar(pickFromLibrary(1, SQUARE))}
+        onTakePhoto={() => changeAvatar(takePhoto(AVATAR))}
+        onPickPhoto={() => changeAvatar(pickFromLibrary(1, AVATAR))}
         onRemovePhoto={avatar ? () => setAvatar(null) : undefined}>
         <Avatar name={trimmed || user.displayName} url={uriOf(avatar)} size={112} />
         <Text className="text-primary">Alterar foto</Text>
